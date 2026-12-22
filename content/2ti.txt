@@ -1,0 +1,1870 @@
+@id 2ti-info-c1
+@kind cours
+@ch 1
+@min 40
+@title Les bases de la programmation || Programming basics
+@sum Variables, types, opérateurs, fonctions prédéfinies, lire et écrire. || Variables, types, operators, built-in functions, input and output.
+~~~goal
+Savoir écrire un algorithme simple (entrées, traitement, sorties), dresser son TDO et le traduire en Python. || Write a simple algorithm (input, processing, output), build its object table (TDO) and translate it into Python.
+~~~
+# 1. L'algorithme || 1. The algorithm
+Un **algorithme** est une suite finie et ordonnée d'instructions qui résout un problème. Il ne dépend d'aucun langage. Un **programme** est sa traduction dans un langage que la machine peut exécuter : ici, Python. || An **algorithm** is a finite, ordered list of instructions that solves a problem. It does not depend on any language. A **program** is its translation into a language the machine can run: here, Python.
+Avant d'écrire, on répond à trois questions : que me donne-t-on (**données**) ? que dois-je obtenir (**résultats**) ? comment passer de l'un à l'autre (**traitement**) ? || Before writing, answer three questions: what am I given (**data**)? what must I produce (**results**)? how do I get from one to the other (**processing**)?
+~~~algo
+Algorithme Rectangle
+Début
+  Écrire("Longueur : ")
+  Lire(L)
+  Écrire("Largeur : ")
+  Lire(W)
+  S <- L * W
+  Écrire("Surface = ", S)
+Fin
+---
+L|Réel
+W|Réel
+S|Réel
+~~~
+~~~py
+%in 4|2.5
+%out Surface = 10.0
+L = float(input("Longueur : "))
+W = float(input("Largeur : "))
+S = L * W
+print("Surface =", S)
+~~~
+Le **TDO** (tableau de déclaration des objets) liste chaque objet utilisé et son type. Un algorithme sans TDO est incomplet. || The **TDO** (table of declared objects) lists every object used and its type. An algorithm without its TDO is incomplete.
+## Les mots de l'algorithme || Reading the notation in English
+Voici les mots de la notation algorithmique et leur traduction en Python. || Tunisian exams use French notation. These are the words to recognise.
+~~~table
+Notation|Sens|Python || Notation|Meaning|Python
+Lire(x)|saisir une valeur|`x = input()` || Lire(x)|read a value|`x = input()`
+Écrire(x)|afficher|`print(x)` || Écrire(x)|display|`print(x)`
+x <- 5|affecter|`x = 5` || x <- 5|assign|`x = 5`
+Si … Alors … Sinon|condition|`if … else` || Si … Alors … Sinon|if … then … else|`if … else`
+Pour … Faire|boucle à compteur|`for` || Pour … Faire|counting loop|`for`
+Tant que … Faire|boucle à condition|`while` || Tant que … Faire|while … do|`while`
+Répéter … Jusqu'à|répéter jusqu'à|`while True … break` || Répéter … Jusqu'à|repeat … until|`while True … break`
+~~~
+# 2. Les types simples || 2. Simple types
+~~~table
+Type|Exemples de valeurs|Python || Type|Sample values|Python
+Entier|-3, 0, 2026|`int` || Entier (integer)|-3, 0, 2026|`int`
+Réel|3.14, -0.5|`float` || Réel (real)|3.14, -0.5|`float`
+Booléen|Vrai, Faux|`bool` : `True`, `False` || Booléen (Boolean)|Vrai, Faux|`bool`: `True`, `False`
+Caractère|"A", "7", " "|`str` || Caractère (character)|"A", "7", " "|`str`
+Chaîne de caractères|"Lycée", ""|`str` || Chaîne (string)|"Lycée", ""|`str`
+~~~
+~~~warn
+`"7"` est un caractère, `7` est un entier. `"7" + "2"` donne `"72"`, alors que `7 + 2` donne `9`. || `"7"` is a character, `7` is an integer. `"7" + "2"` gives `"72"`, while `7 + 2` gives `9`.
+~~~
+# 3. Les opérateurs || 3. Operators
+~~~table
+Opération|Algorithme|Python|Exemple || Operation|Algorithm|Python|Example
+Addition, soustraction, produit|+ - *|`+ - *`|3 * 4 = 12 || Add, subtract, multiply|+ - *|`+ - *`|3 * 4 = 12
+Division réelle|/|`/`|7 / 2 = 3.5 || Real division|/|`/`|7 / 2 = 3.5
+Quotient entier|DIV|`//`|17 DIV 5 = 3 || Integer quotient|DIV|`//`|17 DIV 5 = 3
+Reste|MOD|`%`|17 MOD 5 = 2 || Remainder|MOD|`%`|17 MOD 5 = 2
+Comparaison|= != < <= > >=|`== != < <= > >=`|5 != 3 : Vrai || Comparison|= != < <= > >=|`== != < <= > >=`|5 != 3: Vrai
+Logique|NON, ET, OU|`not`, `and`, `or`|NON(Vrai) = Faux || Logic|NON, ET, OU|`not`, `and`, `or`|NON(Vrai) = Faux
+~~~
+**DIV et MOD décomposent un entier.** Pour `n = 372` : unités = `n MOD 10` = 2 ; dizaines = `n DIV 10 MOD 10` = 7 ; centaines = `n DIV 100` = 3. || **DIV and MOD split an integer into digits.** For `n = 372`: units = `n MOD 10` = 2; tens = `n DIV 10 MOD 10` = 7; hundreds = `n DIV 100` = 3.
+Ordre de priorité : parenthèses, puis `NON`, puis `* / DIV MOD ET`, puis `+ - OU`, puis les comparaisons. Dans le doute, mets des parenthèses. || Precedence: brackets, then `NON`, then `* / DIV MOD ET`, then `+ - OU`, then comparisons. When in doubt, add brackets.
+# 4. Les fonctions prédéfinies || 4. Built-in functions
+~~~table
+Algorithme|Rôle|Python|Exemple || Algorithm|Role|Python|Example
+Abs(x)|valeur absolue|`abs(x)`|Abs(-4) = 4 || Abs(x)|absolute value|`abs(x)`|Abs(-4) = 4
+Ent(x)|partie entière|`int(x)`|Ent(5.9) = 5 || Ent(x)|integer part|`int(x)`|Ent(5.9) = 5
+Arrondi(x)|entier le plus proche|`round(x)`|Arrondi(5.7) = 6 || Arrondi(x)|nearest integer|`round(x)`|Arrondi(5.7) = 6
+RacineCarré(x)|racine carrée (x >= 0)|`sqrt(x)`|RacineCarré(25) = 5.0 || RacineCarré(x)|square root (x >= 0)|`sqrt(x)`|RacineCarré(25) = 5.0
+Aléa(a, b)|entier au hasard dans [a, b]|`randint(a, b)`|Aléa(1, 6) || Aléa(a, b)|random integer in [a, b]|`randint(a, b)`|Aléa(1, 6)
+Ord(c)|code ASCII du caractère|`ord(c)`|Ord("A") = 65 || Ord(c)|ASCII code of a character|`ord(c)`|Ord("A") = 65
+Chr(n)|caractère de code n|`chr(n)`|Chr(97) = "a" || Chr(n)|character with code n|`chr(n)`|Chr(97) = "a"
+~~~
+En Python, `sqrt` vient de `from math import sqrt` et `randint` de `from random import randint`. || In Python, `sqrt` comes from `from math import sqrt` and `randint` from `from random import randint`.
+# 5. Les chaînes de caractères || 5. Strings
+Les caractères d'une chaîne sont numérotés à partir de **0**. Si `ch = "TUNIS"`, alors `ch[0]` vaut `"T"` et le dernier est `ch[Long(ch) - 1]`. || The characters of a string are numbered from **0**. If `ch = "TUNIS"`, then `ch[0]` is `"T"` and the last one is `ch[Long(ch) - 1]`.
+~~~table
+Algorithme|Python|Résultat avec ch = "TUNIS" || Algorithm|Python|Result with ch = "TUNIS"
+Long(ch)|`len(ch)`|5
+Pos("N", ch)|`ch.find("N")`|2 (-1 si absent) || Pos("N", ch)|`ch.find("N")`|2 (-1 if absent)
+Sous_chaîne(ch, 1, 3)|`ch[1:3]`|"UN" (la fin est exclue) || Sous_chaîne(ch, 1, 3)|`ch[1:3]`|"UN" (end excluded)
+Effacer(ch, 0, 2)|`ch[:0] + ch[2:]`|"NIS"
+Majus(ch)|`ch.upper()`|"TUNIS"
+Convch(25)|`str(25)`|"25"
+Valeur("25")|`int("25")`|25
+Estnum("2a")|`"2a".isdecimal()`|Faux
+~~~
+# 6. Exemple complet || 6. Worked example
+**Problème.** Un cinéma note la durée d'un film en minutes. Afficher cette durée en heures et minutes. || **Problem.** A cinema records a film's length in minutes. Display it in hours and minutes.
+~~~algo
+Algorithme Duree
+Début
+  Écrire("Durée en minutes : ")
+  Lire(d)
+  h <- d DIV 60
+  m <- d MOD 60
+  Écrire(d, " min = ", h, " h ", m, " min")
+Fin
+---
+d, h, m|Entier
+~~~
+~~~py
+%in 135
+%out 135 min = 2 h 15 min
+d = int(input("Durée en minutes : "))
+h = d // 60
+m = d % 60
+print(d, "min =", h, "h", m, "min")
+~~~
+~~~note
+- `input()` rend toujours une chaîne : convertis avec `int()` ou `float()`. || `input()` always returns a string: convert it with `int()` or `float()`.
+- `DIV` donne le quotient, `MOD` le reste. `n MOD 2 = 0` signifie que n est pair. || `DIV` gives the quotient, `MOD` the remainder. `n MOD 2 = 0` means n is even.
+- Les indices d'une chaîne vont de 0 à Long(ch) - 1. || String indices run from 0 to Long(ch) - 1.
+~~~
+
+@id 2ti-info-c2
+@kind cours
+@ch 2
+@min 35
+@title Les structures conditionnelles || Conditional structures
+@sum Formes simple, complète, généralisée et choix multiple. || Simple, full and chained conditions, and multiple choice.
+~~~goal
+Choisir et écrire la structure conditionnelle qui convient à un problème. || Choose and write the conditional structure that fits a problem.
+~~~
+# 1. La forme simple || 1. The simple form
+Le traitement s'exécute seulement si la condition est vraie. Sinon, on passe à la suite. || The instructions run only if the condition is true. Otherwise the program moves on.
+~~~algo
+Si x < 0 Alors
+  x <- -x
+Fin Si
+Écrire("Valeur absolue : ", x)
+~~~
+~~~py
+%pre x = -7
+%out 7
+if x < 0:
+    x = -x
+print("Valeur absolue :", x)
+~~~
+# 2. La forme complète || 2. The full form
+Deux traitements possibles : exactement un des deux est exécuté. || Two possible branches: exactly one of them runs.
+~~~algo
+Algorithme Parite
+Début
+  Écrire("n = ")
+  Lire(n)
+  Si n MOD 2 = 0 Alors
+    Écrire(n, " est pair")
+  Sinon
+    Écrire(n, " est impair")
+  Fin Si
+Fin
+---
+n|Entier
+~~~
+~~~py
+%in 13
+%out 13 est impair
+n = int(input("n = "))
+if n % 2 == 0:
+    print(n, "est pair")
+else:
+    print(n, "est impair")
+~~~
+~~~warn
+En Python, `=` affecte et `==` compare. L'indentation (4 espaces) remplace « Fin Si ». || In Python, `=` assigns and `==` compares. Indentation (4 spaces) replaces "Fin Si".
+~~~
+# 3. La forme généralisée || 3. The chained form
+On teste les conditions dans l'ordre et on s'arrête à la **première** vraie. || Conditions are tested in order, stopping at the **first** true one.
+~~~algo
+Algorithme Mention
+Début
+  Écrire("Moyenne : ")
+  Lire(m)
+  Si m >= 16 Alors
+    r <- "Très bien"
+  Sinon Si m >= 14 Alors
+    r <- "Bien"
+  Sinon Si m >= 12 Alors
+    r <- "Assez bien"
+  Sinon Si m >= 10 Alors
+    r <- "Passable"
+  Sinon
+    r <- "Insuffisant"
+  Fin Si
+  Écrire(r)
+Fin
+---
+m|Réel
+r|Chaîne de caractères
+~~~
+~~~py
+%in 13.5
+%out Assez bien
+m = float(input("Moyenne : "))
+if m >= 16:
+    r = "Très bien"
+elif m >= 14:
+    r = "Bien"
+elif m >= 12:
+    r = "Assez bien"
+elif m >= 10:
+    r = "Passable"
+else:
+    r = "Insuffisant"
+print(r)
+~~~
+Pour `m = 13.5`, les deux premiers tests sont faux, le troisième est vrai : on affiche « Assez bien » et les tests suivants ne sont pas évalués. || For `m = 13.5`, the first two tests are false and the third is true: "Assez bien" is displayed and the remaining tests are skipped.
+# 4. Le choix multiple : Selon || 4. Multiple choice: Selon
+On l'utilise quand une même variable (entier ou caractère) est comparée à des valeurs précises. || Use it when a single variable (integer or character) is compared with specific values.
+~~~algo
+Algorithme Jours
+Début
+  Écrire("Numéro du mois : ")
+  Lire(m)
+  Selon m
+    1, 3, 5, 7, 8, 10, 12 : nb <- 31
+    4, 6, 9, 11 : nb <- 30
+    2 : nb <- 28
+    Sinon nb <- 0
+  Fin Selon
+  Écrire(nb)
+Fin
+---
+m, nb|Entier
+~~~
+~~~py
+%in 9
+%out 30
+m = int(input("Numéro du mois : "))
+if m in [1, 3, 5, 7, 8, 10, 12]:
+    nb = 31
+elif m in [4, 6, 9, 11]:
+    nb = 30
+elif m == 2:
+    nb = 28
+else:
+    nb = 0
+print(nb)
+~~~
+# 5. Combiner des conditions || 5. Combining conditions
+~~~table
+A|B|A ET B|A OU B|NON(A)
+Vrai|Vrai|Vrai|Vrai|Faux
+Vrai|Faux|Faux|Vrai|Faux
+Faux|Vrai|Faux|Vrai|Vrai
+Faux|Faux|Faux|Faux|Vrai
+~~~
+**Année bissextile.** Une année est bissextile si elle est divisible par 4 mais pas par 100, ou si elle est divisible par 400. || **Leap year.** A year is a leap year if it is divisible by 4 but not by 100, or if it is divisible by 400.
+~~~algo
+Si ((a MOD 4 = 0) ET (a MOD 100 != 0)) OU (a MOD 400 = 0) Alors
+  Écrire("Bissextile")
+Sinon
+  Écrire("Non bissextile")
+Fin Si
+~~~
+~~~py
+%in 2100
+%out Non bissextile
+a = int(input("Année : "))
+if (a % 4 == 0 and a % 100 != 0) or a % 400 == 0:
+    print("Bissextile")
+else:
+    print("Non bissextile")
+~~~
+~~~note
+- Une seule issue possible : forme simple. Deux : forme complète. Plus de deux : forme généralisée ou Selon. || One outcome: simple form. Two: full form. More than two: chained form or Selon.
+- Dans la forme généralisée, l'ordre des tests compte. || In the chained form, the order of the tests matters.
+- `10 ≤ x ≤ 20` s'écrit `(x ≥ 10) ET (x ≤ 20)` ; en Python, `10 <= x <= 20` est accepté. || `10 ≤ x ≤ 20` is written `(x ≥ 10) ET (x ≤ 20)`; Python accepts `10 <= x <= 20`.
+~~~
+
+@id 2ti-info-c3
+@kind cours
+@ch 3
+@min 45
+@title Les structures itératives || Loops
+@sum Pour, Tant que, Répéter : choisir la bonne boucle et faire une trace. || For, while, repeat: choosing the right loop and tracing it.
+~~~goal
+Répéter un traitement avec la boucle adaptée et vérifier son exécution avec un tableau de trace. || Repeat a task with the right loop and check it with a trace table.
+~~~
+# 1. La boucle Pour || 1. The For loop
+On connaît le nombre de répétitions **avant** de commencer. || The number of repetitions is known **before** starting.
+~~~algo
+Algorithme Somme
+Début
+  Lire(n)
+  s <- 0
+  Pour i de 1 à n Faire
+    s <- s + i
+  Fin Pour
+  Écrire("Somme = ", s)
+Fin
+---
+n, i, s|Entier
+~~~
+~~~py
+%in 5
+%out Somme = 15
+n = int(input())
+s = 0
+for i in range(1, n + 1):
+    s = s + i
+print("Somme =", s)
+~~~
+~~~warn
+`Pour i de 1 à n` **inclut** n. `range(1, n)` l'**exclut**. Il faut donc écrire `range(1, n + 1)`. || `Pour i de 1 à n` **includes** n. `range(1, n)` **excludes** it. So write `range(1, n + 1)`.
+~~~
+## Le tableau de trace || The trace table
+On note la valeur de chaque variable après chaque tour. Pour `n = 4` : || Record the value of every variable after each pass. For `n = 4`:
+~~~table
+i|(avant)|1|2|3|4 || i|(before)|1|2|3|4
+s|0|1|3|6|10
+~~~
+Un pas différent de 1 est possible : `Pour i de 10 à 0 (pas = -2)` devient `for i in range(10, -1, -2)`. || A step other than 1 is allowed: `Pour i de 10 à 0 (pas = -2)` becomes `for i in range(10, -1, -2)`.
+# 2. La boucle Tant que || 2. The While loop
+Le nombre de tours dépend d'une condition, testée **avant** chaque tour. Il peut y avoir zéro tour. || The number of passes depends on a condition tested **before** each pass. There may be zero passes.
+**Problème.** Compter les chiffres d'un entier n > 0. || **Problem.** Count the digits of an integer n > 0.
+~~~algo
+Algorithme NbChiffres
+Début
+  Lire(n)
+  nb <- 0
+  Tant que n != 0 Faire
+    nb <- nb + 1
+    n <- n DIV 10
+  Fin Tant que
+  Écrire(nb, " chiffres")
+Fin
+---
+n, nb|Entier
+~~~
+~~~py
+%in 2026
+%out 4 chiffres
+n = int(input())
+nb = 0
+while n != 0:
+    nb = nb + 1
+    n = n // 10
+print(nb, "chiffres")
+~~~
+~~~table
+n|2026|202|20|2|0
+nb|0|1|2|3|4
+~~~
+# 3. La boucle Répéter … Jusqu'à || 3. The Repeat … Until loop
+Le bloc s'exécute **au moins une fois**, puis s'arrête quand la condition devient vraie. C'est la boucle de la **saisie contrôlée**. || The block runs **at least once**, then stops when the condition becomes true. It is the loop used for **input validation**.
+~~~algo
+Répéter
+  Écrire("Note entre 0 et 20 : ")
+  Lire(note)
+Jusqu'à (note >= 0) ET (note <= 20)
+~~~
+~~~py
+%in 25|-3|14
+%test print("ok", note)
+%out ok 14.0
+while True:
+    note = float(input("Note entre 0 et 20 : "))
+    if 0 <= note <= 20:
+        break
+~~~
+# 4. Quelle boucle choisir ? || 4. Which loop should I use?
+~~~table
+Situation|Boucle || Situation|Loop
+Nombre de tours connu|Pour || Number of passes known|Pour
+Condition à vérifier avant d'agir|Tant que || Condition to check before acting|Tant que
+Au moins une exécution (saisie contrôlée)|Répéter … Jusqu'à || At least one pass (validation)|Répéter … Jusqu'à
+~~~
+# 5. Parcourir une chaîne || 5. Scanning a string
+**Problème.** Compter les voyelles d'un mot écrit en majuscules. || **Problem.** Count the vowels of a word in capital letters.
+~~~algo
+Algorithme Voyelles
+Début
+  Lire(ch)
+  v <- 0
+  Pour i de 0 à Long(ch) - 1 Faire
+    Si Pos(ch[i], "AEIOUY") != -1 Alors
+      v <- v + 1
+    Fin Si
+  Fin Pour
+  Écrire(v, " voyelle(s)")
+Fin
+---
+ch|Chaîne de caractères
+i, v|Entier
+~~~
+~~~py
+%in INFORMATIQUE
+%out 6 voyelle(s)
+ch = input()
+v = 0
+for i in range(len(ch)):
+    if "AEIOUY".find(ch[i]) != -1:
+        v = v + 1
+print(v, "voyelle(s)")
+~~~
+~~~note
+- Initialise une somme et un compteur à 0, un produit à 1. || Start a sum or a counter at 0, a product at 1.
+- Dans une boucle Tant que, quelque chose doit faire évoluer la condition, sinon la boucle est infinie. || In a while loop, something must change the condition, or the loop never ends.
+- « Jusqu'à » s'arrête quand la condition est **vraie** ; « Tant que » s'arrête quand elle est **fausse**. || "Jusqu'à" stops when the condition is **true**; "Tant que" stops when it is **false**.
+~~~
+
+@id 2ti-info-c4
+@kind cours
+@ch 4
+@min 50
+@title Tableaux et sous-programmes || Arrays and subprograms
+@sum Déclarer et parcourir un tableau, découper un problème en fonctions et procédures. || Declare and scan an array; split a problem into functions and procedures.
+~~~goal
+Ranger plusieurs valeurs du même type dans un tableau et décomposer un programme en modules. || Store many values of the same type in an array and split a program into modules.
+~~~
+# 1. Le tableau à une dimension || 1. One-dimensional arrays
+Un **tableau** regroupe sous un seul nom des éléments **du même type**. Chaque case est repérée par son indice, à partir de 0. || An **array** groups elements **of the same type** under one name. Each cell is identified by its index, starting at 0.
+~~~table
+T[0]|T[1]|T[2]|T[3]|T[4]
+12|7|15|9|18
+~~~
+On déclare d'abord un nouveau type dans le **TDNT** (tableau de déclaration des nouveaux types), puis on l'utilise dans le TDO. || First declare a new type in the **TDNT** (table of new types), then use it in the TDO.
+~~~algo
+Algorithme Moyenne
+Début
+  Lire(n)
+  s <- 0
+  Pour i de 0 à n - 1 Faire
+    Lire(T[i])
+    s <- s + T[i]
+  Fin Pour
+  Écrire("Moyenne = ", s / n)
+Fin
+---
+=TDNT
+Tab = Tableau de 30 réels
+=TDO
+n, i|Entier
+s|Réel
+T|Tab
+~~~
+~~~py
+%in 4|12|8|15|13
+%out Moyenne = 12.0
+from numpy import array
+
+n = int(input("n = "))
+T = array([float] * n)
+s = 0
+for i in range(n):
+    T[i] = float(input("T[" + str(i) + "] = "))
+    s = s + T[i]
+print("Moyenne =", s / n)
+~~~
+## Chercher le maximum || Finding the maximum
+~~~algo
+max <- T[0]
+Pour i de 1 à n - 1 Faire
+  Si T[i] > max Alors
+    max <- T[i]
+  Fin Si
+Fin Pour
+~~~
+On part de la **première case**, jamais de 0 : si toutes les valeurs sont négatives, 0 serait faux. || Start from the **first cell**, never from 0: if every value is negative, 0 would be wrong.
+# 2. Pourquoi des sous-programmes ? || 2. Why subprograms?
+Un sous-programme (**module**) résout une partie du problème. Le programme principal les appelle dans l'ordre. On gagne en lisibilité, on évite de répéter du code et on teste chaque partie séparément. || A subprogram (**module**) solves one part of the problem. The main program calls them in order. Code is easier to read, is not repeated, and each part can be tested alone.
+~~~table
+|Fonction|Procédure || |Function|Procedure
+Rend|une seule valeur, avec Retourner|rien, ou plusieurs résultats || Returns|one value, with Retourner|nothing, or several results
+Appel|dans une expression : `m <- Maxi(T, n)`|seul sur une ligne : `Afficher(T, n)` || Call|inside an expression: `m <- Maxi(T, n)`|on its own line: `Afficher(T, n)`
+~~~
+# 3. La fonction || 3. Functions
+~~~algo
+Fonction Maxi(T : Tab, n : Entier) : Entier
+Début
+  max <- T[0]
+  Pour i de 1 à n - 1 Faire
+    Si T[i] > max Alors
+      max <- T[i]
+    Fin Si
+  Fin Pour
+  Retourner max
+Fin
+---
+=TDOL
+max, i|Entier
+~~~
+~~~py
+%test print(maxi([-5, -2, -9], 3))
+%out -2
+def maxi(T, n):
+    m = T[0]
+    for i in range(1, n):
+        if T[i] > m:
+            m = T[i]
+    return m
+~~~
+**TDOG** : objets globaux, déclarés dans le programme principal. **TDOL** : objets locaux, connus seulement dans leur module. || **TDOG**: global objects, declared in the main program. **TDOL**: local objects, known only inside their module.
+# 4. La procédure et le passage des paramètres || 4. Procedures and parameter passing
+- **Paramètres formels** : ceux de la définition. **Paramètres effectifs** : ceux de l'appel. Même nombre, même ordre, types compatibles. || **Formal parameters**: those in the definition. **Actual parameters**: those in the call. Same number, same order, compatible types.
+- **Par valeur** : le module travaille sur une copie ; l'original ne change pas. || **By value**: the module works on a copy; the original is unchanged.
+- **Par référence** (symbole `@`) : le module modifie l'original. || **By reference** (`@` symbol): the module changes the original.
+~~~algo
+Procédure Saisir(@ n : Entier)
+Début
+  Répéter
+    Écrire("n (5..30) : ")
+    Lire(n)
+  Jusqu'à (n >= 5) ET (n <= 30)
+Fin
+~~~
+~~~algo
+Procédure Remplir(@ T : Tab, n : Entier)
+Début
+  Pour i de 0 à n - 1 Faire
+    T[i] <- Aléa(0, 20)
+  Fin Pour
+Fin
+---
+=TDOL
+i|Entier
+~~~
+# 5. Programme complet || 5. Full program
+~~~algo
+Algorithme Notes
+Début
+  Saisir(n)
+  Remplir(T, n)
+  Écrire("Meilleure note : ", Maxi(T, n))
+Fin
+---
+=TDNT
+Tab = Tableau de 30 entiers
+=TDOG
+n|Entier
+T|Tab
+Saisir, Remplir|Procédure
+Maxi|Fonction
+~~~
+~~~py
+%in 3|6
+%out Meilleure note :
+from numpy import array
+from random import randint
+
+def saisir():
+    while True:
+        n = int(input("n (5..30) : "))
+        if 5 <= n <= 30:
+            return n
+
+def remplir(T, n):
+    for i in range(n):
+        T[i] = randint(0, 20)
+
+def maxi(T, n):
+    m = T[0]
+    for i in range(1, n):
+        if T[i] > m:
+            m = T[i]
+    return m
+
+n = saisir()
+T = array([int] * n)
+remplir(T, n)
+print("Meilleure note :", maxi(T, n))
+~~~
+~~~note
+- En Python, un entier passé à une fonction n'est pas modifié à l'extérieur : `saisir` rend donc `n` avec `return`. Un tableau, lui, est modifié directement. || In Python, an integer passed to a function is not changed outside it, so `saisir` hands `n` back with `return`. An array is modified directly.
+- `Retourner` termine la fonction immédiatement. || `Retourner` ends the function immediately.
+~~~
+
+@id 2ti-info-c5
+@kind cours
+@ch 5
+@min 45
+@title Créer des pages web : HTML et CSS || Building web pages: HTML and CSS
+@sum Structure d'une page, textes, listes, liens, images, tableaux et mise en forme. || Page structure, text, lists, links, images, tables and styling.
+~~~goal
+Écrire une page web bien structurée en HTML5 et la mettre en forme avec une feuille CSS. || Write a well-structured HTML5 page and style it with a CSS sheet.
+~~~
+# 1. Vocabulaire || 1. Vocabulary
+- **Site web** : ensemble de pages liées, stockées sur un **serveur web**. || **Website**: a set of linked pages stored on a **web server**.
+- **Navigateur** : logiciel qui affiche les pages (Firefox, Chrome…). || **Browser**: software that displays pages (Firefox, Chrome…).
+- **URL** : adresse d'une ressource. Dans `https://www.exemple.tn/cours/page1.html`, on lit le protocole (`https`), le nom de domaine (`www.exemple.tn`) et le chemin (`/cours/page1.html`). || **URL**: a resource's address. In `https://www.exemple.tn/cours/page1.html` you can read the protocol (`https`), the domain name (`www.exemple.tn`) and the path (`/cours/page1.html`).
+- **HTML** décrit le contenu ; **CSS** décrit l'apparence. || **HTML** describes the content; **CSS** describes its appearance.
+# 2. Le squelette d'une page || 2. The page skeleton
+~~~html
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+  <meta charset="utf-8">
+  <title>Club informatique</title>
+  <link rel="stylesheet" href="style.css">
+</head>
+<body>
+  <h1>Bienvenue au club</h1>
+  <p>Réunion chaque <strong>mercredi</strong> à 14 h.</p>
+</body>
+</html>
+~~~
+Le `head` contient les informations sur la page (titre de l'onglet, encodage, feuille de style). Le `body` contient ce que l'on voit. || The `head` holds information about the page (tab title, encoding, stylesheet). The `body` holds what you see.
+# 3. Les balises essentielles || 3. Essential tags
+~~~table
+Balise|Rôle || Tag|Role
+`<h1>` … `<h6>`|titres, du plus important au moins important || `<h1>` … `<h6>`|headings, from most to least important
+`<p>`, `<br>`|paragraphe, retour à la ligne || `<p>`, `<br>`|paragraph, line break
+`<strong>`, `<em>`|texte important, texte accentué || `<strong>`, `<em>`|important text, emphasised text
+`<ul>`, `<ol>`, `<li>`|liste à puces, liste numérotée, élément || `<ul>`, `<ol>`, `<li>`|bulleted list, numbered list, item
+`<a href="…">`|lien hypertexte || `<a href="…">`|hyperlink
+`<img src="…" alt="…">`|image et son texte de remplacement || `<img src="…" alt="…">`|image and its alternative text
+`<table>`, `<tr>`, `<th>`, `<td>`|tableau, ligne, cellule d'en-tête, cellule || `<table>`, `<tr>`, `<th>`, `<td>`|table, row, header cell, cell
+~~~
+## Trois sortes de liens || Three kinds of links
+~~~html
+<a href="contact.html">Page du même site</a>
+<a href="https://www.python.org" target="_blank">Autre site, nouvel onglet</a>
+<a href="#horaires">Endroit de la même page (id="horaires")</a>
+~~~
+## Un tableau || A table
+~~~html
+<table>
+  <tr><th>Jour</th><th>Atelier</th></tr>
+  <tr><td>Mercredi</td><td>Python</td></tr>
+  <tr><td>Samedi</td><td>Web</td></tr>
+</table>
+~~~
+`colspan="2"` fusionne deux colonnes ; `rowspan="2"` fusionne deux lignes. || `colspan="2"` merges two columns; `rowspan="2"` merges two rows.
+# 4. La mise en forme avec CSS || 4. Styling with CSS
+Une règle CSS = un **sélecteur** + des couples `propriété: valeur;`. || A CSS rule = a **selector** + `property: value;` pairs.
+~~~css
+body { font-family: Verdana, sans-serif; background-color: #f2f5fb; }
+h1 { color: navy; text-align: center; }
+.important { color: red; font-weight: bold; }
+#horaires { border: 2px solid navy; padding: 10px; }
+a:hover { text-decoration: none; }
+~~~
+~~~table
+Sélecteur|Cible || Selector|Targets
+`p`|toutes les balises p || `p`|every p tag
+`.important`|toutes les balises avec `class="important"` || `.important`|every tag with `class="important"`
+`#horaires`|la seule balise avec `id="horaires"` || `#horaires`|the single tag with `id="horaires"`
+~~~
+On peut placer le CSS dans un fichier externe (recommandé), dans une balise `<style>` du `head`, ou dans l'attribut `style` d'une balise. || CSS can go in an external file (recommended), in a `<style>` tag in the `head`, or in a tag's `style` attribute.
+~~~note
+- Toute balise ouverte doit être fermée, sauf les balises orphelines : `img`, `br`, `meta`, `link`, `input`. || Every opened tag must be closed, except void tags: `img`, `br`, `meta`, `link`, `input`.
+- `class` peut se répéter dans la page, `id` est unique. || A `class` can be reused on a page; an `id` is unique.
+- `padding` : espace à l'intérieur de la bordure ; `margin` : espace à l'extérieur. || `padding`: space inside the border; `margin`: space outside it.
+~~~
+
+@id 2ti-info-s1
+@kind serie
+@ch 1
+@min 60
+@title Série 1 : les bases || Set 1: the basics
+@sum Évaluation d'expressions, affectations, DIV et MOD, chaînes. || Expressions, assignment, DIV and MOD, strings.
+~~~goal
+Évaluer des expressions, suivre des affectations et écrire des programmes à une seule suite d'instructions. || Evaluate expressions, follow assignments and write straight-line programs.
+~~~
+#ex 1 : Évaluer || Evaluate
+Donner le type et la valeur de chaque expression. || Give the type and value of each expression.
+~~~table
+Expression|Type|Valeur || Expression|Type|Value
+29 DIV 4 + 29 MOD 4||
+RacineCarré(49) / 2||
+(7 > 3) ET NON(5 != 5)||
+Long("Lycée pilote")||
+Ord("D") - Ord("A")||
+Sous_chaîne("programme", 3, 6)||
+~~~
+#ex 2 : Trace || Trace
+Donner la valeur de a, b et c après chaque instruction, puis dire ce que fait cette séquence. || Give a, b and c after each instruction, then say what the sequence does.
+~~~algo
+a <- 8
+b <- 3
+c <- a
+a <- b
+b <- c
+~~~
+#ex 3 : Taxi || Taxi
+Une course de taxi coûte 1,200 DT de prise en charge plus 0,650 DT par kilomètre. Écrire l'algorithme, son TDO et le programme Python qui saisissent la distance et affichent le prix à payer. || A taxi ride costs a 1.200 DT flat fee plus 0.650 DT per kilometre. Write the algorithm, its TDO and the Python program that read the distance and display the price.
+#ex 4 : Miroir || Mirror
+Saisir un entier de trois chiffres et afficher le nombre obtenu en inversant ses chiffres. **Exemple** : 472 donne 274. || Read a three-digit integer and display the number obtained by reversing its digits. **Example**: 472 gives 274.
+#ex 5 : Identifiant || Username
+Un lycée crée l'identifiant d'un élève ainsi : la première lettre du prénom, suivie du nom en majuscules, suivie de la longueur du nom. **Exemple** : Salma Trabelsi donne STRABELSI8. Écrire le programme. || A school builds a student's username from: the first letter of the first name, then the last name in capitals, then the length of the last name. **Example**: Salma Trabelsi gives STRABELSI8. Write the program.
+@corr
+#ex 1
+~~~table
+Expression|Type|Valeur || Expression|Type|Value
+29 DIV 4 + 29 MOD 4|Entier|7 + 1 = 8
+RacineCarré(49) / 2|Réel|3.5
+(7 > 3) ET NON(5 != 5)|Booléen|Vrai
+Long("Lycée pilote")|Entier|12
+Ord("D") - Ord("A")|Entier|68 - 65 = 3
+Sous_chaîne("programme", 3, 6)|Chaîne|"gra"
+~~~
+~~~py
+%skip
+# Vérification avec Python
+print(29 // 4 + 29 % 4, 49 ** 0.5 / 2, 7 > 3 and not (5 != 5))
+print(len("Lycée pilote"), ord("D") - ord("A"), "programme"[3:6])
+~~~
+#ex 2
+~~~table
+Instruction|a|b|c
+a <- 8|8|?|?
+b <- 3|8|3|?
+c <- a|8|3|8
+a <- b|3|3|8
+b <- c|3|8|8
+~~~
+La séquence **permute** les valeurs de a et b à l'aide d'une variable auxiliaire c. || The sequence **swaps** a and b using an auxiliary variable c.
+#ex 3
+~~~algo
+Algorithme Taxi
+Début
+  Écrire("Distance (km) : ")
+  Lire(d)
+  p <- 1.2 + 0.65 * d
+  Écrire("Prix = ", p, " DT")
+Fin
+---
+d, p|Réel
+~~~
+~~~py
+%in 10
+%out Prix = 7.7 DT
+d = float(input("Distance (km) : "))
+p = 1.2 + 0.65 * d
+print("Prix =", round(p, 3), "DT")
+~~~
+#ex 4
+~~~algo
+Algorithme Miroir
+Début
+  Lire(n)
+  u <- n MOD 10
+  d <- n DIV 10 MOD 10
+  c <- n DIV 100
+  r <- u * 100 + d * 10 + c
+  Écrire(r)
+Fin
+---
+n, u, d, c, r|Entier
+~~~
+~~~py
+%in 472
+%out 274
+n = int(input("n = "))
+u = n % 10
+d = n // 10 % 10
+c = n // 100
+r = u * 100 + d * 10 + c
+print(r)
+~~~
+#ex 5
+~~~algo
+Algorithme Identifiant
+Début
+  Lire(prenom)
+  Lire(nom)
+  id <- prenom[0] + Majus(nom) + Convch(Long(nom))
+  Écrire(id)
+Fin
+---
+prenom, nom, id|Chaîne de caractères
+~~~
+~~~py
+%in Salma|Trabelsi
+%out STRABELSI8
+prenom = input("Prénom : ")
+nom = input("Nom : ")
+ident = prenom[0] + nom.upper() + str(len(nom))
+print(ident)
+~~~
+
+@id 2ti-info-s2
+@kind serie
+@ch 2
+@min 70
+@title Série 2 : les conditions || Set 2: conditions
+@sum Tests simples, imbriqués, choix multiple, problèmes de tarifs. || Simple and nested tests, multiple choice, pricing problems.
+~~~goal
+Traduire un énoncé en conditions, sans oublier de cas. || Turn a problem statement into conditions without missing a case.
+~~~
+#ex 1 : Lecture || Reading
+Qu'affiche cet algorithme pour x = 4, x = 10 et x = 15 ? || What does this algorithm display for x = 4, x = 10 and x = 15?
+~~~algo
+Si x MOD 5 = 0 Alors
+  Si x MOD 2 = 0 Alors
+    Écrire("A")
+  Sinon
+    Écrire("B")
+  Fin Si
+Sinon
+  Écrire("C")
+Fin Si
+~~~
+#ex 2 : Facture d'eau || Water bill
+Une commune facture l'eau ainsi : 0,200 DT le m³ jusqu'à 20 m³ ; 0,500 DT pour chaque m³ entre 21 et 40 ; 0,900 DT pour chaque m³ au-delà de 40. Saisir une consommation entière et afficher le montant. **Exemple** : 45 m³ donnent 20 × 0,2 + 20 × 0,5 + 5 × 0,9 = 18,5 DT. || A town charges for water as follows: 0.200 DT per m³ up to 20 m³; 0.500 DT for each m³ from 21 to 40; 0.900 DT for each m³ above 40. Read a whole number of m³ and display the amount. **Example**: 45 m³ gives 20 × 0.2 + 20 × 0.5 + 5 × 0.9 = 18.5 DT.
+#ex 3 : Triangle || Triangle
+Saisir trois réels positifs a, b et c. Dire s'ils peuvent être les côtés d'un triangle (chaque côté est inférieur à la somme des deux autres). Si oui, préciser : équilatéral, isocèle ou quelconque. || Read three positive reals a, b and c. Say whether they can be the sides of a triangle (each side is smaller than the sum of the other two). If so, state which kind: equilateral, isosceles or scalene.
+#ex 4 : Calculatrice || Calculator
+Saisir deux réels et un opérateur parmi + - * /. Afficher le résultat, ou « Opérateur inconnu », ou « Division impossible » selon le cas. || Read two reals and an operator among + - * /. Display the result, or "Opérateur inconnu", or "Division impossible" as appropriate.
+#ex 5 : Le lendemain || The next day
+Saisir une heure valide sous la forme de deux entiers h et m. Afficher l'heure qu'il sera une minute plus tard. **Exemple** : 23 h 59 donne 0 h 0. || Read a valid time as two integers h and m. Display the time one minute later. **Example**: 23 h 59 gives 0 h 0.
+@corr
+#ex 1
+x = 4 : « C » (4 n'est pas multiple de 5). x = 10 : « A ». x = 15 : « B ». || x = 4: "C" (4 is not a multiple of 5). x = 10: "A". x = 15: "B".
+#ex 2
+~~~algo
+Algorithme Eau
+Début
+  Lire(q)
+  Si q <= 20 Alors
+    p <- q * 0.2
+  Sinon Si q <= 40 Alors
+    p <- 20 * 0.2 + (q - 20) * 0.5
+  Sinon
+    p <- 20 * 0.2 + 20 * 0.5 + (q - 40) * 0.9
+  Fin Si
+  Écrire(p, " DT")
+Fin
+---
+q|Entier
+p|Réel
+~~~
+~~~py
+%in 45
+%out 18.5 DT
+q = int(input("Consommation (m3) : "))
+if q <= 20:
+    p = q * 0.2
+elif q <= 40:
+    p = 20 * 0.2 + (q - 20) * 0.5
+else:
+    p = 20 * 0.2 + 20 * 0.5 + (q - 40) * 0.9
+print(round(p, 3), "DT")
+~~~
+#ex 3
+~~~algo
+Si (a < b + c) ET (b < a + c) ET (c < a + b) Alors
+  Si (a = b) ET (b = c) Alors
+    Écrire("Équilatéral")
+  Sinon Si (a = b) OU (b = c) OU (a = c) Alors
+    Écrire("Isocèle")
+  Sinon
+    Écrire("Quelconque")
+  Fin Si
+Sinon
+  Écrire("Ce n'est pas un triangle")
+Fin Si
+---
+a, b, c|Réel
+~~~
+~~~py
+%in 5|5|3
+%out Isocèle
+a = float(input("a = "))
+b = float(input("b = "))
+c = float(input("c = "))
+if a < b + c and b < a + c and c < a + b:
+    if a == b == c:
+        print("Équilatéral")
+    elif a == b or b == c or a == c:
+        print("Isocèle")
+    else:
+        print("Quelconque")
+else:
+    print("Ce n'est pas un triangle")
+~~~
+#ex 4
+~~~algo
+Selon op
+  "+" : Écrire(x + y)
+  "-" : Écrire(x - y)
+  "*" : Écrire(x * y)
+  "/" : Si y = 0 Alors
+          Écrire("Division impossible")
+        Sinon
+          Écrire(x / y)
+        Fin Si
+  Sinon Écrire("Opérateur inconnu")
+Fin Selon
+---
+x, y|Réel
+op|Caractère
+~~~
+~~~py
+%in 6|0|/
+%out Division impossible
+x = float(input("x = "))
+y = float(input("y = "))
+op = input("Opérateur : ")
+if op == "+":
+    print(x + y)
+elif op == "-":
+    print(x - y)
+elif op == "*":
+    print(x * y)
+elif op == "/":
+    if y == 0:
+        print("Division impossible")
+    else:
+        print(x / y)
+else:
+    print("Opérateur inconnu")
+~~~
+#ex 5
+~~~algo
+m <- m + 1
+Si m = 60 Alors
+  m <- 0
+  h <- h + 1
+  Si h = 24 Alors
+    h <- 0
+  Fin Si
+Fin Si
+Écrire(h, " h ", m)
+---
+h, m|Entier
+~~~
+~~~py
+%in 23|59
+%out 0 h 0
+h = int(input("h = "))
+m = int(input("m = "))
+m = m + 1
+if m == 60:
+    m = 0
+    h = h + 1
+    if h == 24:
+        h = 0
+print(h, "h", m)
+~~~
+Autre méthode, sans condition : `t <- (h * 60 + m + 1) MOD 1440`, puis `h <- t DIV 60` et `m <- t MOD 60`. || Another way, with no condition: `t <- (h * 60 + m + 1) MOD 1440`, then `h <- t DIV 60` and `m <- t MOD 60`.
+
+@id 2ti-info-s3
+@kind serie
+@ch 3
+@min 80
+@title Série 3 : les boucles || Set 3: loops
+@sum Traces, saisie contrôlée, chiffres d'un nombre, parcours de chaînes. || Traces, validation, digits of a number, scanning strings.
+~~~goal
+Suivre une boucle pas à pas et choisir entre Pour, Tant que et Répéter. || Follow a loop step by step and choose between Pour, Tant que and Répéter.
+~~~
+#ex 1 : Trace || Trace
+~~~algo
+Algorithme Mystere
+Début
+  Lire(n)
+  p <- 1
+  Tant que n > 0 Faire
+    Si n MOD 10 != 0 Alors
+      p <- p * (n MOD 10)
+    Fin Si
+    n <- n DIV 10
+  Fin Tant que
+  Écrire(p)
+Fin
+~~~
+a) Dresser le tableau de trace pour n = 3052. || Draw the trace table for n = 3052.
+b) Quel est le rôle de cet algorithme ? || What does this algorithm do?
+c) Pourquoi p est-il initialisé à 1 et pas à 0 ? || Why does p start at 1 and not 0?
+#ex 2 : Table || Times table
+Saisir un entier k compris entre 2 et 9 (saisie contrôlée), puis afficher sa table de multiplication de 1 à 10. || Read an integer k between 2 and 9 (with validation), then display its times table from 1 to 10.
+#ex 3 : Épargne || Savings
+Yassine dépose 500 DT. Chaque année, son compte rapporte 6 % d'intérêts. Écrire un programme qui affiche le nombre d'années nécessaires pour dépasser 1000 DT. || Yassine deposits 500 DT. Each year the account earns 6% interest. Write a program that displays how many years are needed to exceed 1000 DT.
+#ex 4 : Nombres d'Armstrong || Armstrong numbers
+Un entier de trois chiffres est un nombre d'Armstrong s'il est égal à la somme des cubes de ses chiffres. **Exemple** : 153 = 1^{3} + 5^{3} + 3^{3}. Afficher tous les nombres d'Armstrong de trois chiffres. || A three-digit integer is an Armstrong number if it equals the sum of the cubes of its digits. **Example**: 153 = 1^{3} + 5^{3} + 3^{3}. Display every three-digit Armstrong number.
+#ex 5 : Mot de passe || Password
+Un mot de passe est accepté s'il compte au moins 8 caractères, dont au moins un chiffre et une lettre majuscule. Saisir un mot de passe jusqu'à ce qu'il soit accepté, puis afficher le nombre de tentatives. || A password is accepted if it has at least 8 characters, including at least one digit and one capital letter. Keep reading passwords until one is accepted, then display the number of attempts.
+@corr
+#ex 1
+a) Trace : || Trace:
+~~~table
+n|3052|305|30|3|0
+n MOD 10|2|5|0|3|-
+p|1|2|10|10|30
+~~~
+Chaque colonne donne l'état au début du tour ; la dernière donne l'état final. Affichage : **30**. || Each column shows the state at the start of a pass; the last one is the final state. Output: **30**.
+b) Il calcule le produit des chiffres non nuls de n. || It computes the product of the non-zero digits of n.
+c) 0 est absorbant : tout produit resterait nul. 1 est l'élément neutre de la multiplication. || Zero absorbs everything: the product would stay 0. One is the neutral element of multiplication.
+#ex 2
+~~~algo
+Algorithme Table
+Début
+  Répéter
+    Écrire("k (2..9) : ")
+    Lire(k)
+  Jusqu'à (k >= 2) ET (k <= 9)
+  Pour i de 1 à 10 Faire
+    Écrire(k, " x ", i, " = ", k * i)
+  Fin Pour
+Fin
+---
+k, i|Entier
+~~~
+~~~py
+%in 12|7
+%out 7 x 10 = 70
+while True:
+    k = int(input("k (2..9) : "))
+    if 2 <= k <= 9:
+        break
+for i in range(1, 11):
+    print(k, "x", i, "=", k * i)
+~~~
+#ex 3
+Le nombre d'années est inconnu : on utilise Tant que. || The number of years is unknown, so use Tant que.
+~~~algo
+Algorithme Epargne
+Début
+  s <- 500
+  a <- 0
+  Tant que s <= 1000 Faire
+    s <- s * 1.06
+    a <- a + 1
+  Fin Tant que
+  Écrire(a, " années")
+Fin
+---
+s|Réel
+a|Entier
+~~~
+~~~py
+%out 12 années
+s = 500
+a = 0
+while s <= 1000:
+    s = s * 1.06
+    a = a + 1
+print(a, "années")
+~~~
+#ex 4
+~~~algo
+Algorithme Armstrong
+Début
+  Pour n de 100 à 999 Faire
+    c <- n DIV 100
+    d <- n DIV 10 MOD 10
+    u <- n MOD 10
+    Si n = c*c*c + d*d*d + u*u*u Alors
+      Écrire(n)
+    Fin Si
+  Fin Pour
+Fin
+---
+n, c, d, u|Entier
+~~~
+~~~py
+%out 153|370|371|407
+for n in range(100, 1000):
+    c = n // 100
+    d = n // 10 % 10
+    u = n % 10
+    if n == c**3 + d**3 + u**3:
+        print(n)
+~~~
+Résultat : 153, 370, 371 et 407. || Result: 153, 370, 371 and 407.
+#ex 5
+~~~algo
+Algorithme MotDePasse
+Début
+  t <- 0
+  Répéter
+    Lire(mp)
+    t <- t + 1
+    chiffre <- Faux
+    maj <- Faux
+    Pour i de 0 à Long(mp) - 1 Faire
+      Si (mp[i] >= "0") ET (mp[i] <= "9") Alors
+        chiffre <- Vrai
+      Sinon Si (mp[i] >= "A") ET (mp[i] <= "Z") Alors
+        maj <- Vrai
+      Fin Si
+    Fin Pour
+  Jusqu'à (Long(mp) >= 8) ET chiffre ET maj
+  Écrire("Accepté après ", t, " tentative(s)")
+Fin
+---
+t, i|Entier
+mp|Chaîne de caractères
+chiffre, maj|Booléen
+~~~
+~~~py
+%in tunis|Tunisie|tunisie2026|Tunisie2026
+%out Accepté après 4 tentative(s)
+t = 0
+while True:
+    mp = input("Mot de passe : ")
+    t = t + 1
+    chiffre = False
+    maj = False
+    for i in range(len(mp)):
+        if "0" <= mp[i] <= "9":
+            chiffre = True
+        elif "A" <= mp[i] <= "Z":
+            maj = True
+    if len(mp) >= 8 and chiffre and maj:
+        break
+print("Accepté après", t, "tentative(s)")
+~~~
+
+@id 2ti-info-s4
+@kind serie
+@ch 4
+@min 90
+@title Série 4 : tableaux et modules || Set 4: arrays and modules
+@sum Fonctions, procédures, remplissage et parcours de tableaux. || Functions, procedures, filling and scanning arrays.
+~~~goal
+Décomposer un problème en modules et manipuler un tableau à une dimension. || Split a problem into modules and handle a one-dimensional array.
+~~~
+#ex 1 : Corriger || Fix it
+Cette fonction doit rendre le nombre de valeurs paires de T. Elle contient trois erreurs : les trouver et les corriger. || This function should return how many values of T are even. It contains three errors: find and fix them.
+~~~algo
+Fonction NbPairs(T : Tab, n : Entier) : Booléen
+Début
+  Pour i de 0 à n Faire
+    Si T[i] MOD 2 = 0 Alors
+      nb <- nb + 1
+    Fin Si
+  Fin Pour
+  Retourner nb
+Fin
+~~~
+#ex 2 : Températures || Temperatures
+Une station météo relève la température de chaque heure d'une journée (24 valeurs entières). Écrire les modules : || A weather station records the temperature every hour of a day (24 integers). Write the modules:
+1) `Remplir` : remplit T au hasard entre 8 et 35 ; || `Remplir`: fills T with random values from 8 to 35;
+2) `Moyenne` : rend la moyenne ; || `Moyenne`: returns the average;
+3) `NbChaudes` : rend le nombre de relevés strictement supérieurs à la moyenne. || `NbChaudes`: returns how many readings are strictly above the average.
+Écrire ensuite le programme principal avec son TDNT et son TDOG. || Then write the main program with its TDNT and TDOG.
+#ex 3 : Inverser || Reverse
+Écrire une procédure `Inverser(@ T, n)` qui inverse l'ordre des éléments d'un tableau **sans utiliser un second tableau**. **Exemple** : 4, 8, 1, 9 devient 9, 1, 8, 4. || Write a procedure `Inverser(@ T, n)` that reverses an array **without using a second array**. **Example**: 4, 8, 1, 9 becomes 9, 1, 8, 4.
+#ex 4 : Tableau symétrique || Palindromic array
+Écrire une fonction `Symetrique(T, n)` qui rend Vrai si le tableau se lit pareil dans les deux sens. La recherche doit s'arrêter dès qu'une différence est trouvée. || Write a function `Symetrique(T, n)` that returns Vrai if the array reads the same both ways. It must stop as soon as a difference is found.
+@corr
+#ex 1
+- Le type du résultat est **Entier**, pas Booléen. || The return type is **Entier**, not Booléen.
+- `nb` n'est pas initialisé : ajouter `nb <- 0` avant la boucle. || `nb` is not initialised: add `nb <- 0` before the loop.
+- La boucle va jusqu'à **n - 1** : T[n] n'existe pas. || The loop must stop at **n - 1**: T[n] does not exist.
+~~~py
+%test print(nb_pairs([2, 5, 8, 11], 4))
+%out 2
+def nb_pairs(T, n):
+    nb = 0
+    for i in range(n):
+        if T[i] % 2 == 0:
+            nb = nb + 1
+    return nb
+~~~
+#ex 2
+~~~algo
+Fonction Moyenne(T : Tab, n : Entier) : Réel
+Début
+  s <- 0
+  Pour i de 0 à n - 1 Faire
+    s <- s + T[i]
+  Fin Pour
+  Retourner s / n
+Fin
+---
+=TDOL
+i, s|Entier
+~~~
+~~~algo
+Fonction NbChaudes(T : Tab, n : Entier) : Entier
+Début
+  m <- Moyenne(T, n)
+  nb <- 0
+  Pour i de 0 à n - 1 Faire
+    Si T[i] > m Alors
+      nb <- nb + 1
+    Fin Si
+  Fin Pour
+  Retourner nb
+Fin
+---
+=TDOL
+i, nb|Entier
+m|Réel
+~~~
+~~~algo
+Algorithme Meteo
+Début
+  Remplir(T, 24)
+  Écrire("Moyenne : ", Moyenne(T, 24))
+  Écrire("Au-dessus : ", NbChaudes(T, 24))
+Fin
+---
+=TDNT
+Tab = Tableau de 24 entiers
+=TDOG
+T|Tab
+Remplir|Procédure
+Moyenne, NbChaudes|Fonction
+~~~
+~~~py
+%out Moyenne :|Au-dessus :
+from numpy import array
+from random import randint
+
+def remplir(T, n):
+    for i in range(n):
+        T[i] = randint(8, 35)
+
+def moyenne(T, n):
+    s = 0
+    for i in range(n):
+        s = s + T[i]
+    return s / n
+
+def nb_chaudes(T, n):
+    m = moyenne(T, n)
+    nb = 0
+    for i in range(n):
+        if T[i] > m:
+            nb = nb + 1
+    return nb
+
+T = array([int] * 24)
+remplir(T, 24)
+print("Moyenne :", moyenne(T, 24))
+print("Au-dessus :", nb_chaudes(T, 24))
+~~~
+La moyenne est calculée **une seule fois**, avant la boucle : l'appeler dans le `Si` la recalculerait 24 fois. || The average is computed **once**, before the loop: calling it inside the `Si` would compute it 24 times.
+#ex 3
+On échange la première case avec la dernière, la deuxième avec l'avant-dernière… On s'arrête au milieu. || Swap the first cell with the last, the second with the second-last… and stop in the middle.
+~~~algo
+Procédure Inverser(@ T : Tab, n : Entier)
+Début
+  Pour i de 0 à n DIV 2 - 1 Faire
+    aux <- T[i]
+    T[i] <- T[n - 1 - i]
+    T[n - 1 - i] <- aux
+  Fin Pour
+Fin
+---
+=TDOL
+i, aux|Entier
+~~~
+~~~py
+%test T = [4, 8, 1, 9]; inverser(T, 4); print(T)
+%out [9, 1, 8, 4]
+def inverser(T, n):
+    for i in range(n // 2):
+        aux = T[i]
+        T[i] = T[n - 1 - i]
+        T[n - 1 - i] = aux
+~~~
+#ex 4
+~~~algo
+Fonction Symetrique(T : Tab, n : Entier) : Booléen
+Début
+  i <- 0
+  Tant que (i < n DIV 2) ET (T[i] = T[n - 1 - i]) Faire
+    i <- i + 1
+  Fin Tant que
+  Retourner i = n DIV 2
+Fin
+---
+=TDOL
+i|Entier
+~~~
+~~~py
+%test print(symetrique([3, 7, 5, 7, 3], 5), symetrique([1, 2], 2), symetrique([4], 1))
+%out True False True
+def symetrique(T, n):
+    i = 0
+    while i < n // 2 and T[i] == T[n - 1 - i]:
+        i = i + 1
+    return i == n // 2
+~~~
+
+@id 2ti-info-s5
+@kind serie
+@ch 5
+@min 60
+@title Série 5 : HTML et CSS || Set 5: HTML and CSS
+@sum Lire, corriger et écrire des pages web et leurs styles. || Read, fix and write web pages and their styles.
+~~~goal
+Reconnaître les balises, corriger un code et produire une page à partir d'une description. || Recognise tags, fix code and build a page from a description.
+~~~
+#ex 1 : Vrai ou faux || True or false
+[ ] La balise `<title>` affiche un grand titre dans la page. || The `<title>` tag displays a large heading on the page.
+[ ] Deux éléments d'une même page peuvent avoir la même `class`. || Two elements of the same page can share a `class`.
+[ ] `<ol>` crée une liste numérotée. || `<ol>` creates a numbered list.
+[ ] L'attribut `alt` d'une image indique sa largeur. || An image's `alt` attribute gives its width.
+#ex 2 : Corriger || Fix it
+Ce code contient cinq erreurs. Les repérer et réécrire le code correct. || This code contains five errors. Find them and rewrite the code correctly.
+~~~html
+<body>
+  <h1>Ma ville<h1>
+  <p>Je visite <strong>Kairouan</p></strong>
+  <img href="mosquee.jpg" alt="La Grande Mosquée">
+  <a src="photos.html">Voir les photos</a>
+  <ul>
+    <td>Médina</td>
+    <li>Musée</li>
+  </ul>
+</body>
+~~~
+#ex 3 : Emploi du temps || Timetable
+Écrire le code HTML du tableau suivant, où la case « Récréation » occupe trois colonnes. || Write the HTML for the following table, where the "Récréation" cell spans three columns.
+~~~table
+Heure|Lundi|Mardi
+8 h|Maths|Informatique
+Récréation (3 colonnes)|| || Récréation (3 columns)||
+~~~
+#ex 4 : Feuille de style || Stylesheet
+Écrire les règles CSS qui produisent les effets suivants : || Write the CSS rules that produce these effects:
+1) tous les paragraphes sont justifiés, en taille 16 pixels ; || all paragraphs are justified, 16 pixels in size;
+2) les éléments de classe `promo` ont un fond jaune et un texte en gras ; || elements of class `promo` have a yellow background and bold text;
+3) l'élément d'identifiant `menu` a une bordure grise de 1 pixel et un espace intérieur de 12 pixels ; || the element with id `menu` has a 1-pixel grey border and 12 pixels of inner space;
+4) un lien devient rouge quand la souris passe dessus. || a link turns red when the mouse is over it.
+@corr
+#ex 1
+- **Faux** : `<title>` donne le titre de l'onglet. Le grand titre est `<h1>`. || **False**: `<title>` sets the tab title. The large heading is `<h1>`.
+- **Vrai** : c'est `id` qui doit être unique. || **True**: only `id` must be unique.
+- **Vrai** : `<ul>` crée une liste à puces. || **True**: `<ul>` creates a bulleted list.
+- **Faux** : `alt` est le texte de remplacement. || **False**: `alt` is the alternative text.
+#ex 2
+1) `<h1>` n'est pas fermé : il manque `/`. || `<h1>` is not closed: the `/` is missing.
+2) `<p>` et `<strong>` se croisent : on ferme d'abord la dernière balise ouverte. || `<p>` and `<strong>` overlap: close the last opened tag first.
+3) Une image utilise `src`, pas `href`. || An image uses `src`, not `href`.
+4) Un lien utilise `href`, pas `src`. || A link uses `href`, not `src`.
+5) Un élément de liste est `<li>`, pas `<td>`. || A list item is `<li>`, not `<td>`.
+~~~html
+<body>
+  <h1>Ma ville</h1>
+  <p>Je visite <strong>Kairouan</strong></p>
+  <img src="mosquee.jpg" alt="La Grande Mosquée">
+  <a href="photos.html">Voir les photos</a>
+  <ul>
+    <li>Médina</li>
+    <li>Musée</li>
+  </ul>
+</body>
+~~~
+#ex 3
+~~~html
+<table border="1">
+  <tr><th>Heure</th><th>Lundi</th><th>Mardi</th></tr>
+  <tr><td>8 h</td><td>Maths</td><td>Informatique</td></tr>
+  <tr><td colspan="3">Récréation</td></tr>
+</table>
+~~~
+#ex 4
+~~~css
+p { text-align: justify; font-size: 16px; }
+.promo { background-color: yellow; font-weight: bold; }
+#menu { border: 1px solid grey; padding: 12px; }
+a:hover { color: red; }
+~~~
+
+@id 2ti-info-dc1
+@kind exam
+@no DC1
+@term 1
+@min 60
+@title Devoir de contrôle n°1 || Test 1
+@sum Expressions, trace, chaînes, conditions. || Expressions, trace, strings, conditions.
+#ex 1 4
+Pour chaque question, cocher la bonne réponse. || Tick the correct answer for each question.
+1) `47 MOD 6 + 47 DIV 6` vaut : || `47 MOD 6 + 47 DIV 6` equals:
+[ ] 11
+[ ] 12
+[ ] 13
+2) Si `ch = "algorithme"`, alors `Sous_chaîne(ch, 4, 7)` vaut : || If `ch = "algorithme"`, then `Sous_chaîne(ch, 4, 7)` equals:
+[ ] "rith"
+[ ] "rit"
+[ ] "ori"
+3) Pour vérifier que x n'appartient pas à [10, 20], on écrit : || To check that x is not in [10, 20], write:
+[ ] (x < 10) ET (x > 20)
+[ ] (x < 10) OU (x > 20)
+[ ] NON(x < 10) OU (x > 20)
+4) En Python, `int("15") + 5` donne : || In Python, `int("15") + 5` gives:
+[ ] "155"
+[ ] 20
+[ ] une erreur || an error
+#ex 2 6
+Soit l'algorithme suivant : || Consider the following algorithm:
+~~~algo
+Algorithme Inconnu
+Début
+  Lire(n)
+  a <- n DIV 100
+  b <- n MOD 100
+  Si a = 0 Alors
+    r <- b
+  Sinon Si b MOD a = 0 Alors
+    r <- b DIV a
+  Sinon
+    r <- -1
+  Fin Si
+  Écrire(r)
+Fin
+~~~
+1) Dresser le TDO de cet algorithme. (1,5 pt) || Build the TDO of this algorithm. (1.5 marks)
+..3
+2) Compléter le tableau. (3 pts) || Complete the table. (3 marks)
+~~~table
+n|a|b|r (affiché) || n|a|b|r (displayed)
+735|||
+730|||
+42|||
+~~~
+3) Donner un entier n de trois chiffres pour lequel l'algorithme affiche 25. Justifier. (1,5 pt) || Give a three-digit integer n for which the algorithm displays 25. Justify. (1.5 marks)
+..3
+#ex 3 10 : Location de vélos || Bike rental
+Un club de Hammamet loue des vélos selon la durée t, en minutes : || A club in Hammamet rents bikes according to the duration t, in minutes:
+- jusqu'à 30 minutes : 3 DT ; || up to 30 minutes: 3 DT;
+- de 31 à 120 minutes : 3 DT, plus 0,050 DT par minute au-delà de 30 ; || from 31 to 120 minutes: 3 DT, plus 0.050 DT per minute beyond 30;
+- plus de 120 minutes : forfait de 12 DT. || more than 120 minutes: a flat 12 DT.
+Les élèves (réponse « O » à la question « Élève ? ») ont une remise de 20 % sur le prix obtenu. || Students (answer "O" to the question "Élève ?") get a 20% discount on the price obtained.
+**Exemple** : 90 minutes pour un élève : 3 + 60 × 0,05 = 6 DT, puis 6 − 20 % = 4,8 DT. || **Example**: 90 minutes for a student: 3 + 60 × 0.05 = 6 DT, then 6 − 20% = 4.8 DT.
+1) Calculer à la main le prix pour 150 minutes, pour un élève. (1 pt) || Work out by hand the price for 150 minutes, for a student. (1 mark)
+2) Écrire l'algorithme et son TDO. (6 pts) || Write the algorithm and its TDO. (6 marks)
+3) Le traduire en Python. (3 pts) || Translate it into Python. (3 marks)
+..12
+@corr
+#ex 1 4
+1) `47 MOD 6 = 5` et `47 DIV 6 = 7` : **12**. || `47 MOD 6 = 5` and `47 DIV 6 = 7`: **12**.
+2) Les caractères 4, 5 et 6 sont r, i, t : **"rit"**. || Characters 4, 5 and 6 are r, i, t: **"rit"**.
+3) **(x < 10) OU (x > 20)**. Avec ET, la condition serait toujours fausse. || **(x < 10) OU (x > 20)**. With ET the condition would always be false.
+4) `int("15")` vaut l'entier 15 : **20**. || `int("15")` is the integer 15: **20**.
+#ex 2 6
+1) n, a, b et r sont tous de type **Entier**. || n, a, b and r are all of type **Entier**.
+2) Tableau complété : || Completed table:
+~~~table
+n|a|b|r
+735|7|35|5
+730|7|30|-1
+42|0|42|42
+~~~
+3) Il faut b = 25 × a avec b ≤ 99 : a peut valoir 1, 2 ou 3. **125**, **250** et **375** conviennent. || We need b = 25 × a with b ≤ 99: a can be 1, 2 or 3. **125**, **250** and **375** all work.
+#ex 3 10
+1) Plus de 120 minutes : 12 DT, puis 12 × 0,8 = **9,6 DT**. || More than 120 minutes: 12 DT, then 12 × 0.8 = **9.6 DT**.
+2) Algorithme : || Algorithm:
+~~~algo
+Algorithme Velos
+Début
+  Écrire("Durée (min) : ")
+  Lire(t)
+  Écrire("Élève ? (O/N) : ")
+  Lire(rep)
+  Si t <= 30 Alors
+    p <- 3
+  Sinon Si t <= 120 Alors
+    p <- 3 + (t - 30) * 0.05
+  Sinon
+    p <- 12
+  Fin Si
+  Si Majus(rep) = "O" Alors
+    p <- p * 0.8
+  Fin Si
+  Écrire("À payer : ", p, " DT")
+Fin
+---
+t|Entier
+rep|Caractère
+p|Réel
+~~~
+3) Programme : || Program:
+~~~py
+%in 90|O
+%out payer : 4.8 DT
+t = int(input("Durée (min) : "))
+rep = input("Élève ? (O/N) : ")
+if t <= 30:
+    p = 3
+elif t <= 120:
+    p = 3 + (t - 30) * 0.05
+else:
+    p = 12
+if rep.upper() == "O":
+    p = p * 0.8
+print("À payer :", round(p, 3), "DT")
+~~~
+**Barème de la question 2** : saisies 1, trois cas du tarif 3, remise 1, affichage 0,5, TDO 0,5. || **Marks for question 2**: input 1, three price cases 3, discount 1, output 0.5, TDO 0.5.
+
+@id 2ti-info-ds1
+@kind exam
+@no DS1
+@term 1
+@min 120
+@title Devoir de synthèse n°1 || End-of-term exam 1
+@sum Boucles, trace, chaînes, problème de contrôle de code. || Loops, trace, strings, a check-digit problem.
+#ex 1 4
+Compléter chaque ligne pour que la séquence affiche exactement le résultat demandé. || Complete each line so that the sequence displays exactly the requested result.
+~~~table
+Résultat attendu|Séquence || Expected result|Sequence
+2 4 6 8 10|Pour i de ..... à ..... Faire  Écrire(2 * i)
+9 7 5 3 1|Pour i de ..... à ..... (pas = .....) Faire  Écrire(i)
+1 2 4 8 16|x <- 1 ; Tant que x ........ Faire  Écrire(x) ; x <- ........
+~~~
+#ex 2 6
+~~~algo
+Algorithme Transforme
+Début
+  Répéter
+    Lire(ch)
+  Jusqu'à Long(ch) > 1
+  r <- ""
+  Pour i de 0 à Long(ch) - 1 Faire
+    Si (ch[i] >= "0") ET (ch[i] <= "9") Alors
+      r <- r + "#"
+    Sinon Si Pos(ch[i], r) = -1 Alors
+      r <- r + ch[i]
+    Fin Si
+  Fin Pour
+  Écrire(r)
+Fin
+~~~
+1) Donner la trace (i, ch[i], r) pour ch = "ab2a7b". (3 pts) || Give the trace (i, ch[i], r) for ch = "ab2a7b". (3 marks)
+~~~table
+i|0|1|2|3|4|5
+ch[i]||||||
+r||||||
+~~~
+2) Expliquer le rôle de cet algorithme. (1,5 pt) || Explain what this algorithm does. (1.5 marks)
+..2
+3) Réécrire la saisie de ch avec la boucle Tant que. (1,5 pt) || Rewrite the input of ch with a Tant que loop. (1.5 marks)
+..4
+#ex 3 10 : Carte de bibliothèque || Library card
+Le numéro d'une carte de bibliothèque est un entier de **5 chiffres**. Les quatre premiers identifient l'élève, le dernier est une **clé de contrôle** calculée ainsi : || A library card number is a **5-digit** integer. The first four digits identify the student; the last is a **check digit** computed as follows:
+- on additionne les quatre premiers chiffres en multipliant par 2 ceux de rang pair (le 2^{e} et le 4^{e}, de gauche à droite) ; || add the first four digits, doubling those in even positions (2nd and 4th, from left to right);
+- la clé est le reste de la division de cette somme par 10. || the check digit is the remainder of that sum divided by 10.
+**Exemple** : pour 3716**2** : 3 + 7×2 + 1 + 6×2 = 30, donc la clé devrait être 0 : la carte est **invalide**. Pour 3716**0**, elle est **valide**. || **Example**: for 3716**2**: 3 + 7×2 + 1 + 6×2 = 30, so the check digit should be 0: the card is **invalid**. For 3716**0** it is **valid**.
+1) La carte 25143 est-elle valide ? Justifier. (1 pt) || Is card 25143 valid? Justify. (1 mark)
+2) Écrire l'algorithme (avec TDO) qui saisit un entier de 5 chiffres (saisie contrôlée) et affiche « Valide » ou « Invalide ». (5 pts) || Write the algorithm (with TDO) that reads a 5-digit integer (with validation) and displays "Valide" or "Invalide". (5 marks)
+3) Écrire le programme Python qui affiche le **nombre** de cartes valides entre 10000 et 10099. (4 pts) || Write the Python program that displays **how many** cards are valid between 10000 and 10099. (4 marks)
+..14
+@corr
+#ex 1 4
+~~~table
+Résultat|Séquence complétée || Result|Completed sequence
+2 4 6 8 10|Pour i de **1** à **5** Faire Écrire(2 * i)
+9 7 5 3 1|Pour i de **9** à **1** (pas = **-2**) Faire Écrire(i)
+1 2 4 8 16|x <- 1 ; Tant que x **<= 16** Faire Écrire(x) ; x <- **x * 2**
+~~~
+#ex 2 6
+1) Trace : || Trace:
+~~~table
+i|0|1|2|3|4|5
+ch[i]|a|b|2|a|7|b
+r|a|ab|ab#|ab#|ab##|ab##
+~~~
+2) Il construit une chaîne où chaque chiffre est remplacé par # et où chaque autre caractère n'apparaît qu'une seule fois. || It builds a string where each digit is replaced by # and every other character appears only once.
+3) Avec Tant que : || With Tant que:
+~~~algo
+Lire(ch)
+Tant que Long(ch) <= 1 Faire
+  Lire(ch)
+Fin Tant que
+~~~
+~~~py
+%in x|ab2a7b
+%out ab##
+ch = input("ch = ")
+while len(ch) <= 1:
+    ch = input("ch = ")
+r = ""
+for i in range(len(ch)):
+    if "0" <= ch[i] <= "9":
+        r = r + "#"
+    elif r.find(ch[i]) == -1:
+        r = r + ch[i]
+print(r)
+~~~
+#ex 3 10
+1) 2 + 5×2 + 1 + 4×2 = 21 ; 21 MOD 10 = 1, mais la clé est 3 : carte **invalide**. || 2 + 5×2 + 1 + 4×2 = 21; 21 MOD 10 = 1, but the check digit is 3: **invalid** card.
+2) Algorithme : || Algorithm:
+~~~algo
+Algorithme Carte
+Début
+  Répéter
+    Écrire("Numéro : ")
+    Lire(n)
+  Jusqu'à (n >= 10000) ET (n <= 99999)
+  a <- n DIV 10000
+  b <- n DIV 1000 MOD 10
+  c <- n DIV 100 MOD 10
+  d <- n DIV 10 MOD 10
+  s <- a + 2 * b + c + 2 * d
+  Si s MOD 10 = n MOD 10 Alors
+    Écrire("Valide")
+  Sinon
+    Écrire("Invalide")
+  Fin Si
+Fin
+---
+n, s|Entier
+a, b, c, d|Entier
+~~~
+~~~py
+%in 99|37160
+%out Valide
+while True:
+    n = int(input("Numéro : "))
+    if 10000 <= n <= 99999:
+        break
+a = n // 10000
+b = n // 1000 % 10
+c = n // 100 % 10
+d = n // 10 % 10
+s = a + 2 * b + c + 2 * d
+if s % 10 == n % 10:
+    print("Valide")
+else:
+    print("Invalide")
+~~~
+3) Comptage : || Counting:
+~~~py
+%out 10 cartes valides
+nb = 0
+for n in range(10000, 10100):
+    a = n // 10000
+    b = n // 1000 % 10
+    c = n // 100 % 10
+    d = n // 10 % 10
+    if (a + 2 * b + c + 2 * d) % 10 == n % 10:
+        nb = nb + 1
+print(nb, "cartes valides")
+~~~
+Résultat : 10. À chaque groupe de quatre premiers chiffres correspond une seule clé. || Result: 10. Each set of four leading digits has exactly one valid check digit.
+
+@id 2ti-info-ds2
+@kind exam
+@no DS2
+@term 2
+@min 120
+@title Devoir de synthèse n°2 || End-of-term exam 2
+@sum HTML et CSS, fonction inconnue, tableaux et modules. || HTML and CSS, unknown function, arrays and modules.
+#ex 1 5 : Page web || Web page
+~~~html
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+  <title>Festival</title>
+  <style>
+    h2 { color: green; }
+    .date { font-style: italic; }
+  </style>
+</head>
+<body>
+  <h2>Festival du livre</h2>
+  <p class="date">Du 3 au 7 avril</p>
+  <ol>
+    <li>Contes</li>
+    <li><a href="bd.html">Bande dessinée</a></li>
+  </ol>
+  <img src="affiche.png" alt="Affiche du festival" width="300">
+</body>
+</html>
+~~~
+1) Quel texte apparaît dans l'onglet du navigateur ? (0,5 pt) || What text appears in the browser tab? (0.5 mark)
+..1
+2) Dessiner ce qu'affiche la balise `<ol>`. (1 pt) || Draw what the `<ol>` tag displays. (1 mark)
+..2
+3) Quel est le rôle de chaque attribut de la balise `<img>` ? (1,5 pt) || What does each attribute of the `<img>` tag do? (1.5 marks)
+..3
+4) Écrire la règle CSS qui met le fond de la page en gris clair. (1 pt) || Write the CSS rule that makes the page background light grey. (1 mark)
+..1
+5) Modifier la ligne « Contes » pour qu'elle devienne un lien vers `https://www.contes.tn` ouvert dans un nouvel onglet. (1 pt) || Change the "Contes" line into a link to `https://www.contes.tn` that opens in a new tab. (1 mark)
+..2
+#ex 2 5 : Fonction inconnue || Unknown function
+~~~algo
+Fonction Quoi(T : Tab, n : Entier) : ..........
+Début
+  i <- 0
+  Tant que (i < n - 1) ET (T[i] < T[i + 1]) Faire
+    i <- i + 1
+  Fin Tant que
+  Retourner i = n - 1
+Fin
+~~~
+1) Compléter le type du résultat. (0,5 pt) || Complete the return type. (0.5 mark)
+2) Donner le résultat et la valeur finale de i pour les tableaux ci-dessous (n = 5). (2 pts) || Give the result and the final value of i for the arrays below (n = 5). (2 marks)
+~~~table
+T|i final|Résultat || T|final i|Result
+2, 5, 8, 11, 20||
+2, 5, 5, 11, 20||
+~~~
+3) Quel est le rôle de cette fonction ? (1 pt) || What does this function do? (1 mark)
+..2
+4) Réécrire cette fonction avec la boucle Répéter … Jusqu'à, pour n ≥ 2. (1,5 pt) || Rewrite this function with a Répéter … Jusqu'à loop, for n ≥ 2. (1.5 marks)
+..6
+#ex 3 10 : Course de l'école || School race
+Pour une course, on enregistre dans deux tableaux le **prénom** (tableau P) et le **temps en secondes** (tableau S) de n coureurs, avec 3 ≤ n ≤ 40. Le coureur P[i] a réalisé le temps S[i]. || For a race, two arrays store the **first name** (array P) and the **time in seconds** (array S) of n runners, with 3 ≤ n ≤ 40. Runner P[i] ran the time S[i].
+On veut un programme qui : || We want a program that:
+- saisit n, puis remplit P et S (un prénom non vide, un temps entre 60 et 900) ; || reads n, then fills P and S (a non-empty name, a time from 60 to 900);
+- affiche le prénom du vainqueur (le premier trouvé en cas d'égalité) ; || displays the winner's name (the first found in case of a tie);
+- affiche les coureurs qui ont terminé à moins de 30 secondes du vainqueur, avec leur temps sous la forme `min:sec`. || displays the runners who finished less than 30 seconds behind the winner, with their time as `min:sec`.
+**Exemple** : || **Example**:
+~~~table
+P|Amal|Karim|Ines|Sami
+S|205|190|231|219
+~~~
+Le vainqueur est Karim. On affiche : Amal 3:25, Karim 3:10, Sami 3:39. || The winner is Karim. Displayed: Amal 3:25, Karim 3:10, Sami 3:39.
+1) Écrire l'algorithme du programme principal en le décomposant en modules, avec TDNT et TDOG. (3 pts) || Write the main program split into modules, with TDNT and TDOG. (3 marks)
+2) Écrire l'algorithme de chaque module avec son TDOL. (7 pts) || Write each module's algorithm with its TDOL. (7 marks)
+..16
+@corr
+#ex 1 5
+1) **Festival** (balise `<title>`). || **Festival** (`<title>` tag).
+2) Une liste numérotée : `1. Contes` puis `2. Bande dessinée` (ce dernier est un lien). || A numbered list: `1. Contes` then `2. Bande dessinée` (the latter is a link).
+3) `src` : fichier à afficher ; `alt` : texte de remplacement ; `width` : largeur, 300 pixels. || `src`: file to display; `alt`: alternative text; `width`: width, 300 pixels.
+4) et 5) || and 5)
+~~~css
+body { background-color: lightgrey; }
+~~~
+~~~html
+<li><a href="https://www.contes.tn" target="_blank">Contes</a></li>
+~~~
+#ex 2 5
+1) **Booléen** (résultat d'une comparaison). || **Booléen** (the result of a comparison).
+2) Premier tableau : i = 4, **Vrai**. Deuxième : on s'arrête à i = 1 car 5 < 5 est faux : **Faux**. || First array: i = 4, **Vrai**. Second: stops at i = 1 because 5 < 5 is false: **Faux**.
+3) Elle vérifie si T est trié dans l'ordre **strictement croissant**. || It checks whether T is sorted in **strictly increasing** order.
+4) Version Répéter : || Répéter version:
+~~~algo
+Fonction Quoi(T : Tab, n : Entier) : Booléen
+Début
+  i <- -1
+  Répéter
+    i <- i + 1
+    ok <- T[i] < T[i + 1]
+  Jusqu'à (ok = Faux) OU (i = n - 2)
+  Retourner ok
+Fin
+---
+=TDOL
+i|Entier
+ok|Booléen
+~~~
+~~~py
+%test print(quoi([2, 5, 8, 11, 20], 5), quoi([2, 5, 5, 11, 20], 5), quoi([1, 3, 2], 3))
+%out True False False
+def quoi(T, n):
+    i = -1
+    while True:
+        i = i + 1
+        ok = T[i] < T[i + 1]
+        if not ok or i == n - 2:
+            break
+    return ok
+~~~
+#ex 3 10
+~~~algo
+Algorithme Course
+Début
+  Saisir(n)
+  Remplir(P, S, n)
+  v <- Vainqueur(S, n)
+  Écrire("Vainqueur : ", P[v])
+  Afficher(P, S, n, S[v])
+Fin
+---
+=TDNT
+Tab1 = Tableau de 40 chaînes
+Tab2 = Tableau de 40 entiers
+=TDOG
+n, v|Entier
+P|Tab1
+S|Tab2
+Saisir, Remplir, Afficher|Procédure
+Vainqueur|Fonction
+~~~
+~~~algo
+Procédure Remplir(@ P : Tab1, @ S : Tab2, n : Entier)
+Début
+  Pour i de 0 à n - 1 Faire
+    Répéter
+      Lire(P[i])
+    Jusqu'à P[i] != ""
+    Répéter
+      Lire(S[i])
+    Jusqu'à (S[i] >= 60) ET (S[i] <= 900)
+  Fin Pour
+Fin
+---
+=TDOL
+i|Entier
+~~~
+~~~algo
+Fonction Vainqueur(S : Tab2, n : Entier) : Entier
+Début
+  v <- 0
+  Pour i de 1 à n - 1 Faire
+    Si S[i] < S[v] Alors
+      v <- i
+    Fin Si
+  Fin Pour
+  Retourner v
+Fin
+---
+=TDOL
+i, v|Entier
+~~~
+La fonction rend l'**indice** du vainqueur : il donne à la fois son prénom et son temps. || The function returns the winner's **index**, which gives both the name and the time.
+~~~algo
+Procédure Afficher(P : Tab1, S : Tab2, n, m : Entier)
+Début
+  Pour i de 0 à n - 1 Faire
+    Si S[i] - m < 30 Alors
+      sec <- Convch(S[i] MOD 60)
+      Si Long(sec) = 1 Alors
+        sec <- "0" + sec
+      Fin Si
+      Écrire(P[i], " ", S[i] DIV 60, ":", sec)
+    Fin Si
+  Fin Pour
+Fin
+---
+=TDOL
+i|Entier
+sec|Chaîne de caractères
+~~~
+~~~py
+%in 4|Amal|205|Karim|190|Ines|231|Sami|219
+%out Vainqueur : Karim|Amal 3:25|Karim 3:10|Sami 3:39
+from numpy import array
+
+def saisir():
+    while True:
+        n = int(input("n (3..40) : "))
+        if 3 <= n <= 40:
+            return n
+
+def remplir(P, S, n):
+    for i in range(n):
+        while True:
+            P[i] = input("Prénom : ")
+            if P[i] != "":
+                break
+        while True:
+            S[i] = int(input("Temps : "))
+            if 60 <= S[i] <= 900:
+                break
+
+def vainqueur(S, n):
+    v = 0
+    for i in range(1, n):
+        if S[i] < S[v]:
+            v = i
+    return v
+
+def afficher(P, S, n, m):
+    for i in range(n):
+        if S[i] - m < 30:
+            sec = str(S[i] % 60)
+            if len(sec) == 1:
+                sec = "0" + sec
+            print(P[i], str(S[i] // 60) + ":" + sec)
+
+n = saisir()
+P = array([str] * n)
+S = array([int] * n)
+remplir(P, S, n)
+v = vainqueur(S, n)
+print("Vainqueur :", P[v])
+afficher(P, S, n, S[v])
+~~~

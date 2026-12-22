@@ -1,0 +1,47 @@
+# InfoClub
+
+Cours, séries corrigées et devoirs d'informatique pour les élèves tunisiens de **2TI**, **3SI** et **4SI**, en français et en anglais.
+
+*Computer science lessons, exercise sets with answer keys and practice exams for Tunisian 2TI, 3SI and 4SI students, in French and English.*
+
+## Contenu
+
+| Classe | Matière | Cours | Séries | Devoirs |
+|---|---|---|---|---|
+| 2TI | Informatique | 5 | 5 | 3 |
+| 3SI | Algorithmique et programmation | 5 | 5 | 3 |
+| 3SI | STI | 3 | 3 | 2 |
+| 4SI | Algorithmique et programmation | 5 | 5 | 2 |
+| 4SI | STI | 3 | 3 | 2 |
+
+Chaque série et chaque devoir a sa correction. Au total : 54 documents, 174 PDF.
+Les sujets sont originaux ; ce ne sont pas des épreuves officielles.
+
+## Lancer le site
+
+```bash
+npm install
+```
+
+```bash
+npm run dev
+```
+
+## Mettre le site en ligne
+
+Dans le dépôt GitHub : **Settings > Pages > Source : GitHub Actions**. Chaque push sur `main` publie ensuite le site.
+
+## Modifier ou ajouter un document
+
+1. Modifier un fichier de `content/` (la syntaxe est expliquée dans `content/README.md`).
+2. Tester le code des documents avec `npm run test:content` (demande Python avec numpy, PHP et Node).
+3. Régénérer les PDF avec `npm run pdf` (demande Playwright et Chromium), puis valider les fichiers de `public/pdf`.
+
+## Organisation
+
+- `content/` : texte bilingue des documents
+- `scripts/` : vérification du code et fabrication des PDF
+- `public/pdf/` : PDF générés
+- `src/` : site (React, TypeScript, Vite)
+
+La progression des élèves reste dans leur navigateur : pas de compte, pas de serveur.

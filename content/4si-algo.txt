@@ -1,0 +1,2389 @@
+@id 4si-algo-c1
+@kind cours
+@ch 1
+@min 50
+@title Enregistrements et matrices || Records and matrices
+@sum Regrouper des données de types différents, manipuler des tableaux à deux dimensions. || Grouping data of different types, handling two-dimensional arrays.
+~~~goal
+Choisir et déclarer la structure de données adaptée, puis la parcourir. || Choose and declare the right data structure, then scan it.
+~~~
+# 1. L'enregistrement || 1. Records
+Un **enregistrement** regroupe sous un seul nom des données de types différents, appelées **champs**. || A **record** groups data of different types, called **fields**, under one name.
+~~~algo
+E.nom <- "Rim"
+E.moy <- 15.5
+Lire(E.age)
+Si E.moy >= 10 Alors
+  Écrire(E.nom, " est admise")
+Fin Si
+---
+=TDNT
+Eleve = Enregistrement
+nom : Chaîne
+age : Entier
+moy : Réel
+Fin
+=TDO
+E|Eleve
+~~~
+En Python, on utilise un dictionnaire : le champ `E.nom` devient `E["nom"]`. || Python uses a dictionary: the field `E.nom` becomes `E["nom"]`.
+~~~py
+%out Rim est admise
+E = dict(nom=str, age=int, moy=float)
+E["nom"] = "Rim"
+E["moy"] = 15.5
+if E["moy"] >= 10:
+    print(E["nom"], "est admise")
+~~~
+# 2. Le tableau d'enregistrements || 2. Arrays of records
+Il remplace avantageusement plusieurs tableaux parallèles : un seul échange suffit lors d'un tri. || It is a better choice than several parallel arrays: a single swap is enough when sorting.
+~~~algo
+Procédure Remplir(@ T : Tab, n : Entier)
+Début
+  Pour i de 0 à n - 1 Faire
+    Lire(T[i].nom)
+    Lire(T[i].moy)
+  Fin Pour
+Fin
+---
+=TDNT
+Tab = Tableau de 30 Eleve
+=TDOL
+i|Entier
+~~~
+~~~py
+%in 2|Rim|15.5|Aziz|11
+%out {'nom': 'Aziz', 'moy': 11.0}
+from numpy import array
+
+def remplir(T, n):
+    for i in range(n):
+        T[i] = dict()                 # une nouvelle fiche à chaque tour
+        T[i]["nom"] = input("Nom : ")
+        T[i]["moy"] = float(input("Moyenne : "))
+
+n = int(input("n = "))
+T = array([dict] * n)
+remplir(T, n)
+print(T[1])
+~~~
+~~~warn
+Sans `T[i] = dict()` dans la boucle, toutes les cases pourraient désigner la même fiche. || Without `T[i] = dict()` inside the loop, every cell could refer to the same record.
+~~~
+# 3. La matrice || 3. Matrices
+Une **matrice** est un tableau à deux dimensions. `M[i, j]` désigne la case de la ligne i et de la colonne j. || A **matrix** is a two-dimensional array. `M[i, j]` is the cell on row i and column j.
+~~~table
+|j = 0|j = 1|j = 2
+i = 0|4|7|1
+i = 1|3|8|5
+i = 2|6|2|9
+~~~
+~~~algo
+Procédure Remplir(@ M : Mat, l, c : Entier)
+Début
+  Pour i de 0 à l - 1 Faire
+    Pour j de 0 à c - 1 Faire
+      M[i, j] <- Aléa(0, 9)
+    Fin Pour
+  Fin Pour
+Fin
+---
+=TDNT
+Mat = Tableau de 10 x 10 entiers
+=TDOL
+i, j|Entier
+~~~
+En Python : `M = array([[int] * c] * l)`, puis `M[i, j]` ou `M[i][j]`. || In Python: `M = array([[int] * c] * l)`, then `M[i, j]` or `M[i][j]`.
+## Parcours classiques || Standard scans
+~~~table
+Zone|Condition ou parcours || Area|Condition or scan
+Ligne k|`M[k, j]`, j de 0 à c - 1 || Row k|`M[k, j]`, j from 0 to c - 1
+Colonne k|`M[i, k]`, i de 0 à l - 1 || Column k|`M[i, k]`, i from 0 to l - 1
+Diagonale principale (matrice carrée n)|`M[i, i]` || Main diagonal (square matrix n)|`M[i, i]`
+Diagonale secondaire|`M[i, n - 1 - i]` || Secondary diagonal|`M[i, n - 1 - i]`
+Au-dessus de la diagonale principale|j > i || Above the main diagonal|j > i
+Voisins de (i, j)|(i ± 1, j) et (i, j ± 1), en vérifiant les bornes || Neighbours of (i, j)|(i ± 1, j) and (i, j ± 1), checking the bounds
+~~~
+**Exemple.** Une matrice carrée est symétrique si `M[i, j] = M[j, i]` partout. Il suffit de comparer la partie au-dessus de la diagonale. || **Example.** A square matrix is symmetric if `M[i, j] = M[j, i]` everywhere. Comparing the part above the diagonal is enough.
+~~~algo
+Fonction Symetrique(M : Mat, n : Entier) : Booléen
+Début
+  ok <- Vrai
+  i <- 0
+  Tant que (i < n - 1) ET ok Faire
+    j <- i + 1
+    Tant que (j < n) ET ok Faire
+      ok <- M[i, j] = M[j, i]
+      j <- j + 1
+    Fin Tant que
+    i <- i + 1
+  Fin Tant que
+  Retourner ok
+Fin
+---
+=TDOL
+i, j|Entier
+ok|Booléen
+~~~
+~~~py
+%test from numpy import array
+%test print(symetrique(array([[1,2,3],[2,5,6],[3,6,9]]), 3), symetrique(array([[1,2],[3,4]]), 2))
+%out True False
+def symetrique(M, n):
+    ok = True
+    i = 0
+    while i < n - 1 and ok:
+        j = i + 1
+        while j < n and ok:
+            ok = M[i, j] == M[j, i]
+            j = j + 1
+        i = i + 1
+    return ok
+~~~
+~~~note
+- Données de même nature en ligne : tableau. En grille : matrice. De types différents : enregistrement. || Same-type data in a row: array. In a grid: matrix. Of different types: record.
+- Pour arrêter tôt un double parcours, utilise deux boucles Tant que et un booléen. || To stop a double scan early, use two Tant que loops and a Boolean.
+~~~
+
+@id 4si-algo-c2
+@kind cours
+@ch 2
+@min 50
+@title Les fichiers || Files
+@sum Fichiers textes et fichiers binaires d'enregistrements, modes d'ouverture, parcours. || Text files and binary files of records, opening modes, reading loops.
+~~~goal
+Conserver des données après l'arrêt du programme et les relire correctement. || Keep data after the program ends and read it back correctly.
+~~~
+# 1. Deux sortes de fichiers || 1. Two kinds of files
+~~~table
+|Fichier texte|Fichier binaire (de données) || |Text file|Binary (data) file
+Contenu|lignes de caractères|objets : entiers, enregistrements… || Content|lines of characters|objects: integers, records…
+Lisible dans un éditeur|oui|non || Readable in an editor|yes|no
+Déclaration|`F : Fichier texte`|`F : Fichier de Eleve` || Declaration|`F : Fichier texte`|`F : Fichier de Eleve`
+~~~
+# 2. Les modes d'ouverture || 2. Opening modes
+~~~table
+Texte|Binaire|Effet || Text|Binary|Effect
+"r"|"rb"|lecture ; erreur si le fichier n'existe pas || "r"|"rb"|read; error if the file does not exist
+"w"|"wb"|écriture ; crée le fichier ou **efface** son contenu || "w"|"wb"|write; creates the file or **erases** its content
+"a"|"ab"|ajout à la fin || "a"|"ab"|append at the end
+~~~
+# 3. Le fichier texte || 3. Text files
+~~~table
+Algorithme|Python || Algorithm|Python
+Ouvrir("notes.txt", F, "r")|`F = open("notes.txt", "r")`
+Lire_ligne(F, ch)|`ch = F.readline()` (avec le `\n`) || Lire_ligne(F, ch)|`ch = F.readline()` (including `\n`)
+Lire(F, ch)|`ch = F.read()` : tout le fichier || Lire(F, ch)|`ch = F.read()`: the whole file
+Écrire(F, ch)|`F.write(ch)`
+Écrire_nl(F, ch)|`F.write(ch + "\n")`
+Fin_fichier(F)|ligne lue vide : `ch == ""` || Fin_fichier(F)|empty line read: `ch == ""`
+Fermer(F)|`F.close()`
+~~~
+**Problème.** Compter les lignes non vides d'un fichier. || **Problem.** Count the non-empty lines of a file.
+~~~algo
+Fonction NbLignes(nomF : Chaîne) : Entier
+Début
+  Ouvrir(nomF, F, "r")
+  nb <- 0
+  Tant que NON(Fin_fichier(F)) Faire
+    Lire_ligne(F, ch)
+    Si ch != "" Alors
+      nb <- nb + 1
+    Fin Si
+  Fin Tant que
+  Fermer(F)
+  Retourner nb
+Fin
+---
+=TDOL
+F|Fichier texte
+ch|Chaîne
+nb|Entier
+~~~
+~~~py
+%pre f = open("t.txt", "w"); f.write("un\n\ndeux\ntrois"); f.close()
+%test print(nb_lignes("t.txt"))
+%out 3
+def nb_lignes(nomF):
+    F = open(nomF, "r")
+    nb = 0
+    ch = F.readline()
+    while ch != "":
+        if ch != "\n":
+            nb = nb + 1
+        ch = F.readline()
+    F.close()
+    return nb
+~~~
+~~~warn
+`readline()` garde le retour à la ligne. Pour l'enlever : `ch = ch.replace("\n", "")`. || `readline()` keeps the line break. To remove it: `ch = ch.replace("\n", "")`.
+~~~
+# 4. Le fichier d'enregistrements || 4. Files of records
+On lit et on écrit un enregistrement entier d'un seul coup, avec le module `pickle`. || A whole record is read or written at once, using the `pickle` module.
+~~~algo
+Procédure Remplir(@ F : FEleve, n : Entier)
+Début
+  Ouvrir("eleves.dat", F, "wb")
+  Pour i de 1 à n Faire
+    Lire(E.nom)
+    Lire(E.moy)
+    Écrire(F, E)
+  Fin Pour
+  Fermer(F)
+Fin
+---
+=TDNT
+FEleve = Fichier de Eleve
+=TDOL
+i|Entier
+E|Eleve
+~~~
+~~~algo
+Procédure Admis(@ F : FEleve)
+Début
+  Ouvrir("eleves.dat", F, "rb")
+  Tant que NON(Fin_fichier(F)) Faire
+    Lire(F, E)
+    Si E.moy >= 10 Alors
+      Écrire(E.nom)
+    Fin Si
+  Fin Tant que
+  Fermer(F)
+Fin
+---
+=TDOL
+E|Eleve
+~~~
+~~~py
+%in Rim|15.5|Aziz|8|Nour|12
+%test remplir(3); admis()
+%out Rim|Nour
+from pickle import dump, load
+
+def remplir(n):
+    F = open("eleves.dat", "wb")
+    for i in range(n):
+        E = dict()
+        E["nom"] = input("Nom : ")
+        E["moy"] = float(input("Moyenne : "))
+        dump(E, F)
+    F.close()
+
+def admis():
+    F = open("eleves.dat", "rb")
+    fin = False
+    while not fin:
+        try:
+            E = load(F)
+            if E["moy"] >= 10:
+                print(E["nom"])
+        except EOFError:          # fin du fichier
+            fin = True
+    F.close()
+~~~
+# 5. Modifier un fichier || 5. Changing a file
+On ne supprime pas au milieu d'un fichier. On transfère dans un tableau, on modifie, puis on réécrit en mode "wb". C'est aussi la méthode pour **trier** un fichier. || You cannot delete from the middle of a file. Copy it to an array, make the change, then rewrite it in "wb" mode. This is also how you **sort** a file.
+~~~note
+- Tout fichier ouvert doit être fermé, sinon les dernières données peuvent être perdues. || Every opened file must be closed, or the last data may be lost.
+- Ouvrir en "w" un fichier existant l'efface immédiatement. || Opening an existing file in "w" erases it at once.
+~~~
+
+@id 4si-algo-c3
+@kind cours
+@ch 3
+@min 45
+@title La récursivité || Recursion
+@sum Cas d'arrêt, appel récursif, trace, passage de l'itératif au récursif. || Base case, recursive call, trace, moving from iterative to recursive.
+~~~goal
+Reconnaître un problème récursif, écrire le module et suivre son exécution. || Recognise a recursive problem, write the module and follow its execution.
+~~~
+# 1. Le principe || 1. The principle
+Un module est **récursif** s'il s'appelle lui-même. Il lui faut deux choses : || A module is **recursive** if it calls itself. It needs two things:
+1) un **cas d'arrêt**, résolu directement, sans nouvel appel ; || a **base case**, solved directly with no further call;
+2) un **appel récursif** sur un problème plus petit, qui se rapproche du cas d'arrêt. || a **recursive call** on a smaller problem, moving towards the base case.
+~~~algo
+Fonction Fact(n : Entier) : Entier
+Début
+  Si n = 0 Alors
+    Retourner 1
+  Sinon
+    Retourner n * Fact(n - 1)
+  Fin Si
+Fin
+~~~
+~~~py
+%test print(fact(4))
+%out 24
+def fact(n):
+    if n == 0:
+        return 1
+    else:
+        return n * fact(n - 1)
+~~~
+# 2. La trace || 2. The trace
+Les appels s'empilent jusqu'au cas d'arrêt, puis les résultats remontent. || Calls pile up until the base case, then the results come back up.
+~~~text
+Fact(4) = 4 * Fact(3)
+              Fact(3) = 3 * Fact(2)
+                            Fact(2) = 2 * Fact(1)
+                                          Fact(1) = 1 * Fact(0)
+                                                        Fact(0) = 1
+                                          Fact(1) = 1
+                            Fact(2) = 2
+              Fact(3) = 6
+Fact(4) = 24
+~~~
+~~~warn
+Sans cas d'arrêt accessible, les appels ne finissent jamais. `Fact(-1)` en est un exemple. || Without a reachable base case the calls never end. `Fact(-1)` is an example.
+~~~
+# 3. Exemples classiques || 3. Classic examples
+## Puissance || Power
+x^{n} = x × x^{n-1}. Mais aussi, si n est pair, x^{n} = (x^{n/2})². Cette version fait beaucoup moins d'appels. || x^{n} = x × x^{n-1}. Also, if n is even, x^{n} = (x^{n/2})². That version makes far fewer calls.
+~~~algo
+Fonction Puiss(x : Réel, n : Entier) : Réel
+Début
+  Si n = 0 Alors
+    Retourner 1
+  Fin Si
+  p <- Puiss(x, n DIV 2)
+  Si n MOD 2 = 0 Alors
+    Retourner p * p
+  Sinon
+    Retourner p * p * x
+  Fin Si
+Fin
+---
+=TDOL
+p|Réel
+~~~
+~~~py
+%test print(puiss(2, 10), puiss(3, 5))
+%out 1024 243
+def puiss(x, n):
+    if n == 0:
+        return 1
+    p = puiss(x, n // 2)
+    if n % 2 == 0:
+        return p * p
+    else:
+        return p * p * x
+~~~
+Pour n = 1000 : 1000 multiplications avec la version simple, une vingtaine ici. || For n = 1000: 1000 multiplications with the simple version, about twenty here.
+## Palindrome || Palindrome
+~~~algo
+Fonction Pal(ch : Chaîne) : Booléen
+Début
+  n <- Long(ch)
+  Si n < 2 Alors
+    Retourner Vrai
+  Sinon Si ch[0] != ch[n - 1] Alors
+    Retourner Faux
+  Sinon
+    Retourner Pal(Sous_chaîne(ch, 1, n - 1))
+  Fin Si
+Fin
+---
+=TDOL
+n|Entier
+~~~
+~~~py
+%test print(pal("ressasser"), pal("bac"))
+%out True False
+def pal(ch):
+    n = len(ch)
+    if n < 2:
+        return True
+    elif ch[0] != ch[n - 1]:
+        return False
+    else:
+        return pal(ch[1:n - 1])
+~~~
+## Dichotomie || Binary search
+~~~algo
+Fonction Dicho(T : Tab, g, d, x : Entier) : Booléen
+Début
+  Si g > d Alors
+    Retourner Faux
+  Fin Si
+  m <- (g + d) DIV 2
+  Si T[m] = x Alors
+    Retourner Vrai
+  Sinon Si T[m] < x Alors
+    Retourner Dicho(T, m + 1, d, x)
+  Sinon
+    Retourner Dicho(T, g, m - 1, x)
+  Fin Si
+Fin
+---
+=TDOL
+m|Entier
+~~~
+~~~py
+%test print(dicho([1, 4, 6, 9], 0, 3, 6), dicho([1, 4, 6, 9], 0, 3, 5))
+%out True False
+def dicho(T, g, d, x):
+    if g > d:
+        return False
+    m = (g + d) // 2
+    if T[m] == x:
+        return True
+    elif T[m] < x:
+        return dicho(T, m + 1, d, x)
+    else:
+        return dicho(T, g, m - 1, x)
+~~~
+# 4. De la boucle à la récursivité || 4. From loop to recursion
+~~~table
+Itératif|Récursif || Iterative|Recursive
+condition de sortie de la boucle|cas d'arrêt || loop exit condition|base case
+variable qui évolue à chaque tour|paramètre qui change à chaque appel || variable that changes each pass|parameter that changes each call
+valeur initiale (0, 1, "")|valeur rendue par le cas d'arrêt || initial value (0, 1, "")|value returned by the base case
+~~~
+~~~note
+- Un module récursif peut avoir plusieurs cas d'arrêt et plusieurs appels récursifs. || A recursive module can have several base cases and several recursive calls.
+- La récursivité est souvent plus courte à écrire, mais chaque appel occupe de la mémoire. || Recursion is often shorter to write, but every call uses memory.
+~~~
+
+@id 4si-algo-c4
+@kind cours
+@ch 4
+@min 50
+@title Tris avancés : Shell et fusion || Advanced sorts: Shell and merge
+@sum Tri Shell par pas, fusion de deux tableaux triés, tri fusion récursif. || Shell sort with gaps, merging two sorted arrays, recursive merge sort.
+~~~goal
+Comprendre deux tris plus rapides que les tris simples et savoir les écrire. || Understand two sorts that are faster than the simple ones, and write them.
+~~~
+# 1. Le tri Shell || 1. Shell sort
+Le tri par insertion est lent quand un petit élément est loin à droite : il recule d'une seule case à la fois. Le tri **Shell** fait d'abord des insertions avec un grand **pas** p, puis réduit p jusqu'à 1. || Insertion sort is slow when a small element is far to the right: it moves back one cell at a time. **Shell** sort first does insertions with a large **gap** p, then reduces p down to 1.
+Suite des pas : 1, 4, 13, 40, 121… obtenue par `p <- 3 * p + 1`. On part du plus grand pas **inférieur à n**, puis on applique `p <- p DIV 3`. || Gap sequence: 1, 4, 13, 40, 121… obtained with `p <- 3 * p + 1`. Start with the largest gap **smaller than n**, then apply `p <- p DIV 3`.
+~~~algo
+Procédure Tri_Shell(@ T : Tab, n : Entier)
+Début
+  p <- 1
+  Tant que 3 * p + 1 < n Faire
+    p <- 3 * p + 1
+  Fin Tant que
+  Tant que p >= 1 Faire
+    Pour i de p à n - 1 Faire
+      x <- T[i]
+      j <- i
+      Tant que (j >= p) ET (T[j - p] > x) Faire
+        T[j] <- T[j - p]
+        j <- j - p
+      Fin Tant que
+      T[j] <- x
+    Fin Pour
+    p <- p DIV 3
+  Fin Tant que
+Fin
+---
+=TDOL
+p, i, j, x|Entier
+~~~
+~~~py
+%test T = [8, 5, 9, 2, 1, 7, 3]; tri_shell(T, 7); print(T)
+%out 4 [1, 5, 3, 2, 8, 7, 9]|1 [1, 2, 3, 5, 7, 8, 9]
+def tri_shell(T, n):
+    p = 1
+    while 3 * p + 1 < n:
+        p = 3 * p + 1
+    while p >= 1:
+        for i in range(p, n):
+            x = T[i]
+            j = i
+            while j >= p and T[j - p] > x:
+                T[j] = T[j - p]
+                j = j - p
+            T[j] = x
+        print(p, T)            # état après chaque pas
+        p = p // 3
+~~~
+**Trace** avec n = 7 : || **Trace** with n = 7:
+~~~table
+Étape|T || Step|T
+Départ|8 5 9 2 1 7 3 || Start|8 5 9 2 1 7 3
+p = 4|1 5 3 2 8 7 9
+p = 1|1 2 3 5 7 8 9
+~~~
+Avec p = 4, on compare (8, 1), (5, 7) et (9, 3) : le 1 fait un grand saut vers la gauche. || With p = 4, the pairs (8, 1), (5, 7) and (9, 3) are compared: the 1 makes one big jump to the left.
+# 2. Fusionner deux tableaux triés || 2. Merging two sorted arrays
+On compare les têtes des deux tableaux, on copie la plus petite et on avance dans son tableau. Quand l'un est épuisé, on recopie le reste de l'autre. || Compare the heads of the two arrays, copy the smaller one and move forward in its array. When one runs out, copy what is left of the other.
+~~~algo
+Procédure Fusion(A : Tab, na : Entier, B : Tab, nb : Entier, @ C : Tab)
+Début
+  i <- 0
+  j <- 0
+  Pour k de 0 à na + nb - 1 Faire
+    Si (j = nb) OU ((i < na) ET (A[i] <= B[j])) Alors
+      C[k] <- A[i]
+      i <- i + 1
+    Sinon
+      C[k] <- B[j]
+      j <- j + 1
+    Fin Si
+  Fin Pour
+Fin
+---
+=TDOL
+i, j, k|Entier
+~~~
+~~~py
+%test C = [0] * 7; fusion([2, 7, 9], 3, [1, 3, 7, 12], 4, C); print(C)
+%out [1, 2, 3, 7, 7, 9, 12]
+def fusion(A, na, B, nb, C):
+    i = 0
+    j = 0
+    for k in range(na + nb):
+        if j == nb or (i < na and A[i] <= B[j]):
+            C[k] = A[i]
+            i = i + 1
+        else:
+            C[k] = B[j]
+            j = j + 1
+~~~
+# 3. Le tri fusion || 3. Merge sort
+**Diviser pour régner** : couper le tableau en deux, trier chaque moitié (récursivement), puis fusionner. Le cas d'arrêt est un tableau d'un seul élément. || **Divide and conquer**: cut the array in two, sort each half (recursively), then merge. The base case is an array with one element.
+~~~algo
+Procédure Tri_Fusion(@ T : Tab, n : Entier)
+Début
+  Si n > 1 Alors
+    m <- n DIV 2
+    Pour i de 0 à m - 1 Faire
+      A[i] <- T[i]
+    Fin Pour
+    Pour i de m à n - 1 Faire
+      B[i - m] <- T[i]
+    Fin Pour
+    Tri_Fusion(A, m)
+    Tri_Fusion(B, n - m)
+    Fusion(A, m, B, n - m, T)
+  Fin Si
+Fin
+---
+=TDOL
+m, i|Entier
+A, B|Tab
+Fusion|Procédure
+~~~
+~~~py
+%more
+%test T = [6, 3, 8, 1, 9, 2]; tri_fusion(T, 6); print(T)
+%out [1, 2, 3, 6, 8, 9]
+def tri_fusion(T, n):
+    if n > 1:
+        m = n // 2
+        A = [0] * m
+        B = [0] * (n - m)
+        for i in range(m):
+            A[i] = T[i]
+        for i in range(m, n):
+            B[i - m] = T[i]
+        tri_fusion(A, m)
+        tri_fusion(B, n - m)
+        fusion(A, m, B, n - m, T)
+~~~
+~~~text
+6 3 8 1 9 2
+6 3 8     |  1 9 2          diviser
+3 6 8     |  1 2 9          trier chaque moitié
+1 2 3 6 8 9                 fusionner
+~~~
+# 4. Quel gain ? || 4. What is the gain?
+~~~table
+Méthode|Ordre de grandeur pour n = 10 000 || Method|Order of magnitude for n = 10,000
+Bulles, sélection, insertion (pire cas)|50 millions de comparaisons || Bubble, selection, insertion (worst case)|50 million comparisons
+Fusion (n × log2 n)|environ 130 000 comparaisons || Merge (n × log2 n)|about 130,000 comparisons
+~~~
+Le tri fusion a besoin de tableaux supplémentaires ; le tri Shell travaille sur place. || Merge sort needs extra arrays; Shell sort works in place.
+~~~note
+- Avec p = 1, le tri Shell est exactement un tri par insertion, mais sur un tableau déjà presque trié. || With p = 1, Shell sort is exactly insertion sort, but on a nearly sorted array.
+- Pour n = 100, les pas sont 40, 13, 4, 1. || For n = 100 the gaps are 40, 13, 4, 1.
+~~~
+
+@id 4si-algo-c5
+@kind cours
+@ch 5
+@min 50
+@title Algorithmes récurrents et d'approximation || Recurrence and approximation algorithms
+@sum Suites, triangle de Pascal, valeurs approchées, point fixe, calcul d'aires. || Sequences, Pascal's triangle, approximations, fixed point, areas.
+~~~goal
+Calculer les termes d'une suite et approcher une valeur avec une précision donnée. || Compute the terms of a sequence and approximate a value to a given precision.
+~~~
+# 1. Les suites récurrentes || 1. Recurrence sequences
+**Ordre 1** : chaque terme dépend du précédent. Une seule variable suffit. || **Order 1**: each term depends on the previous one. One variable is enough.
+**Ordre 2** : chaque terme dépend des deux précédents. Il faut garder deux valeurs. || **Order 2**: each term depends on the previous two. Two values must be kept.
+~~~algo
+Fonction Fibo(n : Entier) : Entier
+Début
+  a <- 0
+  b <- 1
+  Pour i de 1 à n Faire
+    c <- a + b
+    a <- b
+    b <- c
+  Fin Pour
+  Retourner a
+Fin
+---
+=TDOL
+a, b, c, i|Entier
+~~~
+~~~py
+%test print([fibo(k) for k in range(10)])
+%out [0, 1, 1, 2, 3, 5, 8, 13, 21, 34]
+def fibo(n):
+    a = 0
+    b = 1
+    for i in range(n):
+        c = a + b
+        a = b
+        b = c
+    return a
+~~~
+La version récursive `Fibo(n - 1) + Fibo(n - 2)` est correcte mais très lente : elle recalcule sans cesse les mêmes termes. || The recursive version `Fibo(n - 1) + Fibo(n - 2)` is correct but very slow: it keeps recomputing the same terms.
+# 2. Le triangle de Pascal || 2. Pascal's triangle
+~~~algo
+Procédure Pascal(@ M : Mat, n : Entier)
+Début
+  Pour i de 0 à n - 1 Faire
+    M[i, 0] <- 1
+    M[i, i] <- 1
+    Pour j de 1 à i - 1 Faire
+      M[i, j] <- M[i - 1, j] + M[i - 1, j - 1]
+    Fin Pour
+  Fin Pour
+Fin
+---
+=TDOL
+i, j|Entier
+~~~
+~~~py
+%test M = [[0] * 5 for k in range(5)]; pascal(M, 5); print(M[4])
+%out [1, 4, 6, 4, 1]
+def pascal(M, n):
+    for i in range(n):
+        M[i][0] = 1
+        M[i][i] = 1
+        for j in range(1, i):
+            M[i][j] = M[i - 1][j] + M[i - 1][j - 1]
+~~~
+# 3. Valeur approchée à epsilon près || 3. Approximation to within epsilon
+On calcule les termes jusqu'à ce que deux valeurs successives soient assez proches : `Abs(u - v) <= eps`. || Compute terms until two successive values are close enough: `Abs(u - v) <= eps`.
+**Racine carrée (méthode de Héron)** : u_{0} = x, puis u_{n+1} = (u_{n} + x / u_{n}) / 2. || **Square root (Heron's method)**: u_{0} = x, then u_{n+1} = (u_{n} + x / u_{n}) / 2.
+~~~algo
+Fonction Racine(x, eps : Réel) : Réel
+Début
+  u <- x
+  Répéter
+    v <- u
+    u <- (v + x / v) / 2
+  Jusqu'à Abs(u - v) <= eps
+  Retourner u
+Fin
+---
+=TDOL
+u, v|Réel
+~~~
+~~~py
+%test print(round(racine(2, 0.0001), 5))
+%out 1.41421
+def racine(x, eps):
+    u = x
+    while True:
+        v = u
+        u = (v + x / v) / 2
+        if abs(u - v) <= eps:
+            break
+    return u
+~~~
+**Somme infinie** : π²/6 = 1 + 1/2² + 1/3² + … On ajoute des termes jusqu'à ce que le terme ajouté soit inférieur ou égal à eps. || **Infinite sum**: π²/6 = 1 + 1/2² + 1/3² + … Add terms until the added term is less than or equal to eps.
+# 4. Le point fixe || 4. Fixed points
+x est un point fixe de f si f(x) = x. On part d'une valeur x_{0} et on répète `x <- f(x)` jusqu'à ce que x ne change presque plus. **Exemple** : pour f(x) = cos(x), on obtient environ 0.739. || x is a fixed point of f if f(x) = x. Start from x_{0} and repeat `x <- f(x)` until x hardly changes. **Example**: for f(x) = cos(x), the result is about 0.739.
+~~~py
+%out 0.739
+from math import cos
+
+def f(x):
+    return cos(x)
+
+def point_fixe(x0, eps):
+    x = x0
+    while abs(f(x) - x) > eps:
+        x = f(x)
+    return x
+
+print(round(point_fixe(1, 0.0001), 3))
+~~~
+# 5. L'aire sous une courbe || 5. Area under a curve
+On découpe [a, b] en n intervalles de largeur h = (b - a) / n, puis on additionne des aires simples. || Cut [a, b] into n intervals of width h = (b - a) / n, then add up simple areas.
+~~~table
+Méthode|Aire d'une bande || Method|Area of one strip
+Rectangles à gauche|h × f(x) || Left rectangles|h × f(x)
+Point milieu|h × f(x + h / 2) || Midpoint|h × f(x + h / 2)
+Trapèzes|h × (f(x) + f(x + h)) / 2 || Trapezoids|h × (f(x) + f(x + h)) / 2
+~~~
+~~~algo
+Fonction Trapezes(a, b : Réel, n : Entier) : Réel
+Début
+  h <- (b - a) / n
+  s <- 0
+  x <- a
+  Pour i de 1 à n Faire
+    s <- s + (F(x) + F(x + h)) / 2
+    x <- x + h
+  Fin Pour
+  Retourner s * h
+Fin
+---
+=TDOL
+h, s, x|Réel
+i|Entier
+F|Fonction
+~~~
+~~~py
+%test print(round(trapezes(0, 3, 1000), 3))
+%out 9.0
+def f(x):
+    return x * x
+
+def trapezes(a, b, n):
+    h = (b - a) / n
+    s = 0
+    x = a
+    for i in range(n):
+        s = s + (f(x) + f(x + h)) / 2
+        x = x + h
+    return s * h
+~~~
+L'aire exacte sous x² entre 0 et 3 est 9. Plus n est grand, plus le résultat est proche. || The exact area under x² from 0 to 3 is 9. The larger n is, the closer the result.
+~~~note
+- Une boucle d'approximation est presque toujours Répéter ou Tant que, jamais Pour : on ne connaît pas le nombre de tours. || An approximation loop is almost always Répéter or Tant que, never Pour: the number of passes is unknown.
+- Garde l'ancienne valeur **avant** de calculer la nouvelle. || Save the old value **before** computing the new one.
+~~~
+
+@id 4si-algo-s1
+@kind serie
+@ch 1
+@min 90
+@title Série 1 : enregistrements et matrices || Set 1: records and matrices
+@sum Pharmacie, carré magique, points-cols, image en niveaux de gris. || Pharmacy, magic square, saddle points, greyscale image.
+~~~goal
+Déclarer la bonne structure et parcourir une matrice selon plusieurs directions. || Declare the right structure and scan a matrix in several directions.
+~~~
+#ex 1 : Pharmacie || Pharmacy
+Un médicament est décrit par son nom, son prix, sa quantité et son année de péremption. Une pharmacie en gère n (1 ≤ n ≤ 200) dans un tableau T. || A medicine is described by its name, price, quantity and expiry year. A pharmacy manages n of them (1 ≤ n ≤ 200) in an array T.
+1) Donner le TDNT. || Give the TDNT.
+2) Écrire une fonction qui rend la valeur totale du stock non périmé pour une année donnée. || Write a function that returns the total value of the stock not expired in a given year.
+3) Écrire une procédure qui affiche les noms des médicaments à commander (quantité inférieure à 5). || Write a procedure that displays the names of the medicines to reorder (quantity below 5).
+#ex 2 : Carré magique || Magic square
+Une matrice carrée d'ordre n est un carré magique si les sommes de chaque ligne, de chaque colonne et des deux diagonales sont égales. Écrire une fonction booléenne `Magique(M, n)`. **Exemple** : || A square matrix of order n is a magic square if every row, every column and both diagonals have the same sum. Write a Boolean function `Magique(M, n)`. **Example**:
+~~~table nohead
+2|7|6
+9|5|1
+4|3|8
+~~~
+#ex 3 : Point-col || Saddle point
+Une case est un point-col si elle est le minimum de sa ligne et le maximum de sa colonne. Écrire une procédure qui affiche la position de tous les points-cols d'une matrice l × c. || A cell is a saddle point if it is the minimum of its row and the maximum of its column. Write a procedure that displays the position of every saddle point of an l × c matrix.
+#ex 4 : Image || Image
+Une image est une matrice d'entiers entre 0 (noir) et 255 (blanc). Écrire deux procédures : `Negatif`, qui remplace chaque valeur v par 255 - v, et `Miroir`, qui inverse chaque ligne de gauche à droite, sans seconde matrice. || An image is a matrix of integers from 0 (black) to 255 (white). Write two procedures: `Negatif`, which replaces each value v with 255 - v, and `Miroir`, which flips each row left to right, without a second matrix.
+@corr
+#ex 1
+~~~algo
+Fonction ValeurStock(T : Tab, n, an : Entier) : Réel
+Début
+  s <- 0
+  Pour i de 0 à n - 1 Faire
+    Si T[i].annee >= an Alors
+      s <- s + T[i].prix * T[i].qte
+    Fin Si
+  Fin Pour
+  Retourner s
+Fin
+---
+=TDNT
+Medic = Enregistrement
+nom : Chaîne
+prix : Réel
+qte, annee : Entier
+Fin
+Tab = Tableau de 200 Medic
+=TDOL
+s|Réel
+i|Entier
+~~~
+~~~algo
+Procédure ACommander(T : Tab, n : Entier)
+Début
+  Pour i de 0 à n - 1 Faire
+    Si T[i].qte < 5 Alors
+      Écrire(T[i].nom)
+    Fin Si
+  Fin Pour
+Fin
+---
+=TDOL
+i|Entier
+~~~
+~~~py
+%test T = [dict(nom="Paracétamol", prix=2.5, qte=40, annee=2028), dict(nom="Sirop", prix=6.0, qte=3, annee=2025)]
+%test print(valeur_stock(T, 2, 2026)); a_commander(T, 2)
+%out 100.0|Sirop
+def valeur_stock(T, n, an):
+    s = 0
+    for i in range(n):
+        if T[i]["annee"] >= an:
+            s = s + T[i]["prix"] * T[i]["qte"]
+    return s
+
+def a_commander(T, n):
+    for i in range(n):
+        if T[i]["qte"] < 5:
+            print(T[i]["nom"])
+~~~
+#ex 2
+On calcule la somme d'une diagonale : c'est la référence. On compare tout le reste à cette valeur. || Compute the sum of one diagonal as the reference. Compare everything else to it.
+~~~algo
+Fonction Magique(M : Mat, n : Entier) : Booléen
+Début
+  ref <- 0
+  s2 <- 0
+  Pour i de 0 à n - 1 Faire
+    ref <- ref + M[i, i]
+    s2 <- s2 + M[i, n - 1 - i]
+  Fin Pour
+  ok <- s2 = ref
+  i <- 0
+  Tant que (i < n) ET ok Faire
+    sl <- 0
+    sc <- 0
+    Pour j de 0 à n - 1 Faire
+      sl <- sl + M[i, j]
+      sc <- sc + M[j, i]
+    Fin Pour
+    ok <- (sl = ref) ET (sc = ref)
+    i <- i + 1
+  Fin Tant que
+  Retourner ok
+Fin
+---
+=TDOL
+ref, s2|Entier
+sl, sc|Entier
+i, j|Entier
+ok|Booléen
+~~~
+~~~py
+%test print(magique([[2, 7, 6], [9, 5, 1], [4, 3, 8]], 3), magique([[1, 2], [3, 4]], 2))
+%out True False
+def magique(M, n):
+    ref = 0
+    s2 = 0
+    for i in range(n):
+        ref = ref + M[i][i]
+        s2 = s2 + M[i][n - 1 - i]
+    ok = s2 == ref
+    i = 0
+    while i < n and ok:
+        sl = 0
+        sc = 0
+        for j in range(n):
+            sl = sl + M[i][j]
+            sc = sc + M[j][i]
+        ok = sl == ref and sc == ref
+        i = i + 1
+    return ok
+~~~
+#ex 3
+~~~algo
+Fonction Est_Col(M : Mat, l, c, i, j : Entier) : Booléen
+Début
+  ok <- Vrai
+  Pour k de 0 à c - 1 Faire
+    Si M[i, k] < M[i, j] Alors
+      ok <- Faux
+    Fin Si
+  Fin Pour
+  Pour k de 0 à l - 1 Faire
+    Si M[k, j] > M[i, j] Alors
+      ok <- Faux
+    Fin Si
+  Fin Pour
+  Retourner ok
+Fin
+---
+=TDOL
+k|Entier
+ok|Booléen
+~~~
+~~~algo
+Procédure Cols(M : Mat, l, c : Entier)
+Début
+  Pour i de 0 à l - 1 Faire
+    Pour j de 0 à c - 1 Faire
+      Si Est_Col(M, l, c, i, j) Alors
+        Écrire(i, " ", j)
+      Fin Si
+    Fin Pour
+  Fin Pour
+Fin
+---
+=TDOL
+i, j|Entier
+Est_Col|Fonction
+~~~
+~~~py
+%test cols([[9, 8, 7], [5, 3, 2], [6, 6, 7]], 3, 3)
+%out 0 2
+def est_col(M, l, c, i, j):
+    ok = True
+    for k in range(c):
+        if M[i][k] < M[i][j]:
+            ok = False
+    for k in range(l):
+        if M[k][j] > M[i][j]:
+            ok = False
+    return ok
+
+def cols(M, l, c):
+    for i in range(l):
+        for j in range(c):
+            if est_col(M, l, c, i, j):
+                print(i, j)
+~~~
+#ex 4
+~~~algo
+Procédure Negatif(@ M : Mat, l, c : Entier)
+Début
+  Pour i de 0 à l - 1 Faire
+    Pour j de 0 à c - 1 Faire
+      M[i, j] <- 255 - M[i, j]
+    Fin Pour
+  Fin Pour
+Fin
+---
+=TDOL
+i, j|Entier
+~~~
+~~~algo
+Procédure Miroir(@ M : Mat, l, c : Entier)
+Début
+  Pour i de 0 à l - 1 Faire
+    Pour j de 0 à c DIV 2 - 1 Faire
+      Permuter(M[i, j], M[i, c - 1 - j])
+    Fin Pour
+  Fin Pour
+Fin
+---
+=TDOL
+i, j|Entier
+Permuter|Procédure
+~~~
+~~~py
+%test M = [[0, 100, 255], [10, 20, 30]]; negatif(M, 2, 3); print(M); miroir(M, 2, 3); print(M)
+%out [[255, 155, 0], [245, 235, 225]]|[[0, 155, 255], [225, 235, 245]]
+def negatif(M, l, c):
+    for i in range(l):
+        for j in range(c):
+            M[i][j] = 255 - M[i][j]
+
+def miroir(M, l, c):
+    for i in range(l):
+        for j in range(c // 2):
+            M[i][j], M[i][c - 1 - j] = M[i][c - 1 - j], M[i][j]
+~~~
+On s'arrête à c DIV 2 - 1 : aller jusqu'au bout remettrait chaque ligne dans son ordre de départ. || Stop at c DIV 2 - 1: going all the way would restore each row to its original order.
+
+@id 4si-algo-s2
+@kind serie
+@ch 2
+@min 90
+@title Série 2 : fichiers || Set 2: files
+@sum Nettoyer un texte, relevés de capteurs, mise à jour d'un fichier binaire. || Cleaning text, sensor readings, updating a binary file.
+~~~goal
+Enchaîner lecture, traitement et écriture sans perdre de données. || Chain reading, processing and writing without losing data.
+~~~
+#ex 1 : Nettoyage || Clean-up
+Le fichier `brut.txt` contient des phrases avec des espaces en trop. Créer `propre.txt` avec les mêmes lignes, où chaque suite d'espaces est réduite à un seul et où les espaces du début et de la fin sont supprimés. || The file `brut.txt` contains sentences with extra spaces. Create `propre.txt` with the same lines, where each run of spaces is reduced to one and leading and trailing spaces are removed.
+#ex 2 : Capteurs || Sensors
+Chaque ligne de `mesures.txt` a la forme `ville;température`, par exemple `Tozeur;38.5`. Une ville peut apparaître plusieurs fois. || Each line of `mesures.txt` has the form `ville;température`, for example `Tozeur;38.5`. A city may appear several times.
+Écrire un module qui lit ce fichier et remplit un tableau d'enregistrements (ville, somme, nombre), puis un module qui écrit dans `moyennes.txt` une ligne par ville avec sa moyenne arrondie à une décimale. On suppose qu'il y a au plus 50 villes. || Write a module that reads this file and fills an array of records (city, sum, count), then a module that writes to `moyennes.txt` one line per city with its average rounded to one decimal. Assume at most 50 cities.
+#ex 3 : Comptes || Accounts
+`comptes.dat` contient des enregistrements (num : entier, solde : réel). Écrire une procédure qui retire un montant m au compte numéro x. Elle affiche « Compte introuvable » ou « Solde insuffisant » si nécessaire et met à jour le fichier dans le cas contraire. || `comptes.dat` contains records (num: integer, solde: real). Write a procedure that withdraws an amount m from account number x. It displays "Compte introuvable" or "Solde insuffisant" when needed, and otherwise updates the file.
+@corr
+#ex 1
+~~~algo
+Fonction Nettoyer(ch : Chaîne) : Chaîne
+Début
+  r <- ""
+  Pour i de 0 à Long(ch) - 1 Faire
+    Si ch[i] != " " Alors
+      r <- r + ch[i]
+    Sinon Si (r != "") ET (r[Long(r) - 1] != " ") Alors
+      r <- r + " "
+    Fin Si
+  Fin Pour
+  Si (r != "") ET (r[Long(r) - 1] = " ") Alors
+    r <- Effacer(r, Long(r) - 1, Long(r))
+  Fin Si
+  Retourner r
+Fin
+---
+=TDOL
+r|Chaîne
+i|Entier
+~~~
+~~~algo
+Procédure Transferer(@ F, @ G : Fichier texte)
+Début
+  Ouvrir("brut.txt", F, "r")
+  Ouvrir("propre.txt", G, "w")
+  Tant que NON(Fin_fichier(F)) Faire
+    Lire_ligne(F, ch)
+    Écrire_nl(G, Nettoyer(ch))
+  Fin Tant que
+  Fermer(F)
+  Fermer(G)
+Fin
+---
+=TDOL
+ch|Chaîne
+Nettoyer|Fonction
+~~~
+~~~py
+%pre f = open("brut.txt", "w"); f.write("  la   mer  est   belle \nbonjour\n"); f.close()
+%test transferer(); print(open("propre.txt").read())
+%out la mer est belle|bonjour
+def nettoyer(ch):
+    r = ""
+    for c in ch:
+        if c != " ":
+            r = r + c
+        elif r != "" and r[len(r) - 1] != " ":
+            r = r + " "
+    if r != "" and r[len(r) - 1] == " ":
+        r = r[:len(r) - 1]
+    return r
+
+def transferer():
+    F = open("brut.txt", "r")
+    G = open("propre.txt", "w")
+    ch = F.readline()
+    while ch != "":
+        ch = ch.replace("\n", "")
+        G.write(nettoyer(ch) + "\n")
+        ch = F.readline()
+    F.close()
+    G.close()
+~~~
+#ex 2
+Pour chaque ligne, on cherche la ville dans le tableau. Si elle est absente, on l'ajoute à la fin. || For each line, look for the city in the array. If it is missing, add it at the end.
+~~~algo
+Procédure Charger(@ T : Tab, @ n : Entier)
+Début
+  Ouvrir("mesures.txt", F, "r")
+  n <- 0
+  Tant que NON(Fin_fichier(F)) Faire
+    Lire_ligne(F, ch)
+    p <- Pos(";", ch)
+    v <- Sous_chaîne(ch, 0, p)
+    t <- Valeur(Sous_chaîne(ch, p + 1, Long(ch)))
+    i <- 0
+    Tant que (i < n) ET (T[i].ville != v) Faire
+      i <- i + 1
+    Fin Tant que
+    Si i = n Alors
+      T[n].ville <- v
+      T[n].som <- 0
+      T[n].nb <- 0
+      n <- n + 1
+    Fin Si
+    T[i].som <- T[i].som + t
+    T[i].nb <- T[i].nb + 1
+  Fin Tant que
+  Fermer(F)
+Fin
+---
+=TDNT
+Releve = Enregistrement
+ville : Chaîne
+som : Réel
+nb : Entier
+Fin
+Tab = Tableau de 50 Releve
+=TDOL
+F|Fichier texte
+ch, v|Chaîne
+p, i|Entier
+t|Réel
+~~~
+~~~algo
+Procédure Ecrire_Moy(T : Tab, n : Entier)
+Début
+  Ouvrir("moyennes.txt", G, "w")
+  Pour i de 0 à n - 1 Faire
+    m <- Arrondi(T[i].som / T[i].nb * 10) / 10
+    Écrire_nl(G, T[i].ville + ";" + Convch(m))
+  Fin Pour
+  Fermer(G)
+Fin
+---
+=TDOL
+G|Fichier texte
+i|Entier
+m|Réel
+~~~
+~~~py
+%pre f = open("mesures.txt", "w"); f.write("Tozeur;38.5\nSfax;30\nTozeur;40.5\n"); f.close()
+%test T = [0] * 50; n = charger(T); ecrire_moy(T, n); print(open("moyennes.txt").read())
+%out Tozeur;39.5|Sfax;30.0
+def charger(T):
+    F = open("mesures.txt", "r")
+    n = 0
+    ch = F.readline()
+    while ch != "":
+        p = ch.find(";")
+        v = ch[:p]
+        t = float(ch[p + 1:])
+        i = 0
+        while i < n and T[i]["ville"] != v:
+            i = i + 1
+        if i == n:
+            T[n] = dict(ville=v, som=0, nb=0)
+            n = n + 1
+        T[i]["som"] = T[i]["som"] + t
+        T[i]["nb"] = T[i]["nb"] + 1
+        ch = F.readline()
+    F.close()
+    return n
+
+def ecrire_moy(T, n):
+    G = open("moyennes.txt", "w")
+    for i in range(n):
+        m = round(T[i]["som"] / T[i]["nb"], 1)
+        G.write(T[i]["ville"] + ";" + str(m) + "\n")
+    G.close()
+~~~
+#ex 3
+~~~algo
+Procédure Retirer(@ F : FCompte, x : Entier, m : Réel)
+Début
+  Ouvrir("comptes.dat", F, "rb")
+  n <- 0
+  p <- -1
+  Tant que NON(Fin_fichier(F)) Faire
+    Lire(F, T[n])
+    Si T[n].num = x Alors
+      p <- n
+    Fin Si
+    n <- n + 1
+  Fin Tant que
+  Fermer(F)
+  Si p = -1 Alors
+    Écrire("Compte introuvable")
+  Sinon Si T[p].solde < m Alors
+    Écrire("Solde insuffisant")
+  Sinon
+    T[p].solde <- T[p].solde - m
+    Ouvrir("comptes.dat", F, "wb")
+    Pour i de 0 à n - 1 Faire
+      Écrire(F, T[i])
+    Fin Pour
+    Fermer(F)
+  Fin Si
+Fin
+---
+=TDNT
+Compte = Enregistrement
+num : Entier
+solde : Réel
+Fin
+FCompte = Fichier de Compte
+Tab = Tableau de 500 Compte
+=TDOL
+T|Tab
+n, p, i|Entier
+~~~
+~~~py
+%test f = open("comptes.dat", "wb"); dump(dict(num=7, solde=100.0), f); dump(dict(num=9, solde=20.0), f); f.close()
+%test retirer(7, 30); retirer(9, 50); retirer(1, 5)
+%test print(lire_tout())
+%out Solde insuffisant|Compte introuvable|[{'num': 7, 'solde': 70.0}, {'num': 9, 'solde': 20.0}]
+from pickle import dump, load
+
+def lire_tout():
+    T = []
+    F = open("comptes.dat", "rb")
+    fin = False
+    while not fin:
+        try:
+            T.append(load(F))
+        except EOFError:
+            fin = True
+    F.close()
+    return T
+
+def retirer(x, m):
+    T = lire_tout()
+    p = -1
+    for i in range(len(T)):
+        if T[i]["num"] == x:
+            p = i
+    if p == -1:
+        print("Compte introuvable")
+    elif T[p]["solde"] < m:
+        print("Solde insuffisant")
+    else:
+        T[p]["solde"] = T[p]["solde"] - m
+        F = open("comptes.dat", "wb")
+        for e in T:
+            dump(e, F)
+        F.close()
+~~~
+Le fichier n'est rouvert en "wb" **que** si le retrait est accepté : sinon, il serait vidé pour rien. || The file is reopened in "wb" **only** if the withdrawal is accepted; otherwise it would be emptied for nothing.
+
+@id 4si-algo-s3
+@kind serie
+@ch 3
+@min 80
+@title Série 3 : récursivité || Set 3: recursion
+@sum Traces, conversion récursive, sommes de chiffres, tours de Hanoï. || Traces, recursive conversion, digit sums, towers of Hanoi.
+~~~goal
+Trouver le cas d'arrêt et la réduction du problème. || Find the base case and how the problem shrinks.
+~~~
+#ex 1 : Trace || Trace
+~~~algo
+Fonction G(a, b : Entier) : Entier
+Début
+  Si a < b Alors
+    Retourner 0
+  Sinon
+    Retourner 1 + G(a - b, b)
+  Fin Si
+Fin
+~~~
+1) Donner la trace de G(17, 5). || Trace G(17, 5).
+2) Quel est le rôle de G ? Que se passe-t-il pour b = 0 ? || What does G do? What happens for b = 0?
+#ex 2 : De l'itératif au récursif || From iterative to recursive
+Écrire une version récursive de chaque fonction : || Write a recursive version of each function:
+a) la somme des chiffres d'un entier ; || the sum of the digits of an integer;
+b) l'inverse d'une chaîne ; || the reverse of a string;
+c) la conversion d'un entier décimal en binaire ; || the conversion of a decimal integer to binary;
+d) le maximum d'un tableau de n entiers. || the maximum of an array of n integers.
+#ex 3 : Racine numérique || Digital root
+On additionne les chiffres d'un entier, puis ceux du résultat, jusqu'à obtenir un seul chiffre. **Exemple** : 9875, 29, 11, 2. Écrire une fonction récursive. || Add the digits of an integer, then those of the result, until one digit is left. **Example**: 9875, 29, 11, 2. Write a recursive function.
+#ex 4 : Tours de Hanoï || Towers of Hanoi
+Déplacer n disques de la tour A vers la tour C en passant par B, un disque à la fois, sans jamais poser un disque sur un plus petit. || Move n discs from tower A to tower C using B, one disc at a time, never placing a disc on a smaller one.
+1) Écrire une procédure récursive qui affiche les déplacements. || Write a recursive procedure that displays the moves.
+2) Combien de déplacements pour n = 3 ? pour n quelconque ? || How many moves for n = 3? for any n?
+@corr
+#ex 1
+1) G(17, 5) = 1 + G(12, 5) = 1 + 1 + G(7, 5) = 1 + 1 + 1 + G(2, 5) = 3 + 0 = **3**.
+2) G calcule `a DIV b` par soustractions successives. Pour b = 0, a ne diminue jamais : la récursivité est infinie. || G computes `a DIV b` by repeated subtraction. For b = 0, a never decreases: the recursion is infinite.
+#ex 2
+~~~algo
+Fonction Som(n : Entier) : Entier
+Début
+  Si n < 10 Alors
+    Retourner n
+  Sinon
+    Retourner n MOD 10 + Som(n DIV 10)
+  Fin Si
+Fin
+~~~
+~~~algo
+Fonction Inv(ch : Chaîne) : Chaîne
+Début
+  Si Long(ch) <= 1 Alors
+    Retourner ch
+  Sinon
+    Retourner Inv(Sous_chaîne(ch, 1, Long(ch))) + ch[0]
+  Fin Si
+Fin
+~~~
+~~~algo
+Fonction Bin(n : Entier) : Chaîne
+Début
+  Si n < 2 Alors
+    Retourner Convch(n)
+  Sinon
+    Retourner Bin(n DIV 2) + Convch(n MOD 2)
+  Fin Si
+Fin
+~~~
+~~~algo
+Fonction Maxi(T : Tab, n : Entier) : Entier
+Début
+  Si n = 1 Alors
+    Retourner T[0]
+  Fin Si
+  m <- Maxi(T, n - 1)
+  Si T[n - 1] > m Alors
+    Retourner T[n - 1]
+  Sinon
+    Retourner m
+  Fin Si
+Fin
+---
+=TDOL
+m|Entier
+~~~
+~~~py
+%test print(som(9875), inv("bac"), binaire(13), maxi([4, 9, 2], 3))
+%out 29 cab 1101 9
+def som(n):
+    if n < 10:
+        return n
+    return n % 10 + som(n // 10)
+
+def inv(ch):
+    if len(ch) <= 1:
+        return ch
+    return inv(ch[1:]) + ch[0]
+
+def binaire(n):
+    if n < 2:
+        return str(n)
+    return binaire(n // 2) + str(n % 2)
+
+def maxi(T, n):
+    if n == 1:
+        return T[0]
+    m = maxi(T, n - 1)
+    if T[n - 1] > m:
+        return T[n - 1]
+    return m
+~~~
+#ex 3
+~~~algo
+Fonction RacNum(n : Entier) : Entier
+Début
+  Si n < 10 Alors
+    Retourner n
+  Sinon
+    Retourner RacNum(Som(n))
+  Fin Si
+Fin
+~~~
+~~~py
+%more
+%test print(rac_num(9875))
+%out 2
+def rac_num(n):
+    if n < 10:
+        return n
+    return rac_num(som(n))
+~~~
+#ex 4
+Pour déplacer n disques de A vers C : déplacer n - 1 disques vers B, le plus grand vers C, puis les n - 1 disques de B vers C. || To move n discs from A to C: move n - 1 discs to B, the largest to C, then the n - 1 discs from B to C.
+~~~algo
+Procédure Hanoi(n : Entier, dep, inter, arr : Caractère)
+Début
+  Si n > 0 Alors
+    Hanoi(n - 1, dep, arr, inter)
+    Écrire(dep, " vers ", arr)
+    Hanoi(n - 1, inter, dep, arr)
+  Fin Si
+Fin
+~~~
+~~~py
+%test hanoi(3, "A", "B", "C")
+%out A vers C|A vers B|C vers B|B vers A
+def hanoi(n, dep, inter, arr):
+    if n > 0:
+        hanoi(n - 1, dep, arr, inter)
+        print(dep, "vers", arr)
+        hanoi(n - 1, inter, dep, arr)
+~~~
+Pour n = 3 : **7** déplacements. En général : 2^{n} - 1. || For n = 3: **7** moves. In general: 2^{n} - 1.
+
+@id 4si-algo-s4
+@kind serie
+@ch 4
+@min 80
+@title Série 4 : tris avancés || Set 4: advanced sorts
+@sum Pas du tri Shell, fusion sans doublons, tri fusion d'enregistrements. || Shell gaps, merging without duplicates, merge-sorting records.
+~~~goal
+Appliquer le tri Shell et la fusion à des situations d'examen. || Apply Shell sort and merging to exam situations.
+~~~
+#ex 1 : Tri Shell || Shell sort
+1) Donner la suite des pas pour n = 10, n = 14 et n = 500. || Give the gap sequence for n = 10, n = 14 and n = 500.
+2) Donner l'état de T = 9, 4, 7, 1, 8, 2, 6, 3 après chaque pas. || Give the state of T = 9, 4, 7, 1, 8, 2, 6, 3 after each gap.
+#ex 2 : Fusion sans doublons || Merge without duplicates
+Deux tableaux d'entiers A et B sont triés en ordre strictement croissant. Écrire une procédure qui construit C, trié, contenant les valeurs de A et de B sans répétition. || Two integer arrays A and B are sorted in strictly increasing order. Write a procedure that builds C, sorted, containing the values of A and B without repetition.
+#ex 3 : Candidats || Candidates
+Un candidat est un enregistrement (nom, score). Adapter la fusion pour trier par score **décroissant**, puis par nom. || A candidate is a record (nom, score). Adapt merging to sort by **decreasing** score, then by name.
+@corr
+#ex 1
+1) n = 10 : 4, 1 (13 n'est pas inférieur à 10). n = 14 : 13, 4, 1. n = 500 : 364, 121, 40, 13, 4, 1. || n = 10: 4, 1 (13 is not smaller than 10). n = 14: 13, 4, 1. n = 500: 364, 121, 40, 13, 4, 1.
+2) États : || States:
+~~~table
+Étape|T || Step|T
+Départ|9 4 7 1 8 2 6 3 || Start|9 4 7 1 8 2 6 3
+p = 4|8 2 6 1 9 4 7 3
+p = 1|1 2 3 4 6 7 8 9
+~~~
+~~~py
+%test T = [9, 4, 7, 1, 8, 2, 6, 3]; etape(T, 8, 4); print(T); etape(T, 8, 1); print(T)
+%out [8, 2, 6, 1, 9, 4, 7, 3]|[1, 2, 3, 4, 6, 7, 8, 9]
+def etape(T, n, p):
+    for i in range(p, n):
+        x = T[i]
+        j = i
+        while j >= p and T[j - p] > x:
+            T[j] = T[j - p]
+            j = j - p
+        T[j] = x
+~~~
+#ex 2
+~~~algo
+Procédure Union(A : Tab, na : Entier, B : Tab, nb : Entier, @ C : Tab, @ nc : Entier)
+Début
+  i <- 0
+  j <- 0
+  nc <- 0
+  Tant que (i < na) OU (j < nb) Faire
+    Si (j = nb) OU ((i < na) ET (A[i] < B[j])) Alors
+      C[nc] <- A[i]
+      i <- i + 1
+    Sinon Si (i = na) OU (B[j] < A[i]) Alors
+      C[nc] <- B[j]
+      j <- j + 1
+    Sinon
+      C[nc] <- A[i]
+      i <- i + 1
+      j <- j + 1
+    Fin Si
+    nc <- nc + 1
+  Fin Tant que
+Fin
+---
+=TDOL
+i, j|Entier
+~~~
+~~~py
+%test C = [0] * 7; nc = union([1, 4, 6, 9], 4, [2, 4, 9], 3, C); print(C[:nc])
+%out [1, 2, 4, 6, 9]
+def union(A, na, B, nb, C):
+    i = 0
+    j = 0
+    nc = 0
+    while i < na or j < nb:
+        if j == nb or (i < na and A[i] < B[j]):
+            C[nc] = A[i]
+            i = i + 1
+        elif i == na or B[j] < A[i]:
+            C[nc] = B[j]
+            j = j + 1
+        else:                    # valeurs égales : une seule copie
+            C[nc] = A[i]
+            i = i + 1
+            j = j + 1
+        nc = nc + 1
+    return nc
+~~~
+#ex 3
+Seule la comparaison change. On écrit une fonction `Avant(x, y)` et on remplace `A[i] <= B[j]` par `Avant(A[i], B[j])`. || Only the comparison changes. Write a function `Avant(x, y)` and replace `A[i] <= B[j]` with `Avant(A[i], B[j])`.
+~~~algo
+Fonction Avant(x, y : Candidat) : Booléen
+Début
+  Retourner (x.score > y.score) OU ((x.score = y.score) ET (x.nom <= y.nom))
+Fin
+~~~
+~~~py
+%test L = [dict(nom="Sami", score=8), dict(nom="Aya", score=12), dict(nom="Ali", score=8)]
+%test tri_fusion(L, 3); print([e["nom"] for e in L])
+%out ['Aya', 'Ali', 'Sami']
+def avant(x, y):
+    return x["score"] > y["score"] or (x["score"] == y["score"] and x["nom"] <= y["nom"])
+
+def fusion(A, na, B, nb, C):
+    i = 0
+    j = 0
+    for k in range(na + nb):
+        if j == nb or (i < na and avant(A[i], B[j])):
+            C[k] = A[i]
+            i = i + 1
+        else:
+            C[k] = B[j]
+            j = j + 1
+
+def tri_fusion(T, n):
+    if n > 1:
+        m = n // 2
+        A = T[:m]
+        B = T[m:n]
+        tri_fusion(A, m)
+        tri_fusion(B, n - m)
+        fusion(A, m, B, n - m, T)
+~~~
+
+@id 4si-algo-s5
+@kind serie
+@ch 5
+@min 80
+@title Série 5 : récurrence et approximation || Set 5: recurrence and approximation
+@sum Suites, valeur approchée de π, dichotomie sur une fonction, aires. || Sequences, approximating π, bisection on a function, areas.
+~~~goal
+Choisir le critère d'arrêt et contrôler la précision d'un résultat. || Choose the stopping test and control the precision of a result.
+~~~
+#ex 1 : Suite || Sequence
+U_{0} = 2, U_{1} = 3 et U_{n} = U_{n-1} + 2 × U_{n-2} pour n ≥ 2. || U_{0} = 2, U_{1} = 3 and U_{n} = U_{n-1} + 2 × U_{n-2} for n ≥ 2.
+1) Calculer U_{2}, U_{3} et U_{4}. || Compute U_{2}, U_{3} and U_{4}.
+2) Écrire une fonction itérative, puis une fonction récursive qui rendent U_{n}. || Write an iterative function, then a recursive one, returning U_{n}.
+3) Écrire une fonction qui rend le rang du premier terme supérieur à un entier A donné. || Write a function that returns the rank of the first term greater than a given integer A.
+#ex 2 : Leibniz
+π / 4 = 1 - 1/3 + 1/5 - 1/7 + … Écrire une fonction qui rend une valeur approchée de π. On s'arrête quand l'écart entre deux valeurs successives de π est inférieur ou égal à eps. || π / 4 = 1 - 1/3 + 1/5 - 1/7 + … Write a function returning an approximation of π. Stop when the difference between two successive values of π is less than or equal to eps.
+#ex 3 : Zéro d'une fonction || Root of a function
+f(x) = x³ - x - 2 est continue sur [1, 2], avec f(1) < 0 et f(2) > 0. Écrire une fonction qui approche la solution de f(x) = 0 en divisant l'intervalle par deux à chaque étape, jusqu'à une largeur inférieure ou égale à eps. || f(x) = x³ - x - 2 is continuous on [1, 2], with f(1) < 0 and f(2) > 0. Write a function that approximates the solution of f(x) = 0 by halving the interval at each step, until its width is at most eps.
+#ex 4 : Méthode du point milieu || Midpoint method
+Écrire une fonction qui calcule l'aire sous la courbe de f(x) = 1 / x entre 1 et 2 avec n rectangles, par la méthode du point milieu. Quelle valeur attend-on ? || Write a function that computes the area under f(x) = 1 / x between 1 and 2 with n rectangles, using the midpoint method. What value is expected?
+@corr
+#ex 1
+1) U_{2} = 3 + 4 = **7** ; U_{3} = 7 + 6 = **13** ; U_{4} = 13 + 14 = **27**. || U_{2} = 3 + 4 = **7**; U_{3} = 7 + 6 = **13**; U_{4} = 13 + 14 = **27**.
+2) et 3) || and 3)
+~~~algo
+Fonction U(n : Entier) : Entier
+Début
+  a <- 2
+  b <- 3
+  Pour i de 1 à n Faire
+    c <- b + 2 * a
+    a <- b
+    b <- c
+  Fin Pour
+  Retourner a
+Fin
+---
+=TDOL
+a, b, c, i|Entier
+~~~
+~~~algo
+Fonction UR(n : Entier) : Entier
+Début
+  Si n = 0 Alors
+    Retourner 2
+  Sinon Si n = 1 Alors
+    Retourner 3
+  Sinon
+    Retourner UR(n - 1) + 2 * UR(n - 2)
+  Fin Si
+Fin
+~~~
+~~~algo
+Fonction Rang(A : Entier) : Entier
+Début
+  n <- 0
+  Tant que U(n) <= A Faire
+    n <- n + 1
+  Fin Tant que
+  Retourner n
+Fin
+---
+=TDOL
+n|Entier
+U|Fonction
+~~~
+~~~py
+%test print(u(2), u(3), u(4), ur(4), rang(20))
+%out 7 13 27 27 4
+def u(n):
+    a = 2
+    b = 3
+    for i in range(n):
+        c = b + 2 * a
+        a = b
+        b = c
+    return a
+
+def ur(n):
+    if n == 0:
+        return 2
+    elif n == 1:
+        return 3
+    return ur(n - 1) + 2 * ur(n - 2)
+
+def rang(A):
+    n = 0
+    while u(n) <= A:
+        n = n + 1
+    return n
+~~~
+#ex 2
+~~~algo
+Fonction Pi(eps : Réel) : Réel
+Début
+  s <- 4
+  d <- 1
+  signe <- 1
+  Répéter
+    anc <- s
+    d <- d + 2
+    signe <- -signe
+    s <- s + signe * 4 / d
+  Jusqu'à Abs(s - anc) <= eps
+  Retourner s
+Fin
+---
+=TDOL
+s, anc|Réel
+d, signe|Entier
+~~~
+~~~py
+%test print(round(pi(0.0001), 3))
+%out 3.142
+def pi(eps):
+    s = 4
+    d = 1
+    signe = 1
+    while True:
+        anc = s
+        d = d + 2
+        signe = -signe
+        s = s + signe * 4 / d
+        if abs(s - anc) <= eps:
+            break
+    return s
+~~~
+#ex 3
+~~~algo
+Fonction Zero(a, b, eps : Réel) : Réel
+Début
+  Répéter
+    m <- (a + b) / 2
+    Si F(a) * F(m) <= 0 Alors
+      b <- m
+    Sinon
+      a <- m
+    Fin Si
+  Jusqu'à b - a <= eps
+  Retourner (a + b) / 2
+Fin
+---
+=TDOL
+m|Réel
+F|Fonction
+~~~
+~~~py
+%test print(round(zero(1, 2, 0.00001), 3))
+%out 1.521
+def f(x):
+    return x ** 3 - x - 2
+
+def zero(a, b, eps):
+    while b - a > eps:
+        m = (a + b) / 2
+        if f(a) * f(m) <= 0:
+            b = m
+        else:
+            a = m
+    return (a + b) / 2
+~~~
+Si f(a) et f(m) sont de signes contraires, la solution est entre a et m. || If f(a) and f(m) have opposite signs, the solution lies between a and m.
+#ex 4
+~~~algo
+Fonction Milieu(a, b : Réel, n : Entier) : Réel
+Début
+  h <- (b - a) / n
+  s <- 0
+  x <- a + h / 2
+  Pour i de 1 à n Faire
+    s <- s + 1 / x
+    x <- x + h
+  Fin Pour
+  Retourner s * h
+Fin
+---
+=TDOL
+h, s, x|Réel
+i|Entier
+~~~
+~~~py
+%test print(round(milieu(1, 2, 1000), 4))
+%out 0.6931
+def milieu(a, b, n):
+    h = (b - a) / n
+    s = 0
+    x = a + h / 2
+    for i in range(n):
+        s = s + 1 / x
+        x = x + h
+    return s * h
+~~~
+La valeur attendue est ln(2), environ 0.6931. || The expected value is ln(2), about 0.6931.
+
+@id 4si-algo-ds1
+@kind exam
+@no DS1
+@term 1
+@min 180
+@title Devoir de synthèse n°1 || End-of-term exam 1
+@sum Fichiers, récursivité, matrices, problème de logistique. || Files, recursion, matrices, a logistics problem.
+#ex 1 3
+Pour chaque proposition, écrire V ou F. || For each statement write V (true) or F (false).
+[ ] Ouvrir un fichier en mode "a" efface son ancien contenu. || Opening a file in mode "a" erases its previous content.
+[ ] Pour n = 40, le premier pas du tri Shell est 13. || For n = 40, the first Shell sort gap is 13.
+[ ] Une fonction récursive peut contenir plusieurs appels récursifs. || A recursive function may contain several recursive calls.
+[ ] Un fichier d'enregistrements peut être lu ligne par ligne avec Lire_ligne. || A file of records can be read line by line with Lire_ligne.
+#ex 2 4
+~~~algo
+Fonction R(ch : Chaîne, c : Caractère) : Entier
+Début
+  p <- Pos(c, ch)
+  Si p = -1 Alors
+    Retourner 0
+  Sinon
+    Retourner 1 + R(Sous_chaîne(ch, p + 1, Long(ch)), c)
+  Fin Si
+Fin
+~~~
+1) Donner la trace de R("barbara", "a"). (1,5 pt) || Trace R("barbara", "a"). (1.5 marks)
+..4
+2) Quel est le rôle de R ? (0,5 pt) || What does R do? (0.5 mark)
+..1
+3) En s'inspirant de R, écrire une fonction récursive `Remplacer(ch, a, b)` qui rend ch où chaque caractère a est remplacé par b. (2 pts) || Using R as a model, write a recursive function `Remplacer(ch, a, b)` that returns ch with every character a replaced by b. (2 marks)
+..6
+#ex 3 5 : Relief || Terrain
+Une matrice M de l lignes et c colonnes (3 ≤ l, c ≤ 20) contient des altitudes. Une case intérieure est un **sommet** si elle est strictement plus haute que ses quatre voisines (haut, bas, gauche, droite). || A matrix M with l rows and c columns (3 ≤ l, c ≤ 20) holds altitudes. An interior cell is a **peak** if it is strictly higher than its four neighbours (up, down, left, right).
+Écrire un module qui range les sommets dans un fichier binaire `sommets.dat` d'enregistrements (lig, col, alt), puis un module qui affiche le sommet le plus haut, ou « Aucun sommet ». || Write a module that stores the peaks in a binary file `sommets.dat` of records (lig, col, alt), then a module that displays the highest peak, or "Aucun sommet".
+..10
+#ex 4 8 : Entrepôt || Warehouse
+Le fichier texte `colis.txt` décrit des colis, un par ligne, sous la forme `code*poids*destination`, par exemple `TN4821*12.5*Gafsa`. || The text file `colis.txt` describes parcels, one per line, in the form `code*poids*destination`, for example `TN4821*12.5*Gafsa`.
+Un code est valide s'il commence par « TN » suivi de 4 chiffres dont la **somme est un multiple de 3**. || A code is valid if it starts with "TN" followed by 4 digits whose **sum is a multiple of 3**.
+On veut : || The goal is to:
+- charger les colis valides dans un tableau T d'enregistrements (au plus 100) ; || load valid parcels into an array T of records (at most 100);
+- trier T par destination (ordre alphabétique), puis par poids décroissant, avec le **tri Shell** ; || sort T by destination (alphabetically), then by decreasing weight, with **Shell sort**;
+- écrire dans `bilan.txt` une ligne par destination, sous la forme `destination : nombre colis, poids total`. || write to `bilan.txt` one line per destination, in the form `destination : nombre colis, poids total`.
+1) Écrire le programme principal modulaire avec TDNT et TDOG. (2 pts) || Write the modular main program with TDNT and TDOG. (2 marks)
+2) Écrire l'algorithme de chaque module. (6 pts) || Write each module's algorithm. (6 marks)
+..20
+@corr
+#ex 1 3
+1) **F** : le mode "a" ajoute à la fin. || **F**: mode "a" appends at the end.
+2) **V** : 40 n'est pas strictement inférieur à n = 40, on garde donc 13. || **V**: 40 is not strictly smaller than n = 40, so 13 is used.
+3) **V**, comme pour les tours de Hanoï. || **V**, as in the towers of Hanoi.
+4) **F** : il se lit enregistrement par enregistrement, avec Lire(F, E). || **F**: it is read record by record, with Lire(F, E).
+#ex 2 4
+1) R("barbara") = 1 + R("rbara") = 2 + R("ra") = 3 + R("") = **3**.
+2) Elle compte les apparitions de c dans ch. || It counts the occurrences of c in ch.
+3) Fonction Remplacer : || Remplacer function:
+~~~algo
+Fonction Remplacer(ch : Chaîne, a, b : Caractère) : Chaîne
+Début
+  p <- Pos(a, ch)
+  Si p = -1 Alors
+    Retourner ch
+  Sinon
+    Retourner Sous_chaîne(ch, 0, p) + b + Remplacer(Sous_chaîne(ch, p + 1, Long(ch)), a, b)
+  Fin Si
+Fin
+---
+=TDOL
+p|Entier
+~~~
+~~~py
+%test print(r("barbara", "a"), remplacer("barbara", "a", "o"))
+%out 3 borboro
+def r(ch, c):
+    p = ch.find(c)
+    if p == -1:
+        return 0
+    return 1 + r(ch[p + 1:], c)
+
+def remplacer(ch, a, b):
+    p = ch.find(a)
+    if p == -1:
+        return ch
+    return ch[:p] + b + remplacer(ch[p + 1:], a, b)
+~~~
+#ex 3 5
+~~~algo
+Procédure Chercher(M : Mat, l, c : Entier, @ F : FSom)
+Début
+  Ouvrir("sommets.dat", F, "wb")
+  Pour i de 1 à l - 2 Faire
+    Pour j de 1 à c - 2 Faire
+      a <- M[i, j]
+      Si (a > M[i-1, j]) ET (a > M[i+1, j]) ET (a > M[i, j-1]) ET (a > M[i, j+1]) Alors
+        S.lig <- i
+        S.col <- j
+        S.alt <- a
+        Écrire(F, S)
+      Fin Si
+    Fin Pour
+  Fin Pour
+  Fermer(F)
+Fin
+---
+=TDNT
+Sommet = Enregistrement
+lig, col : Entier
+alt : Entier
+Fin
+FSom = Fichier de Sommet
+=TDOL
+i, j, a|Entier
+S|Sommet
+~~~
+~~~algo
+Procédure PlusHaut(@ F : FSom)
+Début
+  Ouvrir("sommets.dat", F, "rb")
+  Si Fin_fichier(F) Alors
+    Écrire("Aucun sommet")
+  Sinon
+    Lire(F, H)
+    Tant que NON(Fin_fichier(F)) Faire
+      Lire(F, S)
+      Si S.alt > H.alt Alors
+        H <- S
+      Fin Si
+    Fin Tant que
+    Écrire(H.lig, " ", H.col, " ", H.alt)
+  Fin Si
+  Fermer(F)
+Fin
+---
+=TDOL
+S, H|Sommet
+~~~
+~~~py
+%test chercher([[1,2,1,1],[2,9,3,2],[1,4,1,8],[1,1,7,1]], 4, 4); plus_haut(); chercher([[1]*3]*3, 3, 3); plus_haut()
+%out 1 1 9|Aucun sommet
+from pickle import dump, load
+
+def chercher(M, l, c):
+    F = open("sommets.dat", "wb")
+    for i in range(1, l - 1):
+        for j in range(1, c - 1):
+            a = M[i][j]
+            if a > M[i-1][j] and a > M[i+1][j] and a > M[i][j-1] and a > M[i][j+1]:
+                dump(dict(lig=i, col=j, alt=a), F)
+    F.close()
+
+def plus_haut():
+    F = open("sommets.dat", "rb")
+    H = None
+    fin = False
+    while not fin:
+        try:
+            S = load(F)
+            if H is None or S["alt"] > H["alt"]:
+                H = S
+        except EOFError:
+            fin = True
+    F.close()
+    if H is None:
+        print("Aucun sommet")
+    else:
+        print(H["lig"], H["col"], H["alt"])
+~~~
+#ex 4 8
+~~~algo
+Algorithme Entrepot
+Début
+  Charger(T, n)
+  Tri_Shell(T, n)
+  Bilan(T, n)
+Fin
+---
+=TDNT
+Colis = Enregistrement
+code, dest : Chaîne
+poids : Réel
+Fin
+Tab = Tableau de 100 Colis
+=TDOG
+T|Tab
+n|Entier
+Charger, Bilan|Procédure
+Tri_Shell|Procédure
+~~~
+~~~algo
+Fonction Valide(code : Chaîne) : Booléen
+Début
+  Si (Long(code) != 6) OU (Sous_chaîne(code, 0, 2) != "TN") Alors
+    Retourner Faux
+  Fin Si
+  num <- Sous_chaîne(code, 2, 6)
+  Si NON(Estnum(num)) Alors
+    Retourner Faux
+  Fin Si
+  s <- 0
+  Pour i de 0 à 3 Faire
+    s <- s + Valeur(num[i])
+  Fin Pour
+  Retourner s MOD 3 = 0
+Fin
+---
+=TDOL
+num|Chaîne
+s, i|Entier
+~~~
+~~~algo
+Procédure Charger(@ T : Tab, @ n : Entier)
+Début
+  Ouvrir("colis.txt", F, "r")
+  n <- 0
+  Tant que NON(Fin_fichier(F)) Faire
+    Lire_ligne(F, ch)
+    p <- Pos("*", ch)
+    code <- Sous_chaîne(ch, 0, p)
+    ch <- Effacer(ch, 0, p + 1)
+    p <- Pos("*", ch)
+    Si Valide(code) Alors
+      T[n].code <- code
+      T[n].poids <- Valeur(Sous_chaîne(ch, 0, p))
+      T[n].dest <- Sous_chaîne(ch, p + 1, Long(ch))
+      n <- n + 1
+    Fin Si
+  Fin Tant que
+  Fermer(F)
+Fin
+---
+=TDOL
+F|Fichier texte
+ch, code|Chaîne
+p|Entier
+Valide|Fonction
+~~~
+Le tri Shell du cours s'applique en remplaçant `T[j - p] > x` par `Avant(x, T[j - p])`, avec : || The Shell sort from the course applies, replacing `T[j - p] > x` with `Avant(x, T[j - p])`, where:
+~~~algo
+Fonction Avant(a, b : Colis) : Booléen
+Début
+  Retourner (a.dest < b.dest) OU ((a.dest = b.dest) ET (a.poids > b.poids))
+Fin
+~~~
+Comme T est trié, les colis d'une même destination se suivent : on fait une rupture quand la destination change. || Since T is sorted, parcels for the same destination are next to each other: close the group when the destination changes.
+~~~algo
+Procédure Bilan(T : Tab, n : Entier)
+Début
+  Ouvrir("bilan.txt", G, "w")
+  i <- 0
+  Tant que i < n Faire
+    d <- T[i].dest
+    nb <- 0
+    s <- 0
+    Tant que (i < n) ET (T[i].dest = d) Faire
+      nb <- nb + 1
+      s <- s + T[i].poids
+      i <- i + 1
+    Fin Tant que
+    Écrire_nl(G, d + " : " + Convch(nb) + " colis, " + Convch(s))
+  Fin Tant que
+  Fermer(G)
+Fin
+---
+=TDOL
+G|Fichier texte
+d|Chaîne
+i, nb|Entier
+s|Réel
+~~~
+~~~py
+%pre f = open("colis.txt", "w"); f.write("TN4821*12.5*Gafsa\nTN1230*3*Beja\nTN1111*9*Beja\nTN3333*20*Gafsa\nXX1230*1*Beja"); f.close()
+%out Beja : 1 colis, 3.0|Gafsa : 2 colis, 32.5|TN3333
+def valide(code):
+    if len(code) != 6 or code[:2] != "TN" or not code[2:].isdecimal():
+        return False
+    s = 0
+    for c in code[2:]:
+        s = s + int(c)
+    return s % 3 == 0
+
+def charger(T):
+    F = open("colis.txt", "r")
+    n = 0
+    ch = F.readline()
+    while ch != "":
+        ch = ch.replace("\n", "")
+        p = ch.find("*")
+        code = ch[:p]
+        ch = ch[p + 1:]
+        p = ch.find("*")
+        if valide(code):
+            T[n] = dict(code=code, poids=float(ch[:p]), dest=ch[p + 1:])
+            n = n + 1
+        ch = F.readline()
+    F.close()
+    return n
+
+def avant(a, b):
+    return a["dest"] < b["dest"] or (a["dest"] == b["dest"] and a["poids"] > b["poids"])
+
+def tri_shell(T, n):
+    p = 1
+    while 3 * p + 1 < n:
+        p = 3 * p + 1
+    while p >= 1:
+        for i in range(p, n):
+            x = T[i]
+            j = i
+            while j >= p and avant(x, T[j - p]):
+                T[j] = T[j - p]
+                j = j - p
+            T[j] = x
+        p = p // 3
+
+def bilan(T, n):
+    G = open("bilan.txt", "w")
+    i = 0
+    while i < n:
+        d = T[i]["dest"]
+        nb = 0
+        s = 0
+        while i < n and T[i]["dest"] == d:
+            nb = nb + 1
+            s = s + T[i]["poids"]
+            i = i + 1
+        G.write(d + " : " + str(nb) + " colis, " + str(s) + "\n")
+    G.close()
+
+T = [None] * 100
+n = charger(T)
+tri_shell(T, n)
+bilan(T, n)
+print(open("bilan.txt").read())
+print(T[1]["code"])
+~~~
+
+@id 4si-algo-bb
+@kind exam
+@no BB
+@term 3
+@min 180
+@title Bac blanc : algorithmique et programmation || Mock Bac: algorithms and programming
+@sum Quatre exercices au format du bac : récursivité, approximation, tri, fichiers. || Four exercises in the Bac format: recursion, approximation, sorting, files.
+#ex 1 3
+~~~algo
+Fonction Mystere(T : Tab, n : Entier) : ..........
+Début
+  Si n = 1 Alors
+    Retourner Vrai
+  Sinon Si T[n - 1] MOD T[n - 2] != 0 Alors
+    Retourner Faux
+  Sinon
+    Retourner Mystere(T, n - 1)
+  Fin Si
+Fin
+~~~
+On suppose que T contient des entiers strictement positifs. || Assume T contains strictly positive integers.
+1) Donner le type du résultat. (0,5 pt) || Give the return type. (0.5 mark)
+2) Donner la trace pour T = 3, 6, 6, 24 et pour T = 2, 4, 10, 20 (n = 4). (1 pt) || Give the trace for T = 3, 6, 6, 24 and for T = 2, 4, 10, 20 (n = 4). (1 mark)
+3) Donner le rôle de cette fonction. (0,5 pt) || State what this function does. (0.5 mark)
+4) Écrire une version itérative qui s'arrête dès que possible. (1 pt) || Write an iterative version that stops as early as possible. (1 mark)
+..8
+#ex 2 4 : Une constante || A constant
+La constante e est la limite de la somme 1 + 1/1! + 1/2! + 1/3! + … || The constant e is the limit of the sum 1 + 1/1! + 1/2! + 1/3! + …
+1) Écrire une fonction `Expo(eps)` qui rend une valeur approchée de e. Le calcul s'arrête quand le terme ajouté est inférieur ou égal à eps. On **n'utilisera pas** de module qui calcule la factorielle. (2,5 pts) || Write a function `Expo(eps)` that returns an approximation of e. Stop when the added term is less than or equal to eps. Do **not** use a module that computes the factorial. (2.5 marks)
+2) Modifier cette fonction pour qu'elle calcule e^{x} = 1 + x/1! + x²/2! + … pour un réel x positif. (1,5 pt) || Change this function so that it computes e^{x} = 1 + x/1! + x²/2! + … for a positive real x. (1.5 marks)
+..8
+#ex 3 5 : Anneaux de nombres || Number rings
+Dans une matrice carrée M d'ordre n (n pair, 4 ≤ n ≤ 20), l'**anneau** k est formé des cases dont la distance au bord le plus proche est k. L'anneau 0 est le contour. || In a square matrix M of order n (n even, 4 ≤ n ≤ 20), **ring** k consists of the cells whose distance to the nearest edge is k. Ring 0 is the outline.
+**Exemple** : pour n = 4, l'anneau 0 contient 12 cases et l'anneau 1 en contient 4. || **Example**: for n = 4, ring 0 has 12 cells and ring 1 has 4.
+1) Montrer que la case (i, j) appartient à l'anneau min(i, j, n - 1 - i, n - 1 - j). Donner l'anneau de la case (2, 5) pour n = 8. (1 pt) || Show that cell (i, j) belongs to ring min(i, j, n - 1 - i, n - 1 - j). Give the ring of cell (2, 5) for n = 8. (1 mark)
+2) Écrire une procédure qui range dans un tableau S la somme de chaque anneau. (2,5 pts) || Write a procedure that stores the sum of each ring in an array S. (2.5 marks)
+3) Écrire une fonction booléenne qui vérifie si les sommes sont strictement décroissantes du contour vers le centre. (1,5 pt) || Write a Boolean function that checks whether the sums strictly decrease from the outline to the centre. (1.5 marks)
+..10
+#ex 4 8 : Concours || Competition
+Les réponses des candidats à un concours sont dans le fichier texte `reponses.txt`. Chaque ligne a la forme `num;réponses`, où num est un entier et réponses une chaîne de 20 lettres parmi A, B, C, D et le tiret (absence de réponse). La première ligne du fichier contient seulement la **chaîne correcte** de 20 lettres. || Candidates' answers in a competition are in the text file `reponses.txt`. Each line has the form `num;réponses`, where num is an integer and réponses a string of 20 letters among A, B, C, D and the hyphen (no answer). The first line of the file contains only the **correct string** of 20 letters.
+Barème : +3 pour une réponse juste, -1 pour une réponse fausse, 0 sans réponse. Un score négatif est ramené à 0. || Marking: +3 for a right answer, -1 for a wrong one, 0 for none. A negative score is raised to 0.
+On veut créer le fichier binaire `resultats.dat` d'enregistrements (num, score), trié par score décroissant avec le **tri fusion**, puis afficher les candidats reçus : ceux dont le score est supérieur ou égal à la moyenne de tous les scores. On suppose qu'il y a entre 1 et 300 candidats. || Create the binary file `resultats.dat` of records (num, score), sorted by decreasing score using **merge sort**, then display the successful candidates: those whose score is at least the average of all scores. Assume there are between 1 and 300 candidates.
+1) Écrire le programme principal modulaire, avec TDNT et TDOG. (2 pts) || Write the modular main program, with TDNT and TDOG. (2 marks)
+2) Écrire l'algorithme de chaque module. (6 pts) || Write each module's algorithm. (6 marks)
+..20
+@corr
+#ex 1 3
+1) **Booléen**.
+2) Mystere(3, 6, 6, 24) : 24 MOD 6 = 0, 6 MOD 6 = 0, 6 MOD 3 = 0, puis n = 1 : **Vrai**. Mystere(2, 4, 10, 20) : 20 MOD 10 = 0, 10 MOD 4 = 2 : **Faux**. || Mystere(3, 6, 6, 24): 24 MOD 6 = 0, 6 MOD 6 = 0, 6 MOD 3 = 0, then n = 1: **Vrai**. Mystere(2, 4, 10, 20): 20 MOD 10 = 0, 10 MOD 4 = 2: **Faux**.
+3) Elle vérifie que chaque élément est un multiple de celui qui le précède. || It checks that each element is a multiple of the one before it.
+4) Version itérative : || Iterative version:
+~~~algo
+Fonction Mystere(T : Tab, n : Entier) : Booléen
+Début
+  i <- 1
+  Tant que (i < n) ET (T[i] MOD T[i - 1] = 0) Faire
+    i <- i + 1
+  Fin Tant que
+  Retourner i = n
+Fin
+---
+=TDOL
+i|Entier
+~~~
+~~~py
+%test print(mystere([3, 6, 6, 24], 4), mystere([2, 4, 10, 20], 4), mystere([5], 1))
+%out True False True
+def mystere(T, n):
+    i = 1
+    while i < n and T[i] % T[i - 1] == 0:
+        i = i + 1
+    return i == n
+~~~
+#ex 2 4
+1) Chaque terme se déduit du précédent : 1/n! = 1/(n - 1)! / n. || Each term follows from the previous one: 1/n! = 1/(n - 1)! / n.
+~~~algo
+Fonction Expo(eps : Réel) : Réel
+Début
+  s <- 1
+  t <- 1
+  n <- 0
+  Répéter
+    n <- n + 1
+    t <- t / n
+    s <- s + t
+  Jusqu'à t <= eps
+  Retourner s
+Fin
+---
+=TDOL
+s, t|Réel
+n|Entier
+~~~
+2) On ajoute le paramètre x et on remplace `t <- t / n` par `t <- t * x / n`. || Add the parameter x and replace `t <- t / n` with `t <- t * x / n`.
+~~~py
+%test print(round(expo(1, 0.00001), 4), round(expo(2, 0.00001), 4))
+%out 2.7183 7.3891
+def expo(x, eps):
+    s = 1
+    t = 1
+    n = 0
+    while True:
+        n = n + 1
+        t = t * x / n
+        s = s + t
+        if t <= eps:
+            break
+    return s
+~~~
+**Attention** : pour x > 1, les termes augmentent d'abord avant de diminuer. Le test reste correct si eps < 1, car le premier terme vaut déjà x. || **Note**: for x > 1 the terms first grow and then shrink. The test is still correct if eps < 1, because the first term is already x.
+#ex 3 5
+1) Les distances aux quatre bords (haut, gauche, bas, droite) sont i, j, n - 1 - i et n - 1 - j ; la plus petite donne le bord le plus proche. Pour (2, 5) et n = 8 : min(2, 5, 5, 2) = **2**. || The distances to the four edges (top, left, bottom, right) are i, j, n - 1 - i and n - 1 - j; the smallest gives the nearest edge. For (2, 5) and n = 8: min(2, 5, 5, 2) = **2**.
+2) et 3) || and 3)
+~~~algo
+Procédure Anneaux(M : Mat, n : Entier, @ S : Tab)
+Début
+  Pour k de 0 à n DIV 2 - 1 Faire
+    S[k] <- 0
+  Fin Pour
+  Pour i de 0 à n - 1 Faire
+    Pour j de 0 à n - 1 Faire
+      k <- Min(Min(i, j), Min(n - 1 - i, n - 1 - j))
+      S[k] <- S[k] + M[i, j]
+    Fin Pour
+  Fin Pour
+Fin
+---
+=TDOL
+i, j, k|Entier
+Min|Fonction
+~~~
+~~~algo
+Fonction Min(a, b : Entier) : Entier
+Début
+  Si a < b Alors
+    Retourner a
+  Sinon
+    Retourner b
+  Fin Si
+Fin
+~~~
+~~~algo
+Fonction Decroissant(S : Tab, m : Entier) : Booléen
+Début
+  i <- 0
+  Tant que (i < m - 1) ET (S[i] > S[i + 1]) Faire
+    i <- i + 1
+  Fin Tant que
+  Retourner i = m - 1
+Fin
+---
+=TDOL
+i|Entier
+~~~
+Appel : `Decroissant(S, n DIV 2)`. || Call: `Decroissant(S, n DIV 2)`.
+~~~py
+%test S = [0, 0]; anneaux([[1] * 4 for k in range(4)], 4, S); print(S, decroissant(S, 2))
+%out [12, 4] True
+def anneaux(M, n, S):
+    for k in range(n // 2):
+        S[k] = 0
+    for i in range(n):
+        for j in range(n):
+            k = min(i, j, n - 1 - i, n - 1 - j)
+            S[k] = S[k] + M[i][j]
+
+def decroissant(S, m):
+    i = 0
+    while i < m - 1 and S[i] > S[i + 1]:
+        i = i + 1
+    return i == m - 1
+~~~
+#ex 4 8
+~~~algo
+Algorithme Concours
+Début
+  Corriger(T, n)
+  Tri_Fusion(T, n)
+  Enregistrer(T, n)
+  Recus(T, n)
+Fin
+---
+=TDNT
+Cand = Enregistrement
+num, score : Entier
+Fin
+Tab = Tableau de 300 Cand
+FCand = Fichier de Cand
+=TDOG
+T|Tab
+n|Entier
+Corriger|Procédure
+Tri_Fusion|Procédure
+Enregistrer, Recus|Procédure
+~~~
+~~~algo
+Fonction Score(rep, cor : Chaîne) : Entier
+Début
+  s <- 0
+  Pour i de 0 à 19 Faire
+    Si rep[i] = cor[i] Alors
+      s <- s + 3
+    Sinon Si rep[i] != "-" Alors
+      s <- s - 1
+    Fin Si
+  Fin Pour
+  Si s < 0 Alors
+    s <- 0
+  Fin Si
+  Retourner s
+Fin
+---
+=TDOL
+s, i|Entier
+~~~
+~~~algo
+Procédure Corriger(@ T : Tab, @ n : Entier)
+Début
+  Ouvrir("reponses.txt", F, "r")
+  Lire_ligne(F, cor)
+  n <- 0
+  Tant que NON(Fin_fichier(F)) Faire
+    Lire_ligne(F, ch)
+    p <- Pos(";", ch)
+    T[n].num <- Valeur(Sous_chaîne(ch, 0, p))
+    T[n].score <- Score(Sous_chaîne(ch, p + 1, Long(ch)), cor)
+    n <- n + 1
+  Fin Tant que
+  Fermer(F)
+Fin
+---
+=TDOL
+F|Fichier texte
+cor, ch|Chaîne
+p|Entier
+Score|Fonction
+~~~
+Tri_Fusion est celui du cours. Dans Fusion, on compare `A[i].score >= B[j].score` pour obtenir l'ordre décroissant. || Tri_Fusion is the one from the course. In Fusion, compare `A[i].score >= B[j].score` to get decreasing order.
+~~~algo
+Procédure Enregistrer(T : Tab, n : Entier)
+Début
+  Ouvrir("resultats.dat", G, "wb")
+  Pour i de 0 à n - 1 Faire
+    Écrire(G, T[i])
+  Fin Pour
+  Fermer(G)
+Fin
+---
+=TDOL
+G|FCand
+i|Entier
+~~~
+~~~algo
+Procédure Recus(T : Tab, n : Entier)
+Début
+  s <- 0
+  Pour i de 0 à n - 1 Faire
+    s <- s + T[i].score
+  Fin Pour
+  i <- 0
+  Tant que (i < n) ET (T[i].score >= s / n) Faire
+    Écrire(T[i].num, " ", T[i].score)
+    i <- i + 1
+  Fin Tant que
+Fin
+---
+=TDOL
+s, i|Entier
+~~~
+T étant trié en ordre décroissant, on s'arrête au premier score inférieur à la moyenne. || Since T is sorted in decreasing order, stop at the first score below the average.
+~~~py
+%pre f = open("reponses.txt", "w"); f.write("ABCDABCDABCDABCDABCD\n11;ABCDABCDABCDABCDABCD\n12;--------------------\n13;ABCDABCDABAAAAAAAAAA\n14;DDDDDDDDDDDDDDDDDDDD\n"); f.close()
+%out 11 60|13 28
+%test print(len([1 for e in T[:n]]))
+from pickle import dump
+
+def score(rep, cor):
+    s = 0
+    for i in range(20):
+        if rep[i] == cor[i]:
+            s = s + 3
+        elif rep[i] != "-":
+            s = s - 1
+    if s < 0:
+        s = 0
+    return s
+
+def corriger(T):
+    F = open("reponses.txt", "r")
+    cor = F.readline().replace("\n", "")
+    n = 0
+    ch = F.readline()
+    while ch != "":
+        p = ch.find(";")
+        T[n] = dict(num=int(ch[:p]), score=score(ch[p + 1:], cor))
+        n = n + 1
+        ch = F.readline()
+    F.close()
+    return n
+
+def fusion(A, na, B, nb, C):
+    i = 0
+    j = 0
+    for k in range(na + nb):
+        if j == nb or (i < na and A[i]["score"] >= B[j]["score"]):
+            C[k] = A[i]
+            i = i + 1
+        else:
+            C[k] = B[j]
+            j = j + 1
+
+def tri_fusion(T, n):
+    if n > 1:
+        m = n // 2
+        A = T[:m]
+        B = T[m:n]
+        tri_fusion(A, m)
+        tri_fusion(B, n - m)
+        fusion(A, m, B, n - m, T)
+
+def enregistrer(T, n):
+    G = open("resultats.dat", "wb")
+    for i in range(n):
+        dump(T[i], G)
+    G.close()
+
+def recus(T, n):
+    s = 0
+    for i in range(n):
+        s = s + T[i]["score"]
+    i = 0
+    while i < n and T[i]["score"] >= s / n:
+        print(T[i]["num"], T[i]["score"])
+        i = i + 1
+
+T = [None] * 300
+n = corriger(T)
+tri_fusion(T, n)
+enregistrer(T, n)
+recus(T, n)
+~~~

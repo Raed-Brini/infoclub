@@ -1,0 +1,760 @@
+@id 3si-sti-c1
+@kind cours
+@ch 1
+@min 50
+@title HTML5, formulaires et mise en page CSS || HTML5, forms and CSS layout
+@sum Balises sémantiques, types d'input, sélecteurs, modèle de boîte, transitions. || Semantic tags, input types, selectors, box model, transitions.
+~~~goal
+Structurer une page HTML5, construire un formulaire complet et contrôler son apparence. || Structure an HTML5 page, build a complete form and control its appearance.
+~~~
+# 1. Les balises sémantiques || 1. Semantic tags
+Elles disent le **rôle** d'une zone. Un moteur de recherche ou un lecteur d'écran comprend la page, ce qu'un simple `<div>` ne permet pas. || They state the **role** of an area. A search engine or a screen reader can understand the page, which a plain `<div>` does not allow.
+~~~table
+Balise|Contenu || Tag|Content
+`<header>`|en-tête de la page ou d'une section || `<header>`|header of the page or a section
+`<nav>`|liens de navigation || `<nav>`|navigation links
+`<main>`|contenu principal, unique || `<main>`|main content, only one
+`<section>`, `<article>`|partie thématique, contenu autonome || `<section>`, `<article>`|thematic part, self-contained content
+`<aside>`|contenu secondaire || `<aside>`|side content
+`<figure>`, `<figcaption>`|illustration et sa légende || `<figure>`, `<figcaption>`|illustration and its caption
+`<footer>`|pied de page || `<footer>`|footer
+~~~
+# 2. Le formulaire || 2. Forms
+Un formulaire envoie des données au serveur. `action` indique le fichier qui les reçoit, `method` la façon de les envoyer. || A form sends data to the server. `action` gives the file that receives it, `method` how it is sent.
+~~~table
+method|Où passent les données|Usage || method|Where the data goes|Use
+get|dans l'URL : `page.php?nom=Ali`|recherche, données non sensibles || get|in the URL: `page.php?nom=Ali`|search, non-sensitive data
+post|dans le corps de la requête|inscription, mot de passe || post|in the request body|sign-up, password
+~~~
+~~~html
+<form action="inscription.php" method="post">
+  <label for="nom">Nom :</label>
+  <input type="text" id="nom" name="nom" maxlength="30" required>
+
+  <label for="mail">E-mail :</label>
+  <input type="email" id="mail" name="mail" placeholder="nom@exemple.tn">
+
+  Section :
+  <input type="radio" name="section" id="si" value="SI" checked>
+  <label for="si">Informatique</label>
+  <input type="radio" name="section" id="ma" value="MA">
+  <label for="ma">Maths</label>
+
+  <input type="checkbox" name="interne" id="int">
+  <label for="int">Interne</label>
+
+  <select name="niveau" id="niveau">
+    <option value="2">2e année</option>
+    <option value="3" selected>3e année</option>
+  </select>
+
+  <textarea name="message" id="message" rows="4" cols="40"></textarea>
+
+  <input type="submit" value="S'inscrire">
+  <input type="reset" value="Effacer">
+</form>
+~~~
+~~~warn
+Des boutons radio s'excluent seulement s'ils ont le **même** `name`. || Radio buttons exclude each other only if they share the **same** `name`.
+~~~
+## Les types utiles || Useful types
+~~~table
+type|Contrôle apporté || type|Check provided
+`email`, `url`|format vérifié à l'envoi || `email`, `url`|format checked on submit
+`number`, `range`|`min`, `max`, `step`
+`date`, `time`|sélecteur de date ou d'heure || `date`, `time`|date or time picker
+`password`|caractères masqués || `password`|hidden characters
+`tel`|clavier numérique sur mobile ; format imposé avec `pattern` || `tel`|numeric keypad on mobile; format set with `pattern`
+~~~
+**Exemple.** `pattern="[2459][0-9]{7}"` impose 8 chiffres commençant par 2, 4, 5 ou 9. || **Example.** `pattern="[2459][0-9]{7}"` requires 8 digits starting with 2, 4, 5 or 9.
+# 3. Les sélecteurs CSS || 3. CSS selectors
+~~~table
+Sélecteur|Cible || Selector|Targets
+`nav a`|les liens situés dans nav || `nav a`|links inside nav
+`ul > li`|les li enfants directs de ul || `ul > li`|li that are direct children of ul
+`h2, h3`|tous les h2 et tous les h3 || `h2, h3`|every h2 and every h3
+`input[type="text"]`|les champs texte || `input[type="text"]`|text fields
+`input:focus`|le champ en cours de saisie || `input:focus`|the field being typed in
+`tr:nth-child(even)`|une ligne sur deux || `tr:nth-child(even)`|every other row
+~~~
+**Priorité** : `id` l'emporte sur `class`, qui l'emporte sur la balise. À égalité, la dernière règle écrite gagne. || **Priority**: `id` beats `class`, which beats a tag. On a tie, the last rule written wins.
+# 4. Le modèle de boîte || 4. The box model
+Chaque élément est une boîte : contenu, puis `padding`, puis `border`, puis `margin`. Avec les réglages par défaut : || Every element is a box: content, then `padding`, then `border`, then `margin`. With default settings:
+~~~text
+largeur occupée = width + 2 × padding + 2 × border + 2 × margin
+~~~
+**Exemple** : `width: 200px; padding: 10px; border: 2px solid; margin: 5px` occupe 200 + 20 + 4 + 10 = **234 px**. || **Example**: `width: 200px; padding: 10px; border: 2px solid; margin: 5px` takes up 200 + 20 + 4 + 10 = **234 px**.
+# 5. Transitions et animations || 5. Transitions and animations
+~~~css
+.btn { background-color: navy; color: white; transition: background-color 0.4s; }
+.btn:hover { background-color: teal; }
+
+@keyframes clignoter {
+  from { opacity: 1; }
+  to { opacity: 0.3; }
+}
+.alerte { animation: clignoter 1s infinite alternate; }
+~~~
+Une **transition** passe d'un état à un autre lors d'un changement. Une **animation** suit des étapes définies par `@keyframes` et peut se répéter seule. || A **transition** moves from one state to another when something changes. An **animation** follows steps defined by `@keyframes` and can repeat on its own.
+~~~note
+- `name` sert au serveur, `id` sert à `label`, au CSS et à JavaScript. || `name` is for the server; `id` is for `label`, CSS and JavaScript.
+- Un champ sans `name` n'est pas envoyé. || A field without a `name` is not sent.
+~~~
+
+@id 3si-sti-c2
+@kind cours
+@ch 2
+@min 50
+@title JavaScript : rendre la page interactive || JavaScript: making the page interactive
+@sum Variables, événements, accès aux éléments, contrôle d'un formulaire. || Variables, events, reaching elements, validating a form.
+~~~goal
+Écrire des fonctions JavaScript qui réagissent à l'utilisateur et vérifient un formulaire. || Write JavaScript functions that respond to the user and check a form.
+~~~
+# 1. Où écrire le code || 1. Where the code goes
+JavaScript s'exécute dans le **navigateur**, côté client. || JavaScript runs in the **browser**, on the client side.
+~~~html
+<script src="script.js"></script>
+~~~
+# 2. Bases du langage || 2. Language basics
+~~~table
+Python|JavaScript
+`x = 5`|`let x = 5;`
+`if x > 0 and y > 0:`|`if (x > 0 && y > 0) { … }`
+`or`, `not`|`{or}`, `!`
+`==`, `!=`|`==`, `!=` (`===` compare aussi le type) || `==`, `!=`|`==`, `!=` (`===` also compares the type)
+`for i in range(5):`|`for (let i = 0; i < 5; i++) { … }`
+`while x > 0:`|`while (x > 0) { … }`
+`def f(a):`|`function f(a) { … }`
+`int(ch)`, `float(ch)`|`parseInt(ch)`, `parseFloat(ch)` ou `Number(ch)` || `int(ch)`, `float(ch)`|`parseInt(ch)`, `parseFloat(ch)` or `Number(ch)`
+~~~
+## Chaînes || Strings
+~~~table
+Écriture|Rôle|Avec ch = "Bizerte" || Syntax|Role|With ch = "Bizerte"
+`ch.length`|longueur|7 || `ch.length`|length|7
+`ch.charAt(0)`|caractère d'indice 0|"B" || `ch.charAt(0)`|character at index 0|"B"
+`ch.indexOf("z")`|position, -1 si absent|2 || `ch.indexOf("z")`|position, -1 if absent|2
+`ch.substring(0, 3)`|extrait, fin exclue|"Biz" || `ch.substring(0, 3)`|extract, end excluded|"Biz"
+`ch.toUpperCase()`|majuscules|"BIZERTE" || `ch.toUpperCase()`|capitals|"BIZERTE"
+`isNaN(ch)`|vrai si ce n'est pas un nombre|true || `isNaN(ch)`|true if it is not a number|true
+~~~
+# 3. Accéder aux éléments || 3. Reaching elements
+~~~js
+let champ = document.getElementById("age");
+let age = Number(champ.value);                       // lire un champ
+document.getElementById("res").innerHTML = "Ok";     // écrire dans la page
+document.getElementById("res").style.color = "red";  // modifier le style
+~~~
+~~~warn
+`value` est toujours une **chaîne**. `"5" + 3` donne `"53"` : convertis avant de calculer. || `value` is always a **string**. `"5" + 3` gives `"53"`: convert before calculating.
+~~~
+# 4. Les événements || 4. Events
+~~~table
+Événement|Se produit quand || Event|Happens when
+`onclick`|on clique || `onclick`|the element is clicked
+`onchange`|la valeur du champ a changé || `onchange`|the field's value has changed
+`onmouseover`, `onmouseout`|la souris entre, sort || `onmouseover`, `onmouseout`|the mouse enters, leaves
+`onsubmit`|le formulaire va être envoyé || `onsubmit`|the form is about to be sent
+`onload`|la page est chargée || `onload`|the page has loaded
+~~~
+~~~html
+<input type="number" id="ht"> <button onclick="ttc()">Calculer</button>
+<p id="res"></p>
+~~~
+~~~js
+function ttc() {
+  let ht = Number(document.getElementById("ht").value);
+  let prix = ht * 1.19;
+  document.getElementById("res").innerHTML = "TTC : " + prix.toFixed(3) + " DT";
+}
+~~~
+# 5. Vérifier un formulaire || 5. Validating a form
+La fonction rend `false` si une donnée est incorrecte : l'envoi est alors annulé. || The function returns `false` if a value is wrong, which cancels the submission.
+~~~html
+<form action="ajout.php" method="post" onsubmit="return verif()">
+~~~
+~~~js
+function verif() {
+  let nom = document.getElementById("nom").value;
+  let cin = document.getElementById("cin").value;
+  if (nom.length < 3) {
+    alert("Le nom doit contenir au moins 3 lettres");
+    return false;
+  }
+  if (cin.length != 8 || isNaN(cin)) {
+    alert("La CIN doit contenir 8 chiffres");
+    return false;
+  }
+  if (!document.getElementById("oui").checked && !document.getElementById("non").checked) {
+    alert("Choisir une réponse");
+    return false;
+  }
+  if (document.getElementById("ville").selectedIndex == 0) {
+    alert("Choisir une ville");
+    return false;
+  }
+  return true;
+}
+~~~
+~~~note
+- N'oublie pas `return` dans `onsubmit="return verif()"` : sans lui, le formulaire part quand même. || Do not forget `return` in `onsubmit="return verif()"`: without it the form is sent anyway.
+- `.value` pour un champ, `.innerHTML` pour un paragraphe ou un `div`, `.checked` pour une case ou un bouton radio. || `.value` for a field, `.innerHTML` for a paragraph or `div`, `.checked` for a checkbox or radio button.
+~~~
+
+@id 3si-sti-c3
+@kind cours
+@ch 3
+@min 55
+@title Bases de données et SQL || Databases and SQL
+@sum Tables, clés, contraintes, relations, création et premières requêtes. || Tables, keys, constraints, relationships, creation and first queries.
+~~~goal
+Lire et concevoir le schéma d'une petite base, puis la créer et l'interroger en SQL. || Read and design the schema of a small database, then create and query it in SQL.
+~~~
+# 1. Vocabulaire || 1. Vocabulary
+- **Base de données** : ensemble structuré de données sur un sujet, partagé entre plusieurs utilisateurs. || **Database**: a structured set of data about a subject, shared by several users.
+- **SGBD** : logiciel qui la gère (MySQL, MariaDB…). || **DBMS**: the software that manages it (MySQL, MariaDB…).
+- **Table** : données sur un même sujet. **Colonne** (champ) : une propriété. **Ligne** (enregistrement) : une occurrence. || **Table**: data about one subject. **Column** (field): one property. **Row** (record): one instance.
+- **Clé primaire** : colonne, ou groupe de colonnes, qui identifie chaque ligne de façon unique. Elle n'est jamais vide. || **Primary key**: a column, or group of columns, that uniquely identifies each row. It is never empty.
+- **Clé étrangère** : colonne qui reprend la clé primaire d'une autre table. Elle crée le lien. || **Foreign key**: a column that reuses another table's primary key. It creates the link.
+# 2. Le schéma textuel || 2. The textual schema
+On **souligne** la clé primaire et on fait suivre la clé étrangère de `#`. Ici, la clé primaire est écrite en gras. || The primary key is **underlined** and a foreign key is followed by `#`. Here the primary key is in bold.
+~~~ex
+AUTEUR (**idAut**, nomAut, pays)
+LIVRE (**isbn**, titre, annee, idAut#)
+~~~
+Un auteur écrit plusieurs livres ; un livre a un seul auteur. La relation est de type **1 – n** : la clé étrangère va du côté « plusieurs ». || One author writes many books; a book has one author. The relationship is **1 – n**: the foreign key goes on the "many" side.
+Quand un adhérent emprunte plusieurs livres et qu'un livre est emprunté par plusieurs adhérents, la relation est **n – n** : on crée une **table d'association**. || When a member borrows many books and a book is borrowed by many members, the relationship is **n – n**: create a **junction table**.
+~~~ex
+ADHERENT (**idAdh**, nomAdh, tel)
+EMPRUNT (**idAdh#, isbn#, dateEmp**, dateRet)
+~~~
+La date fait partie de la clé, sinon un adhérent ne pourrait emprunter le même livre qu'une fois. || The date is part of the key; otherwise a member could borrow the same book only once.
+# 3. Les contraintes d'intégrité || 3. Integrity constraints
+~~~table
+Contrainte|Garantit|SQL || Constraint|Guarantees|SQL
+de table|clé unique et non vide|`PRIMARY KEY` || table|unique, non-empty key|`PRIMARY KEY`
+référentielle|la valeur existe dans l'autre table|`FOREIGN KEY … REFERENCES` || referential|the value exists in the other table|`FOREIGN KEY … REFERENCES`
+de domaine|la valeur respecte une règle|`CHECK`, `NOT NULL`, `DEFAULT` || domain|the value follows a rule|`CHECK`, `NOT NULL`, `DEFAULT`
+~~~
+# 4. Créer la base || 4. Creating the database
+~~~sql
+CREATE DATABASE biblio;
+USE biblio;
+
+CREATE TABLE AUTEUR (
+  idAut INT AUTO_INCREMENT PRIMARY KEY,
+  nomAut VARCHAR(40) NOT NULL,
+  pays VARCHAR(30) DEFAULT 'Tunisie'
+);
+
+CREATE TABLE LIVRE (
+  isbn VARCHAR(13) PRIMARY KEY,
+  titre VARCHAR(60) NOT NULL,
+  annee INT CHECK (annee > 1450),
+  idAut INT,
+  FOREIGN KEY (idAut) REFERENCES AUTEUR(idAut)
+    ON DELETE CASCADE ON UPDATE CASCADE
+);
+~~~
+La table **mère** (AUTEUR) se crée avant la table **fille** (LIVRE). || The **parent** table (AUTEUR) is created before the **child** table (LIVRE).
+~~~table
+Type|Pour || Type|For
+`INT`, `DECIMAL(7,3)`|entier, nombre à 3 décimales || `INT`, `DECIMAL(7,3)`|integer, number with 3 decimals
+`VARCHAR(n)`, `CHAR(n)`|texte de longueur variable, fixe || `VARCHAR(n)`, `CHAR(n)`|variable-length, fixed-length text
+`DATE`, `TIME`, `DATETIME`|'2026-10-15', '14:30:00', les deux || `DATE`, `TIME`, `DATETIME`|'2026-10-15', '14:30:00', both
+~~~
+# 5. Modifier les données || 5. Changing data
+~~~sql
+INSERT INTO AUTEUR (nomAut, pays) VALUES ('Mansouri', 'Tunisie');
+UPDATE LIVRE SET annee = 2021 WHERE isbn = '9789973001234';
+DELETE FROM LIVRE WHERE annee < 1950;
+~~~
+~~~warn
+Sans `WHERE`, `UPDATE` et `DELETE` touchent **toutes** les lignes. || Without `WHERE`, `UPDATE` and `DELETE` affect **every** row.
+~~~
+# 6. Interroger || 6. Querying
+~~~sql
+SELECT titre, annee FROM LIVRE
+WHERE annee BETWEEN 2000 AND 2020 AND titre LIKE 'L%'
+ORDER BY annee DESC;
+
+SELECT L.titre, A.nomAut
+FROM LIVRE L, AUTEUR A
+WHERE L.idAut = A.idAut AND A.pays = 'Tunisie';
+~~~
+La condition `L.idAut = A.idAut` est la **jointure**. Sans elle, chaque livre serait associé à tous les auteurs. || The condition `L.idAut = A.idAut` is the **join**. Without it every book would be paired with every author.
+~~~note
+- `LIKE 'L%'` : commence par L. `%` remplace une suite quelconque, `_` un seul caractère. || `LIKE 'L%'`: starts with L. `%` stands for any sequence, `_` for one character.
+- Une valeur vide se teste avec `IS NULL`, jamais avec `= NULL`. || Test an empty value with `IS NULL`, never `= NULL`.
+~~~
+
+@id 3si-sti-s1
+@kind serie
+@ch 1
+@min 60
+@title Série 1 : formulaires et CSS || Set 1: forms and CSS
+@sum Construire un formulaire, choisir les attributs, calculer des boîtes. || Building a form, choosing attributes, computing boxes.
+~~~goal
+Choisir le bon type de champ et prévoir l'effet d'une feuille de style. || Choose the right field type and predict the effect of a stylesheet.
+~~~
+#ex 1 : Associer || Match
+Pour chaque besoin, donner le type d'input ou l'attribut. || For each need, give the input type or attribute.
+1) Choisir une seule réponse parmi quatre. || Choose one answer out of four.
+2) Empêcher l'envoi si le champ est vide. || Prevent submission if the field is empty.
+3) Saisir une quantité entre 1 et 12. || Enter a quantity from 1 to 12.
+4) Afficher un texte d'aide grisé. || Show greyed-out help text.
+5) Limiter un pseudo à 15 caractères. || Limit a nickname to 15 characters.
+#ex 2 : Commande || Order
+Écrire le formulaire d'une pâtisserie, envoyé à `commande.php` sans que les données apparaissent dans l'URL. Il contient : le nom (obligatoire), le téléphone (8 chiffres), le gâteau à choisir dans une liste (Baklawa, Makroudh, Samsa), le nombre de boîtes (1 à 10, 1 au départ), l'emballage cadeau (case à cocher), la date de retrait et un bouton « Commander ». || Write a pastry shop's order form, sent to `commande.php` without the data showing in the URL. It contains: name (required), phone (8 digits), the cake chosen from a list (Baklawa, Makroudh, Samsa), number of boxes (1 to 10, starting at 1), gift wrapping (checkbox), pick-up date and a "Commander" button.
+#ex 3 : Prévoir || Predict
+~~~html
+<div id="zone" class="info">
+  <p>Un</p>
+  <p class="fort">Deux</p>
+  <section><p>Trois</p></section>
+</div>
+~~~
+~~~css
+p { color: black; }
+.info p { color: blue; }
+#zone > p { font-weight: bold; }
+.fort { color: red; }
+~~~
+Donner la couleur et la graisse de chaque paragraphe. || Give the colour and weight of each paragraph.
+#ex 4 : Boîtes || Boxes
+Deux blocs de `width: 280px`, `padding: 15px`, `border: 1px solid` et `margin: 10px` doivent tenir côte à côte dans un conteneur de 640 px. Est-ce possible ? || Two blocks with `width: 280px`, `padding: 15px`, `border: 1px solid` and `margin: 10px` must fit side by side in a 640 px container. Is it possible?
+@corr
+#ex 1
+1) `type="radio"`, même `name` ; 2) `required` ; 3) `type="number"` avec `min="1" max="12"` ; 4) `placeholder` ; 5) `maxlength="15"`. || `type="radio"`, same `name`; 2) `required`; 3) `type="number"` with `min="1" max="12"`; 4) `placeholder`; 5) `maxlength="15"`.
+#ex 2
+~~~html
+<form action="commande.php" method="post">
+  <label for="nom">Nom :</label>
+  <input type="text" id="nom" name="nom" required><br>
+
+  <label for="tel">Téléphone :</label>
+  <input type="tel" id="tel" name="tel" pattern="[0-9]{8}"><br>
+
+  <label for="gateau">Gâteau :</label>
+  <select id="gateau" name="gateau">
+    <option>Baklawa</option>
+    <option>Makroudh</option>
+    <option>Samsa</option>
+  </select><br>
+
+  <label for="nb">Boîtes :</label>
+  <input type="number" id="nb" name="nb" min="1" max="10" value="1"><br>
+
+  <input type="checkbox" id="cadeau" name="cadeau">
+  <label for="cadeau">Emballage cadeau</label><br>
+
+  <label for="date">Retrait :</label>
+  <input type="date" id="date" name="date"><br>
+
+  <input type="submit" value="Commander">
+</form>
+~~~
+`method="post"` évite de montrer les données dans l'URL. || `method="post"` keeps the data out of the URL.
+#ex 3
+~~~table
+Paragraphe|Couleur|Graisse|Raison || Paragraph|Colour|Weight|Reason
+Un|bleu|gras|`.info p` et `#zone > p` || Un|blue|bold|`.info p` and `#zone > p`
+Deux|bleu|gras|`.info p` (classe + balise) l'emporte sur `.fort` (classe seule) || Deux|blue|bold|`.info p` (class + tag) beats `.fort` (class only)
+Trois|bleu|normal|il n'est pas enfant direct de #zone || Trois|blue|normal|it is not a direct child of #zone
+~~~
+#ex 4
+Largeur d'un bloc : 280 + 30 + 2 + 20 = 332 px. Deux blocs : 664 px > 640 px : **non**. Il faut réduire `width` à 268 px au plus. || Width of one block: 280 + 30 + 2 + 20 = 332 px. Two blocks: 664 px > 640 px: **no**. `width` must be at most 268 px.
+
+@id 3si-sti-s2
+@kind serie
+@ch 2
+@min 70
+@title Série 2 : JavaScript || Set 2: JavaScript
+@sum Lire un script, calculatrice d'IMC, quiz, contrôle d'un formulaire. || Reading a script, BMI calculator, quiz, form validation.
+~~~goal
+Relier le code JavaScript aux éléments de la page. || Connect JavaScript code to the elements of the page.
+~~~
+#ex 1 : Lire || Read
+~~~js
+function f() {
+  let a = document.getElementById("a").value;
+  let b = document.getElementById("b").value;
+  document.getElementById("r").innerHTML = a + b + " " + a * b;
+}
+~~~
+Qu'affiche `f()` si l'on saisit 4 et 6 ? Corriger pour afficher la somme. || What does `f()` display if 4 and 6 are entered? Fix it so that it shows the sum.
+#ex 2 : IMC || BMI
+Une page contient deux champs `poids` (kg) et `taille` (m), un bouton et un paragraphe `res`. Écrire la fonction qui affiche l'IMC = poids / taille², arrondi à une décimale. Si une valeur est absente, négative ou nulle, afficher « Valeurs incorrectes » en rouge. || A page has two fields `poids` (kg) and `taille` (m), a button and a paragraph `res`. Write the function that displays BMI = weight / height², rounded to one decimal. If a value is missing, negative or zero, display "Valeurs incorrectes" in red.
+#ex 3 : Compteur de lettres || Letter counter
+Une zone de texte `msg` accepte 160 caractères. Afficher dans `reste` le nombre de caractères restants à chaque frappe, en rouge s'il en reste moins de 20. || A text area `msg` accepts 160 characters. Show in `reste` how many are left on each keystroke, in red if fewer than 20 remain.
+#ex 4 : Contrôle || Validation
+Avant l'envoi d'un formulaire, vérifier que : le code produit `code` a la forme de 2 lettres majuscules suivies de 4 chiffres ; les mots de passe `mp1` et `mp2` sont identiques et comptent au moins 6 caractères ; la case `accord` est cochée. Écrire `verif()` et la balise `<form>`. || Before a form is sent, check that: the product code `code` is 2 capital letters followed by 4 digits; the passwords `mp1` and `mp2` match and have at least 6 characters; the checkbox `accord` is ticked. Write `verif()` and the `<form>` tag.
+@corr
+#ex 1
+Affichage : **46 24**. `a` et `b` sont des chaînes : `+` les colle, alors que `*` les convertit en nombres. || Output: **46 24**. `a` and `b` are strings: `+` joins them, whereas `*` converts them to numbers.
+~~~js
+let a = Number(document.getElementById("a").value);
+let b = Number(document.getElementById("b").value);
+~~~
+#ex 2
+~~~js
+function imc() {
+  let p = Number(document.getElementById("poids").value);
+  let t = Number(document.getElementById("taille").value);
+  let res = document.getElementById("res");
+  if (isNaN(p) || isNaN(t) || p <= 0 || t <= 0) {
+    res.innerHTML = "Valeurs incorrectes";
+    res.style.color = "red";
+  } else {
+    res.innerHTML = "IMC : " + (p / (t * t)).toFixed(1);
+    res.style.color = "black";
+  }
+}
+~~~
+Un champ vide donne `Number("") = 0`, déjà rejeté par `p <= 0`. || An empty field gives `Number("") = 0`, already rejected by `p <= 0`.
+#ex 3
+~~~html
+<textarea id="msg" maxlength="160" oninput="compter()"></textarea>
+<p id="reste">160</p>
+~~~
+~~~js
+function compter() {
+  let n = 160 - document.getElementById("msg").value.length;
+  let p = document.getElementById("reste");
+  p.innerHTML = n;
+  if (n < 20) {
+    p.style.color = "red";
+  } else {
+    p.style.color = "black";
+  }
+}
+~~~
+#ex 4
+~~~html
+<form action="ajout.php" method="post" onsubmit="return verif()">
+~~~
+~~~js
+function codeValide(c) {
+  if (c.length != 6) {
+    return false;
+  }
+  for (let i = 0; i < 6; i++) {
+    let x = c.charAt(i);
+    if (i < 2 && (x < "A" || x > "Z")) {
+      return false;
+    }
+    if (i >= 2 && (x < "0" || x > "9")) {
+      return false;
+    }
+  }
+  return true;
+}
+
+function verif() {
+  let mp1 = document.getElementById("mp1").value;
+  let mp2 = document.getElementById("mp2").value;
+  if (!codeValide(document.getElementById("code").value)) {
+    alert("Code invalide");
+    return false;
+  }
+  if (mp1.length < 6 || mp1 != mp2) {
+    alert("Mots de passe incorrects");
+    return false;
+  }
+  if (!document.getElementById("accord").checked) {
+    alert("Accepter les conditions");
+    return false;
+  }
+  return true;
+}
+~~~
+Avec une expression régulière, le code produit se vérifie en une ligne : `/^[A-Z]{2}[0-9]{4}$/.test(c)`. || With a regular expression, the product code is checked in one line: `/^[A-Z]{2}[0-9]{4}$/.test(c)`.
+
+@id 3si-sti-s3
+@kind serie
+@ch 3
+@min 75
+@title Série 3 : bases de données || Set 3: databases
+@sum Repérer les clés, concevoir un schéma, créer et interroger. || Finding keys, designing a schema, creating and querying.
+~~~goal
+Passer d'une description en français à un schéma, puis à des requêtes. || Go from a written description to a schema, then to queries.
+~~~
+#ex 1 : Anomalies || Anomalies
+Un club range tout dans une seule table : || A club stores everything in one table:
+~~~table
+numAdh|nom|tel|activite|prixMois
+1|Sarra|22111333|Échecs|15
+1|Sarra|22111333|Robotique|30
+2|Omar|98444555|Robotique|30
+~~~
+1) Pourquoi numAdh ne peut-il pas être la clé primaire ? || Why can numAdh not be the primary key?
+2) Quel problème apparaît si le prix de Robotique change ? || What problem arises if the price of Robotique changes?
+3) Proposer un schéma de trois tables qui évite ces répétitions. || Propose a three-table schema that avoids this repetition.
+#ex 2 : Concevoir || Design
+Une agence loue des appartements. Un appartement (code, adresse, nombre de pièces, loyer) appartient à un seul propriétaire (CIN, nom, téléphone). Un propriétaire peut avoir plusieurs appartements. Un locataire (CIN, nom) peut louer plusieurs appartements au fil du temps ; un appartement peut avoir plusieurs locataires successifs. On garde les dates de début et de fin de chaque location. || An agency rents flats. A flat (code, address, number of rooms, rent) belongs to one owner (ID, name, phone). An owner may have several flats. A tenant (ID, name) may rent several flats over time; a flat may have several successive tenants. The start and end dates of each rental are kept.
+Donner le schéma textuel de la base. || Give the textual schema of the database.
+#ex 3 : SQL
+~~~ex
+FILM (**idFilm**, titre, duree, genre)
+SEANCE (**idSeance**, idFilm#, dateS, heure, salle, prix)
+~~~
+1) Écrire la commande qui crée SEANCE ; le prix doit être positif et vaut 8 par défaut. || Write the command that creates SEANCE; the price must be positive and defaults to 8.
+2) Ajouter le film n°12, « L'olivier », 95 minutes, genre Drame. || Add film no. 12, "L'olivier", 95 minutes, genre Drame.
+3) Augmenter de 2 DT le prix des séances de la salle 1. || Increase by 2 DT the price of screenings in room 1.
+4) Afficher les titres des films de plus de 100 minutes, du plus long au plus court. || Display the titles of films longer than 100 minutes, from longest to shortest.
+5) Afficher le titre, l'heure et la salle des séances du 15 octobre 2026. || Display title, time and room of the screenings on 15 October 2026.
+@corr
+#ex 1
+1) La valeur 1 apparaît deux fois : elle n'identifie pas une ligne unique. || The value 1 appears twice: it does not identify a single row.
+2) Il faut modifier plusieurs lignes ; un oubli rendrait les données incohérentes. || Several rows must be changed; missing one would make the data inconsistent.
+3) ADHERENT (**numAdh**, nom, tel) ; ACTIVITE (**idAct**, nomAct, prixMois) ; INSCRIPTION (**numAdh#, idAct#**). || ADHERENT (**numAdh**, nom, tel); ACTIVITE (**idAct**, nomAct, prixMois); INSCRIPTION (**numAdh#, idAct#**).
+#ex 2
+- PROPRIETAIRE (**cinProp**, nomProp, telProp)
+- APPARTEMENT (**codeApp**, adresse, nbPieces, loyer, cinProp#)
+- LOCATAIRE (**cinLoc**, nomLoc)
+- LOCATION (**codeApp#, cinLoc#, dateDeb**, dateFin)
+Propriétaire–Appartement est une relation 1 – n ; Locataire–Appartement est une relation n – n, d'où la table LOCATION. || Owner–Flat is a 1 – n relationship; Tenant–Flat is n – n, hence the LOCATION table.
+#ex 3
+~~~sql
+CREATE TABLE SEANCE (
+  idSeance INT PRIMARY KEY,
+  idFilm INT,
+  dateS DATE,
+  heure TIME,
+  salle INT,
+  prix DECIMAL(6,3) DEFAULT 8 CHECK (prix > 0),
+  FOREIGN KEY (idFilm) REFERENCES FILM(idFilm)
+);
+
+INSERT INTO FILM VALUES (12, 'L''olivier', 95, 'Drame');
+
+UPDATE SEANCE SET prix = prix + 2 WHERE salle = 1;
+
+SELECT titre FROM FILM WHERE duree > 100 ORDER BY duree DESC;
+
+SELECT F.titre, S.heure, S.salle
+FROM FILM F, SEANCE S
+WHERE F.idFilm = S.idFilm AND S.dateS = '2026-10-15';
+~~~
+Dans une chaîne SQL, l'apostrophe se double : `'L''olivier'`. || Inside an SQL string, an apostrophe is doubled: `'L''olivier'`.
+
+@id 3si-sti-ds1
+@kind exam
+@no DS1
+@term 1
+@min 120
+@title Devoir de synthèse n°1 : STI || End-of-term exam 1: STI
+@sum HTML5, CSS et contrôle d'un formulaire en JavaScript. || HTML5, CSS and form validation in JavaScript.
+#ex 1 5
+Compléter le tableau. || Complete the table.
+~~~table
+Besoin|Balise, attribut ou propriété || Need|Tag, attribute or property
+Zone contenant les liens du menu|| || Area containing the menu links|
+Légende d'une image|| || Caption of an image|
+Arrondir les coins d'un bloc|| || Round the corners of a block|
+Relier une étiquette à un champ|| || Link a label to a field|
+Répéter sans fin une animation|| || Repeat an animation forever|
+~~~
+#ex 2 6
+Soit le code suivant : || Consider the following code:
+~~~html
+<ul id="menu">
+  <li class="actif"><a href="index.html">Accueil</a></li>
+  <li><a href="projets.html">Projets</a></li>
+</ul>
+<table>
+  <tr><th>Atelier</th><th>Places</th></tr>
+  <tr><td>Drone</td><td>12</td></tr>
+  <tr><td>Arduino</td><td>8</td></tr>
+</table>
+~~~
+Écrire les règles CSS qui permettent de : || Write the CSS rules that:
+1) enlever les puces de la liste du menu ; (1 pt) || remove the bullets from the menu list; (1 mark)
+2) placer les éléments du menu côte à côte ; (1 pt) || place the menu items side by side; (1 mark)
+3) mettre le lien de l'élément actif en gras et sans soulignement ; (1,5 pt) || make the link in the active item bold and not underlined; (1.5 marks)
+4) colorer en bleu clair les lignes paires du tableau ; (1 pt) || colour the even rows of the table light blue; (1 mark)
+5) faire passer en 0,3 s le fond d'une ligne au jaune quand la souris est dessus. (1,5 pt) || change a row's background to yellow over 0.3 s when the mouse is over it. (1.5 marks)
+..8
+#ex 3 9 : Inscription à un marathon || Marathon registration
+Le formulaire `inscription.html` contient les éléments suivants : || The form `inscription.html` contains the following elements:
+~~~table
+Élément|id|Contrainte || Element|id|Constraint
+Nom complet|`nom`|contient un espace, ni au début ni à la fin || Full name|`nom`|contains a space, neither first nor last
+Année de naissance|`annee`|le coureur a au moins 16 ans en 2026 || Year of birth|`annee`|the runner is at least 16 in 2026
+Distance (liste : Choisir, 5 km, 10 km, 21 km)|`dist`|un choix est fait || Distance (list: Choisir, 5 km, 10 km, 21 km)|`dist`|a choice is made
+Sexe (radio)|`h`, `f`|un bouton coché || Gender (radio)|`h`, `f`|one button selected
+Frais (paragraphe)|`frais`|affiche 10, 15 ou 25 DT selon la distance || Fee (paragraph)|`frais`|shows 10, 15 or 25 DT by distance
+~~~
+1) Écrire le code HTML du formulaire (envoi à `course.php`, méthode post). (3 pts) || Write the HTML of the form (sent to `course.php`, post method). (3 marks)
+2) Écrire `tarif()`, appelée à chaque changement de distance, qui affiche les frais. (2 pts) || Write `tarif()`, called each time the distance changes, which displays the fee. (2 marks)
+3) Écrire `verif()`, appelée à l'envoi, qui contrôle les quatre contraintes. (4 pts) || Write `verif()`, called on submission, which checks the four constraints. (4 marks)
+..14
+@corr
+#ex 1 5
+~~~table
+Besoin|Réponse || Need|Answer
+Liens du menu|`<nav>` || Menu links|`<nav>`
+Légende d'une image|`<figcaption>` || Caption of an image|`<figcaption>`
+Coins arrondis|`border-radius` || Round corners|`border-radius`
+Étiquette et champ|attribut `for` de `<label>` égal à l'`id` du champ || Label and field|`for` attribute of `<label>` equal to the field's `id`
+Animation sans fin|`animation-iteration-count: infinite` || Endless animation|`animation-iteration-count: infinite`
+~~~
+#ex 2 6
+~~~css
+#menu { list-style-type: none; }
+#menu li { display: inline-block; }
+.actif a { font-weight: bold; text-decoration: none; }
+tr:nth-child(even) { background-color: lightblue; }
+tr { transition: background-color 0.3s; }
+tr:hover { background-color: yellow; }
+~~~
+`tr:hover` vient après `tr:nth-child(even)` : les deux ont la même priorité, la dernière règle gagne. || `tr:hover` comes after `tr:nth-child(even)`: both have the same priority, so the last rule wins.
+#ex 3 9
+~~~html
+<form action="course.php" method="post" onsubmit="return verif()">
+  <label for="nom">Nom complet :</label>
+  <input type="text" id="nom" name="nom"><br>
+  <label for="annee">Année de naissance :</label>
+  <input type="number" id="annee" name="annee"><br>
+  <select id="dist" name="dist" onchange="tarif()">
+    <option>Choisir</option>
+    <option value="5">5 km</option>
+    <option value="10">10 km</option>
+    <option value="21">21 km</option>
+  </select><br>
+  <input type="radio" id="h" name="sexe" value="H"> <label for="h">Homme</label>
+  <input type="radio" id="f" name="sexe" value="F"> <label for="f">Femme</label>
+  <p id="frais"></p>
+  <input type="submit" value="S'inscrire">
+</form>
+~~~
+~~~js
+function tarif() {
+  let i = document.getElementById("dist").selectedIndex;
+  let p = document.getElementById("frais");
+  if (i == 1) {
+    p.innerHTML = "Frais : 10 DT";
+  } else if (i == 2) {
+    p.innerHTML = "Frais : 15 DT";
+  } else if (i == 3) {
+    p.innerHTML = "Frais : 25 DT";
+  } else {
+    p.innerHTML = "";
+  }
+}
+
+function verif() {
+  let nom = document.getElementById("nom").value;
+  let annee = Number(document.getElementById("annee").value);
+  let e = nom.indexOf(" ");
+  if (e <= 0 || nom.charAt(nom.length - 1) == " ") {
+    alert("Saisir le prénom et le nom");
+    return false;
+  }
+  if (annee < 1920 || 2026 - annee < 16) {
+    alert("Année de naissance incorrecte");
+    return false;
+  }
+  if (document.getElementById("dist").selectedIndex == 0) {
+    alert("Choisir une distance");
+    return false;
+  }
+  if (!document.getElementById("h").checked && !document.getElementById("f").checked) {
+    alert("Choisir le sexe");
+    return false;
+  }
+  return true;
+}
+~~~
+Le test `annee < 1920` rejette aussi le champ vide, converti en 0. || The test `annee < 1920` also rejects an empty field, which converts to 0.
+
+@id 3si-sti-ds2
+@kind exam
+@no DS2
+@term 2
+@min 120
+@title Devoir de synthèse n°2 : STI || End-of-term exam 2: STI
+@sum Schéma d'une base de location, création et requêtes SQL. || Schema of a rental database, creation and SQL queries.
+#ex 1 4
+Cocher la bonne réponse. || Tick the correct answer.
+1) Une clé étrangère : || A foreign key:
+[ ] est toujours unique dans sa table || is always unique in its table
+[ ] fait référence à la clé primaire d'une autre table || refers to another table's primary key
+[ ] ne peut jamais faire partie d'une clé primaire || can never be part of a primary key
+2) `WHERE nom LIKE '_a%'` retient les noms : || `WHERE nom LIKE '_a%'` keeps names:
+[ ] qui commencent par a || that start with a
+[ ] dont la deuxième lettre est a || whose second letter is a
+[ ] qui contiennent a || that contain a
+3) Pour trouver les lignes où tel n'est pas rempli : || To find rows where tel is not filled in:
+[ ] `tel = NULL`
+[ ] `tel = 0`
+[ ] `tel IS NULL`
+4) `ON DELETE CASCADE` signifie que : || `ON DELETE CASCADE` means that:
+[ ] supprimer la ligne mère supprime ses lignes filles || deleting the parent row deletes its child rows
+[ ] supprimer une ligne fille supprime la ligne mère || deleting a child row deletes the parent row
+[ ] la suppression est interdite || deletion is forbidden
+#ex 2 6 : Centre de plongée || Diving centre
+Un centre de plongée de Tabarka organise des sorties (numéro, date, lieu, nombre de places). Chaque sortie est encadrée par un seul moniteur (code, nom, niveau). Un moniteur encadre plusieurs sorties. Les plongeurs (CIN, nom, téléphone) s'inscrivent à plusieurs sorties ; à chaque inscription, on note le montant payé. || A diving centre in Tabarka runs trips (number, date, place, number of seats). Each trip is led by one instructor (code, name, level). An instructor leads several trips. Divers (ID, name, phone) sign up for several trips; the amount paid is recorded for each sign-up.
+1) Donner la liste des tables avec leurs colonnes. (2 pts) || List the tables with their columns. (2 marks)
+2) Préciser les relations et leur type. (1,5 pt) || State the relationships and their type. (1.5 marks)
+3) Donner le schéma textuel complet. (2,5 pts) || Give the full textual schema. (2.5 marks)
+..8
+#ex 3 10 : Requêtes || Queries
+~~~ex
+PRODUIT (**ref**, nomP, prix, stock)
+CLIENT (**numC**, nomC, ville)
+ACHAT (**ref#, numC#, dateA**, qte)
+~~~
+Écrire les commandes SQL qui permettent de : || Write the SQL commands that:
+1) créer la table ACHAT, avec une quantité strictement positive ; (2 pts) || create the ACHAT table, with a strictly positive quantity; (2 marks)
+2) ajouter la colonne email (50 caractères) à CLIENT ; (1 pt) || add the column email (50 characters) to CLIENT; (1 mark)
+3) baisser de 10 % le prix des produits dont le stock dépasse 100 ; (1 pt) || cut by 10% the price of products whose stock is above 100; (1 mark)
+4) supprimer les clients dont la ville n'est pas renseignée ; (1 pt) || delete clients whose city is not filled in; (1 mark)
+5) afficher les produits en rupture de stock, par ordre alphabétique ; (1 pt) || display products that are out of stock, alphabetically; (1 mark)
+6) afficher le nom des clients de Sousse qui ont acheté en mars 2026, sans répétition ; (2 pts) || display the names of clients from Sousse who bought in March 2026, without repetition; (2 marks)
+7) afficher, pour chaque achat du client n°5, le nom du produit, la quantité et le montant. (2 pts) || display, for each purchase by client no. 5, the product name, quantity and amount. (2 marks)
+..16
+@corr
+#ex 1 4
+1) Elle **fait référence à la clé primaire d'une autre table**. || It **refers to another table's primary key**.
+2) Les noms **dont la deuxième lettre est a** : `_` remplace un seul caractère. || Names **whose second letter is a**: `_` stands for one character.
+3) **`tel IS NULL`**.
+4) **Supprimer la ligne mère supprime ses lignes filles.** || **Deleting the parent row deletes its child rows.**
+#ex 2 6
+1) Quatre tables : MONITEUR (code, nom, niveau), SORTIE (numéro, date, lieu, places), PLONGEUR (CIN, nom, téléphone), INSCRIPTION (montant). || Four tables: MONITEUR (code, name, level), SORTIE (number, date, place, seats), PLONGEUR (ID, name, phone), INSCRIPTION (amount).
+2) MONITEUR–SORTIE : 1 – n. PLONGEUR–SORTIE : n – n, par la table INSCRIPTION. || MONITEUR–SORTIE: 1 – n. PLONGEUR–SORTIE: n – n, through the INSCRIPTION table.
+3) Schéma : || Schema:
+- MONITEUR (**codeM**, nomM, niveau)
+- SORTIE (**numS**, dateS, lieu, places, codeM#)
+- PLONGEUR (**cin**, nomPl, tel)
+- INSCRIPTION (**numS#, cin#**, montant)
+#ex 3 10
+~~~sql
+-- 1
+CREATE TABLE ACHAT (
+  ref VARCHAR(10),
+  numC INT,
+  dateA DATE,
+  qte INT CHECK (qte > 0),
+  PRIMARY KEY (ref, numC, dateA),
+  FOREIGN KEY (ref) REFERENCES PRODUIT(ref),
+  FOREIGN KEY (numC) REFERENCES CLIENT(numC)
+);
+-- 2
+ALTER TABLE CLIENT ADD COLUMN email VARCHAR(50);
+-- 3
+UPDATE PRODUIT SET prix = prix * 0.9 WHERE stock > 100;
+-- 4
+DELETE FROM CLIENT WHERE ville IS NULL;
+-- 5
+SELECT nomP FROM PRODUIT WHERE stock = 0 ORDER BY nomP;
+-- 6
+SELECT DISTINCT C.nomC
+FROM CLIENT C, ACHAT A
+WHERE C.numC = A.numC AND C.ville = 'Sousse'
+  AND A.dateA BETWEEN '2026-03-01' AND '2026-03-31';
+-- 7
+SELECT P.nomP, A.qte, P.prix * A.qte AS montant
+FROM PRODUIT P, ACHAT A
+WHERE P.ref = A.ref AND A.numC = 5;
+~~~
+Pour la question 1, une clé formée de plusieurs colonnes se déclare à la fin de la commande. || For question 1, a key made of several columns is declared at the end of the command.

@@ -1,0 +1,823 @@
+@id 4si-sti-c1
+@kind cours
+@ch 1
+@min 45
+@title JavaScript : validation et DOM || JavaScript: validation and the DOM
+@sum Fonctions de contrôle, dates, listes et cases, modification de la page. || Checking functions, dates, lists and checkboxes, updating the page.
+~~~goal
+Écrire des contrôles précis et modifier le contenu d'une page à partir d'un formulaire. || Write precise checks and update a page's content from a form.
+~~~
+# 1. Des fonctions de contrôle réutilisables || 1. Reusable checking functions
+On écrit une fonction par règle, qui rend `true` ou `false`. La fonction principale les appelle. || Write one function per rule, returning `true` or `false`. The main function calls them.
+~~~js
+function alpha(ch) {                 // lettres et espaces seulement
+  ch = ch.toUpperCase();
+  let i = 0;
+  while (i < ch.length && ((ch.charAt(i) >= "A" && ch.charAt(i) <= "Z") || ch.charAt(i) == " ")) {
+    i++;
+  }
+  return ch.length > 0 && i == ch.length;
+}
+
+function chiffres(ch) {              // chiffres seulement
+  for (let i = 0; i < ch.length; i++) {
+    if (ch.charAt(i) < "0" || ch.charAt(i) > "9") {
+      return false;
+    }
+  }
+  return ch.length > 0;
+}
+~~~
+~~~warn
+`isNaN("12.5")`, `isNaN("-3")` et `isNaN("")` rendent tous `false`. Pour une CIN ou un téléphone, contrôle chaque chiffre. || `isNaN("12.5")`, `isNaN("-3")` and `isNaN("")` all return `false`. For an ID or phone number, check each digit.
+~~~
+# 2. Listes, boutons radio, cases || 2. Lists, radio buttons, checkboxes
+~~~js
+let l = document.getElementById("ville");
+let i = l.selectedIndex;             // rang de l'option choisie, à partir de 0
+let texte = l.options[i].text;       // texte affiché
+let valeur = l.value;                // attribut value
+
+let r = document.getElementsByName("sexe");   // tableau des boutons radio
+let choisi = false;
+for (let k = 0; k < r.length; k++) {
+  if (r[k].checked) {
+    choisi = true;
+  }
+}
+~~~
+# 3. Les dates || 3. Dates
+~~~js
+let d1 = new Date(document.getElementById("debut").value);
+let d2 = new Date(document.getElementById("fin").value);
+let auj = new Date();                           // date du jour
+let jours = (d2 - d1) / (1000 * 60 * 60 * 24);  // écart en jours
+if (d2 <= d1) {
+  alert("La date de fin doit suivre la date de début");
+}
+~~~
+La différence de deux dates est un nombre de **millisecondes**. `d.getFullYear()` donne l'année, `d.getMonth()` le mois de **0 à 11**. || The difference between two dates is a number of **milliseconds**. `d.getFullYear()` gives the year, `d.getMonth()` the month from **0 to 11**.
+# 4. Modifier la page || 4. Updating the page
+~~~js
+document.getElementById("photo").src = "vue2.jpg";
+document.getElementById("zone").style.backgroundColor = "yellow";
+document.getElementById("zone").style.display = "none";     // cacher
+document.getElementById("zone").className = "erreur";       // changer de classe
+document.getElementById("ok").disabled = true;              // désactiver un bouton
+~~~
+Une propriété CSS à tiret s'écrit en collant les mots : `background-color` devient `backgroundColor`. || A CSS property with a hyphen is written by joining the words: `background-color` becomes `backgroundColor`.
+# 5. Fonctions mathématiques || 5. Maths functions
+~~~table
+JavaScript|Résultat || JavaScript|Result
+`Math.floor(4.8)`|4
+`Math.round(4.8)`|5
+`Math.sqrt(16)`|4
+`Math.floor(Math.random() * 6) + 1`|entier au hasard entre 1 et 6 || `Math.floor(Math.random() * 6) + 1`|random integer from 1 to 6
+~~~
+~~~note
+- Le contrôle en JavaScript aide l'utilisateur, mais il peut être désactivé : le serveur doit **revérifier** en PHP. || Checking in JavaScript helps the user, but it can be switched off: the server must **check again** in PHP.
+~~~
+
+@id 4si-sti-c2
+@kind cours
+@ch 2
+@min 60
+@title SQL : interroger une base || SQL: querying a database
+@sum Jointures, fonctions d'agrégat, regroupements, sous-requêtes, modification de la structure. || Joins, aggregate functions, grouping, subqueries, altering the structure.
+~~~goal
+Traduire une question en une requête SQL correcte. || Turn a question into a correct SQL query.
+~~~
+Tout le cours utilise cette base : || The whole lesson uses this database:
+~~~ex
+CLUB (**idClub**, nomClub, ville)
+JOUEUR (**idJ**, nomJ, dateNais, idClub#)
+MATCHS (**idM**, dateM, lieu)
+JOUER (**idJ#, idM#**, buts)
+~~~
+# 1. La forme générale || 1. The general form
+~~~sql
+SELECT colonnes
+FROM tables
+WHERE condition sur les lignes
+GROUP BY colonnes
+HAVING condition sur les groupes
+ORDER BY colonnes ASC | DESC
+LIMIT nombre;
+~~~
+L'ordre des clauses est obligatoire. Seuls `SELECT` et `FROM` sont indispensables. || The order of the clauses is fixed. Only `SELECT` and `FROM` are required.
+# 2. Les conditions || 2. Conditions
+~~~table
+Condition|Exemple || Condition|Example
+intervalle|`dateM BETWEEN '2026-01-01' AND '2026-06-30'` || range|`dateM BETWEEN '2026-01-01' AND '2026-06-30'`
+liste|`ville IN ('Tunis', 'Sfax')` || list|`ville IN ('Tunis', 'Sfax')`
+modèle|`nomJ LIKE '%ben%'` || pattern|`nomJ LIKE '%ben%'`
+valeur absente|`idClub IS NULL` || missing value|`idClub IS NULL`
+~~~
+Dates : `CURDATE()` (aujourd'hui), `YEAR(d)`, `MONTH(d)`, `DAY(d)`, `DATEDIFF(d1, d2)` (écart en jours). || Dates: `CURDATE()` (today), `YEAR(d)`, `MONTH(d)`, `DAY(d)`, `DATEDIFF(d1, d2)` (difference in days).
+# 3. Les jointures || 3. Joins
+Avec n tables, il faut en général **n - 1** conditions de jointure. || With n tables you generally need **n - 1** join conditions.
+~~~sql
+-- Nom des joueurs et de leur club ayant marqué le 12 mars 2026
+SELECT J.nomJ, C.nomClub, P.buts
+FROM JOUEUR J, CLUB C, JOUER P, MATCHS M
+WHERE J.idClub = C.idClub
+  AND P.idJ = J.idJ
+  AND P.idM = M.idM
+  AND M.dateM = '2026-03-12' AND P.buts > 0;
+~~~
+On peut aussi écrire `FROM JOUEUR J JOIN CLUB C ON J.idClub = C.idClub`. || You can also write `FROM JOUEUR J JOIN CLUB C ON J.idClub = C.idClub`.
+# 4. Les fonctions d'agrégat || 4. Aggregate functions
+`COUNT`, `SUM`, `AVG`, `MIN` et `MAX` calculent **une** valeur à partir de plusieurs lignes. || `COUNT`, `SUM`, `AVG`, `MIN` and `MAX` compute **one** value from many rows.
+~~~sql
+SELECT COUNT(*) AS nb FROM JOUEUR WHERE idClub = 3;
+SELECT SUM(buts) AS total, MAX(buts) AS record FROM JOUER WHERE idJ = 10;
+~~~
+`COUNT(*)` compte toutes les lignes ; `COUNT(col)` ignore les valeurs vides ; `COUNT(DISTINCT col)` ne compte chaque valeur qu'une fois. || `COUNT(*)` counts all rows; `COUNT(col)` ignores empty values; `COUNT(DISTINCT col)` counts each value once.
+# 5. Regrouper || 5. Grouping
+~~~sql
+-- Total de buts par joueur, pour ceux qui en ont marqué au moins 5
+SELECT J.idJ, J.nomJ, SUM(P.buts) AS total
+FROM JOUEUR J, JOUER P
+WHERE J.idJ = P.idJ
+GROUP BY J.idJ, J.nomJ
+HAVING SUM(P.buts) >= 5
+ORDER BY total DESC;
+~~~
+~~~warn
+`WHERE` filtre les **lignes** avant le regroupement, `HAVING` filtre les **groupes** après. Une fonction d'agrégat ne va jamais dans `WHERE`. || `WHERE` filters **rows** before grouping, `HAVING` filters **groups** after. An aggregate function never goes in `WHERE`.
+~~~
+# 6. Les sous-requêtes || 6. Subqueries
+~~~sql
+-- Joueurs qui n'ont participé à aucun match
+SELECT nomJ FROM JOUEUR
+WHERE idJ NOT IN (SELECT idJ FROM JOUER);
+
+-- Le ou les plus jeunes joueurs
+SELECT nomJ FROM JOUEUR
+WHERE dateNais = (SELECT MAX(dateNais) FROM JOUEUR);
+~~~
+La date de naissance la plus **grande** est celle du plus **jeune**. || The **largest** date of birth belongs to the **youngest** player.
+# 7. Modifier la structure || 7. Changing the structure
+~~~sql
+ALTER TABLE JOUEUR ADD COLUMN poste VARCHAR(20);
+ALTER TABLE JOUEUR MODIFY COLUMN nomJ VARCHAR(60) NOT NULL;
+ALTER TABLE JOUEUR DROP COLUMN poste;
+ALTER TABLE JOUER ADD CONSTRAINT ck_buts CHECK (buts >= 0);
+ALTER TABLE JOUER ADD CONSTRAINT fk_m FOREIGN KEY (idM) REFERENCES MATCHS(idM);
+DROP TABLE JOUER;
+~~~
+~~~note
+- Après `SELECT`, toute colonne hors agrégat doit figurer dans `GROUP BY`. || After `SELECT`, any non-aggregated column must appear in `GROUP BY`.
+- Regroupe par la clé, pas seulement par le nom : deux joueurs peuvent être homonymes. || Group by the key, not just the name: two players may share a name.
+~~~
+
+@id 4si-sti-c3
+@kind cours
+@ch 3
+@min 60
+@title PHP et MySQL : pages dynamiques || PHP and MySQL: dynamic pages
+@sum Syntaxe, récupération d'un formulaire, connexion mysqli, affichage d'un résultat. || Syntax, reading a form, mysqli connection, displaying results.
+~~~goal
+Écrire une page PHP qui reçoit un formulaire, interroge une base et affiche le résultat. || Write a PHP page that receives a form, queries a database and displays the result.
+~~~
+# 1. Côté client, côté serveur || 1. Client side, server side
+Le navigateur demande une page `.php`. Le **serveur web** exécute le PHP, interroge MySQL si besoin et renvoie du HTML. Le visiteur ne voit jamais le code PHP. || The browser requests a `.php` page. The **web server** runs the PHP, queries MySQL if needed and sends back HTML. The visitor never sees the PHP code.
+# 2. Les bases || 2. Basics
+~~~php
+<?php
+$nom = "Amira";                     // une variable commence par $
+$n = 5;
+echo "Bonjour $nom<br>";            // variable remplacée dans les guillemets
+echo 'Total : ' . $n * 2;           // le point colle deux chaînes
+if ($n > 3 && $nom != "") {
+    echo "<p>Accès accepté</p>";
+} else {
+    echo "<p>Refusé</p>";
+}
+for ($i = 1; $i <= $n; $i++) {
+    echo "$i ";
+}
+?>
+~~~
+~~~table
+Fonction|Rôle || Function|Role
+`strlen($ch)`|longueur || `strlen($ch)`|length
+`strtoupper($ch)`|majuscules || `strtoupper($ch)`|capitals
+`strpos($ch, "a")`|position, ou `false` si absent || `strpos($ch, "a")`|position, or `false` if absent
+`substr($ch, 0, 3)`|3 caractères à partir de l'indice 0 || `substr($ch, 0, 3)`|3 characters from index 0
+`isset($v)`, `empty($v)`|la variable existe, est vide || `isset($v)`, `empty($v)`|the variable exists, is empty
+`date("Y-m-d")`|date du jour au format SQL || `date("Y-m-d")`|today's date in SQL format
+~~~
+# 3. Recevoir un formulaire || 3. Receiving a form
+Les données arrivent dans `$_POST` ou `$_GET`, selon `method`. La clé est l'attribut **name** du champ. || Data arrives in `$_POST` or `$_GET`, depending on `method`. The key is the field's **name** attribute.
+~~~php
+<?php
+$cin = $_POST["cin"];
+$nom = $_POST["nom"];
+if (isset($_POST["news"])) {        // une case non cochée n'est pas envoyée
+    $news = 1;
+} else {
+    $news = 0;
+}
+?>
+~~~
+# 4. Travailler avec MySQL || 4. Working with MySQL
+~~~table
+Étape|Fonction || Step|Function
+1. Se connecter|`mysqli_connect(serveur, utilisateur, mot de passe, base)` || 1. Connect|`mysqli_connect(server, user, password, database)`
+2. Exécuter une requête|`mysqli_query($cnx, $req)` || 2. Run a query|`mysqli_query($cnx, $req)`
+3. Lire une ligne du résultat|`mysqli_fetch_array($res)` || 3. Read a result row|`mysqli_fetch_array($res)`
+Nombre de lignes trouvées (SELECT)|`mysqli_num_rows($res)` || Number of rows found (SELECT)|`mysqli_num_rows($res)`
+Nombre de lignes modifiées|`mysqli_affected_rows($cnx)` || Number of rows changed|`mysqli_affected_rows($cnx)`
+4. Fermer|`mysqli_close($cnx)` || 4. Close|`mysqli_close($cnx)`
+~~~
+## Ajouter une ligne si elle n'existe pas || Add a row if it does not exist
+~~~php
+<?php
+$cnx = mysqli_connect("localhost", "root", "", "club") or die("Connexion impossible");
+$cin = $_POST["cin"];
+$nom = $_POST["nom"];
+
+$res = mysqli_query($cnx, "SELECT * FROM MEMBRE WHERE cin = '$cin'");
+if (mysqli_num_rows($res) > 0) {
+    echo "Membre déjà inscrit";
+} else {
+    mysqli_query($cnx, "INSERT INTO MEMBRE VALUES ('$cin', '$nom')");
+    if (mysqli_affected_rows($cnx) > 0) {
+        echo "Inscription réussie";
+    } else {
+        echo "Échec de l'inscription";
+    }
+}
+mysqli_close($cnx);
+?>
+~~~
+## Afficher un résultat dans un tableau || Display a result in a table
+~~~php
+<?php
+$cnx = mysqli_connect("localhost", "root", "", "club") or die("Connexion impossible");
+$res = mysqli_query($cnx, "SELECT cin, nom FROM MEMBRE ORDER BY nom");
+echo "<table border='1'><tr><th>CIN</th><th>Nom</th></tr>";
+while ($t = mysqli_fetch_array($res)) {
+    echo "<tr><td>" . $t["cin"] . "</td><td>" . $t["nom"] . "</td></tr>";
+}
+echo "</table>";
+mysqli_close($cnx);
+?>
+~~~
+~~~warn
+Coller une saisie dans une requête, comme au bac, est **dangereux** sur un vrai site : un visiteur peut y glisser du SQL (injection). Dans un projet réel, utilise des requêtes préparées. || Pasting input into a query, as in Bac papers, is **dangerous** on a real site: a visitor can slip SQL into it (injection). In a real project, use prepared statements.
+~~~
+~~~php
+<?php
+$st = mysqli_prepare($cnx, "SELECT nom FROM MEMBRE WHERE cin = ?");
+mysqli_stmt_bind_param($st, "s", $cin);
+mysqli_stmt_execute($st);
+$res = mysqli_stmt_get_result($st);
+?>
+~~~
+~~~note
+- Une chaîne ou une date se met entre apostrophes dans la requête, un nombre non. || A string or date goes in quotes inside the query; a number does not.
+- `mysqli_num_rows` reçoit le **résultat**, `mysqli_affected_rows` reçoit la **connexion**. || `mysqli_num_rows` takes the **result**; `mysqli_affected_rows` takes the **connection**.
+- Une page qui contient du PHP doit avoir l'extension `.php` et être ouverte par le serveur (`http://localhost/…`). || A page containing PHP needs the `.php` extension and must be opened through the server (`http://localhost/…`).
+~~~
+
+@id 4si-sti-s1
+@kind serie
+@ch 1
+@min 70
+@title Série 1 : JavaScript || Set 1: JavaScript
+@sum Contrôle d'un RIB, réservation d'hôtel, jeu de dés. || Checking an account number, hotel booking, dice game.
+~~~goal
+Écrire des fonctions de contrôle et mettre la page à jour. || Write checking functions and update the page.
+~~~
+#ex 1 : Résultats || Results
+Donner la valeur de chaque expression, avec `let ch = "BAC2026";`. || Give the value of each expression, with `let ch = "BAC2026";`.
+~~~table
+Expression|Valeur || Expression|Value
+`ch.substring(3, 7)`||
+`ch.indexOf("Z")`||
+`Number(ch.substring(3)) + 1`||
+`ch.substring(3) + 1`||
+`isNaN(ch.charAt(3))`||
+~~~
+#ex 2 : Référence de compte || Account reference
+Une référence est valide si elle compte 10 chiffres et si les deux derniers forment le reste de la division par 97 du nombre formé par les huit premiers. **Exemple** : 12345678**39** ? On a 12345678 MOD 97 = 3, donc la référence est invalide ; 12345678**03** est valide. || A reference is valid if it has 10 digits and if the last two form the remainder of dividing the first eight, taken as a number, by 97. **Example**: 12345678**39**? 12345678 MOD 97 = 3, so it is invalid; 12345678**03** is valid.
+Écrire la fonction `refValide(r)`. || Write the function `refValide(r)`.
+#ex 3 : Hôtel || Hotel
+Un formulaire contient `arrivee` et `depart` (dates), `nb` (personnes) et une liste `type` (Standard : 90 DT, Suite : 160 DT par nuit). Écrire `montant()` qui affiche dans `total` le prix du séjour, avec une remise de 10 % à partir de 7 nuits. Elle doit refuser un départ antérieur ou égal à l'arrivée. || A form contains `arrivee` and `depart` (dates), `nb` (people) and a list `type` (Standard: 90 DT, Suite: 160 DT per night). Write `montant()`, which displays the price of the stay in `total`, with 10% off from 7 nights. It must reject a departure on or before the arrival date.
+#ex 4 : Dés || Dice
+Une page contient deux images `d1` et `d2` et un bouton « Lancer ». Les fichiers sont `de1.png` à `de6.png`. Écrire la fonction qui lance les deux dés, affiche les images et écrit « Double ! » dans `msg` si les deux valeurs sont égales. || A page contains two images `d1` and `d2` and a "Lancer" button. The files are `de1.png` to `de6.png`. Write the function that rolls both dice, shows the images and writes "Double !" in `msg` if both values are equal.
+@corr
+#ex 1
+~~~table
+Expression|Valeur || Expression|Value
+`ch.substring(3, 7)`|"2026"
+`ch.indexOf("Z")`|-1
+`Number(ch.substring(3)) + 1`|2027
+`ch.substring(3) + 1`|"20261"
+`isNaN(ch.charAt(3))`|false ("2" est un nombre) || `isNaN(ch.charAt(3))`|false ("2" is a number)
+~~~
+#ex 2
+~~~js
+function refValide(r) {
+  if (r.length != 10) {
+    return false;
+  }
+  for (let i = 0; i < 10; i++) {
+    if (r.charAt(i) < "0" || r.charAt(i) > "9") {
+      return false;
+    }
+  }
+  return Number(r.substring(0, 8)) % 97 == Number(r.substring(8, 10));
+}
+~~~
+#ex 3
+~~~js
+function montant() {
+  let a = new Date(document.getElementById("arrivee").value);
+  let d = new Date(document.getElementById("depart").value);
+  let total = document.getElementById("total");
+  let nuits = (d - a) / (1000 * 60 * 60 * 24);
+  if (isNaN(nuits) || nuits <= 0) {
+    total.innerHTML = "Dates incorrectes";
+    return;
+  }
+  let prix = 160;
+  if (document.getElementById("type").selectedIndex == 0) {
+    prix = 90;
+  }
+  let p = nuits * prix;
+  if (nuits >= 7) {
+    p = p * 0.9;
+  }
+  total.innerHTML = "Total : " + p.toFixed(3) + " DT";
+}
+~~~
+Une date vide donne un écart `NaN` : le test `isNaN(nuits)` couvre ce cas. || An empty date gives a `NaN` difference: the test `isNaN(nuits)` covers that case.
+#ex 4
+~~~js
+function lancer() {
+  let a = Math.floor(Math.random() * 6) + 1;
+  let b = Math.floor(Math.random() * 6) + 1;
+  document.getElementById("d1").src = "de" + a + ".png";
+  document.getElementById("d2").src = "de" + b + ".png";
+  if (a == b) {
+    document.getElementById("msg").innerHTML = "Double !";
+  } else {
+    document.getElementById("msg").innerHTML = "";
+  }
+}
+~~~
+
+@id 4si-sti-s2
+@kind serie
+@ch 2
+@min 80
+@title Série 2 : SQL || Set 2: SQL
+@sum Douze requêtes sur une base de clinique, du filtre simple à la sous-requête. || Twelve queries on a clinic database, from simple filters to subqueries.
+~~~goal
+Passer d'une question à une requête, en repérant les tables et les jointures utiles. || Go from a question to a query, spotting the tables and joins needed.
+~~~
+~~~ex
+MEDECIN (**codeMed**, nomMed, specialite)
+PATIENT (**idPat**, nomPat, dateNais, ville)
+VISITE (**numV**, dateV, prix, codeMed#, idPat#)
+~~~
+#ex 1 : Une seule table || One table
+1) Afficher les patients de Nabeul, du plus âgé au plus jeune. || Display the patients from Nabeul, from oldest to youngest.
+2) Afficher les spécialités, sans répétition. || Display the specialities, without repetition.
+3) Compter les visites de l'année 2026. || Count the visits in 2026.
+4) Afficher le prix moyen, le plus bas et le plus élevé d'une visite. || Display the average, lowest and highest price of a visit.
+#ex 2 : Jointures || Joins
+5) Afficher la date de chaque visite avec le nom du patient et celui du médecin. || Display the date of each visit with the patient's and doctor's names.
+6) Afficher les noms des patients vus par un cardiologue. || Display the names of patients seen by a cardiologist.
+#ex 3 : Regroupements || Grouping
+7) Afficher le nombre de visites par médecin. || Display the number of visits per doctor.
+8) Afficher les médecins qui ont encaissé plus de 1000 DT en mars 2026. || Display the doctors who took in more than 1000 DT in March 2026.
+9) Afficher le nombre de patients par ville, pour les villes qui en comptent au moins 3. || Display the number of patients per city, for cities with at least 3.
+#ex 4 : Sous-requêtes et mises à jour || Subqueries and updates
+10) Afficher les médecins qui n'ont fait aucune visite. || Display the doctors who had no visits.
+11) Afficher les visites dont le prix dépasse le prix moyen. || Display the visits whose price is above the average price.
+12) Augmenter de 5 % le prix des visites des pédiatres à partir du 1^{er} septembre 2026. || Increase by 5% the price of paediatricians' visits from 1 September 2026 on.
+@corr
+#ex 1
+~~~sql
+-- 1
+SELECT * FROM PATIENT WHERE ville = 'Nabeul' ORDER BY dateNais;
+-- 2
+SELECT DISTINCT specialite FROM MEDECIN;
+-- 3
+SELECT COUNT(*) AS nb FROM VISITE WHERE YEAR(dateV) = 2026;
+-- 4
+SELECT AVG(prix), MIN(prix), MAX(prix) FROM VISITE;
+~~~
+Le plus âgé a la date de naissance la plus petite : l'ordre est croissant. || The oldest has the smallest date of birth: the order is ascending.
+#ex 2
+~~~sql
+-- 5
+SELECT V.dateV, P.nomPat, M.nomMed
+FROM VISITE V, PATIENT P, MEDECIN M
+WHERE V.idPat = P.idPat AND V.codeMed = M.codeMed;
+-- 6
+SELECT DISTINCT P.idPat, P.nomPat
+FROM VISITE V, PATIENT P, MEDECIN M
+WHERE V.idPat = P.idPat AND V.codeMed = M.codeMed
+  AND M.specialite = 'Cardiologie';
+~~~
+#ex 3
+~~~sql
+-- 7
+SELECT M.codeMed, M.nomMed, COUNT(*) AS nbVisites
+FROM MEDECIN M, VISITE V
+WHERE M.codeMed = V.codeMed
+GROUP BY M.codeMed, M.nomMed;
+-- 8
+SELECT M.codeMed, M.nomMed, SUM(V.prix) AS recette
+FROM MEDECIN M, VISITE V
+WHERE M.codeMed = V.codeMed
+  AND V.dateV BETWEEN '2026-03-01' AND '2026-03-31'
+GROUP BY M.codeMed, M.nomMed
+HAVING SUM(V.prix) > 1000;
+-- 9
+SELECT ville, COUNT(*) AS nb
+FROM PATIENT
+GROUP BY ville
+HAVING COUNT(*) >= 3;
+~~~
+Dans la requête 8, le mois se filtre avec `WHERE` (ligne par ligne) et le total avec `HAVING` (par groupe). || In query 8, the month is filtered with `WHERE` (row by row) and the total with `HAVING` (per group).
+#ex 4
+~~~sql
+-- 10
+SELECT nomMed FROM MEDECIN
+WHERE codeMed NOT IN (SELECT codeMed FROM VISITE);
+-- 11
+SELECT * FROM VISITE
+WHERE prix > (SELECT AVG(prix) FROM VISITE);
+-- 12
+UPDATE VISITE SET prix = prix * 1.05
+WHERE dateV >= '2026-09-01'
+  AND codeMed IN (SELECT codeMed FROM MEDECIN WHERE specialite = 'Pédiatrie');
+~~~
+
+@id 4si-sti-s3
+@kind serie
+@ch 3
+@min 90
+@title Série 3 : PHP et MySQL || Set 3: PHP and MySQL
+@sum Lire un script, page de connexion, recherche, réservation avec contrôle des places. || Reading a script, login page, search, booking with a seat check.
+~~~goal
+Enchaîner réception, requête, test et affichage dans une page PHP. || Chain receiving, querying, testing and displaying in a PHP page.
+~~~
+~~~ex
+SPECTACLE (**idS**, titre, dateS, places, prix)
+CLIENT (**mail**, nomC, mdp)
+RESERVATION (**idS#, mail#**, nbPlaces)
+~~~
+#ex 1 : Trouver les erreurs || Find the errors
+Ce script doit afficher les titres des spectacles. Il contient quatre erreurs. || This script should display the show titles. It contains four errors.
+~~~text
+<?php
+$cnx = mysqli_connect("localhost", "root", "", "theatre");
+$res = mysqli_query("SELECT titre FROM SPECTACLE", $cnx);
+if ($t = mysqli_fetch_array($res)) {
+    echo "<p>" + $t["titre"] + "</p>";
+}
+mysqli_close($res);
+?>
+~~~
+#ex 2 : Connexion || Login
+Le formulaire `login.html` envoie `mail` et `mdp` en post à `login.php`. Afficher « Bienvenue » suivi du nom, « Mot de passe incorrect » ou « Compte inexistant ». || The form `login.html` sends `mail` and `mdp` by post to `login.php`. Display "Bienvenue" followed by the name, "Mot de passe incorrect" or "Compte inexistant".
+#ex 3 : Recherche || Search
+Écrire `recherche.php`, qui reçoit `mot` par get et affiche dans un tableau le titre, la date et le prix des spectacles dont le titre contient ce mot, ou « Aucun résultat ». || Write `recherche.php`, which receives `mot` by get and displays in a table the title, date and price of shows whose title contains that word, or "Aucun résultat".
+#ex 4 : Réservation || Booking
+`reserver.php` reçoit `idS`, `mail` et `nb` en post. Si le client a déjà réservé ce spectacle, afficher un message. Sinon, vérifier qu'il reste assez de places ; si oui, ajouter la réservation, diminuer les places et afficher le montant à payer. || `reserver.php` receives `idS`, `mail` and `nb` by post. If the client has already booked this show, display a message. Otherwise check that enough seats remain; if so, add the booking, reduce the seats and display the amount to pay.
+@corr
+#ex 1
+1) `mysqli_query` reçoit d'abord la connexion, puis la requête. || `mysqli_query` takes the connection first, then the query.
+2) `if` n'affiche qu'un titre : il faut `while`. || `if` displays only one title: use `while`.
+3) En PHP, on colle des chaînes avec `.`, pas avec `+`. || In PHP strings are joined with `.`, not `+`.
+4) `mysqli_close` ferme la connexion `$cnx`, pas le résultat. || `mysqli_close` closes the connection `$cnx`, not the result.
+#ex 2
+~~~php
+<?php
+$cnx = mysqli_connect("localhost", "root", "", "theatre") or die("Connexion impossible");
+$mail = $_POST["mail"];
+$mdp = $_POST["mdp"];
+$res = mysqli_query($cnx, "SELECT nomC, mdp FROM CLIENT WHERE mail = '$mail'");
+if (mysqli_num_rows($res) == 0) {
+    echo "Compte inexistant";
+} else {
+    $t = mysqli_fetch_array($res);
+    if ($t["mdp"] == $mdp) {
+        echo "Bienvenue " . $t["nomC"];
+    } else {
+        echo "Mot de passe incorrect";
+    }
+}
+mysqli_close($cnx);
+?>
+~~~
+Sur un vrai site, on n'enregistre jamais un mot de passe en clair : on utilise `password_hash` et `password_verify`. || On a real site, passwords are never stored as plain text: use `password_hash` and `password_verify`.
+#ex 3
+~~~php
+<?php
+$cnx = mysqli_connect("localhost", "root", "", "theatre") or die("Connexion impossible");
+$mot = $_GET["mot"];
+$res = mysqli_query($cnx, "SELECT titre, dateS, prix FROM SPECTACLE WHERE titre LIKE '%$mot%'");
+if (mysqli_num_rows($res) == 0) {
+    echo "Aucun résultat";
+} else {
+    echo "<table border='1'><tr><th>Titre</th><th>Date</th><th>Prix</th></tr>";
+    while ($t = mysqli_fetch_array($res)) {
+        echo "<tr><td>" . $t["titre"] . "</td><td>" . $t["dateS"] . "</td><td>" . $t["prix"] . "</td></tr>";
+    }
+    echo "</table>";
+}
+mysqli_close($cnx);
+?>
+~~~
+#ex 4
+~~~php
+<?php
+$cnx = mysqli_connect("localhost", "root", "", "theatre") or die("Connexion impossible");
+$idS = $_POST["idS"];
+$mail = $_POST["mail"];
+$nb = $_POST["nb"];
+
+$r1 = mysqli_query($cnx, "SELECT * FROM RESERVATION WHERE idS = $idS AND mail = '$mail'");
+if (mysqli_num_rows($r1) > 0) {
+    echo "Vous avez déjà réservé ce spectacle";
+} else {
+    $r2 = mysqli_query($cnx, "SELECT places, prix FROM SPECTACLE WHERE idS = $idS");
+    $t = mysqli_fetch_array($r2);
+    if (!$t) {
+        echo "Spectacle introuvable";
+    } elseif ($t["places"] < $nb) {
+        echo "Il ne reste que " . $t["places"] . " place(s)";
+    } else {
+        mysqli_query($cnx, "INSERT INTO RESERVATION VALUES ($idS, '$mail', $nb)");
+        mysqli_query($cnx, "UPDATE SPECTACLE SET places = places - $nb WHERE idS = $idS");
+        echo "Réservation enregistrée. À payer : " . $nb * $t["prix"] . " DT";
+    }
+}
+mysqli_close($cnx);
+?>
+~~~
+
+@id 4si-sti-ds1
+@kind exam
+@no DS1
+@term 1
+@min 120
+@title Devoir de synthèse n°1 : STI || End-of-term exam 1: STI
+@sum Script JavaScript à compléter, schéma et requêtes sur une médiathèque. || JavaScript to complete, schema and queries on a media library.
+#ex 1 5
+Une page contient trois champs numériques `n1`, `n2`, `n3`, un bouton et un paragraphe `res`. Compléter la fonction qui affiche la moyenne pondérée (coefficients 1, 1 et 2) en vert si elle est supérieure ou égale à 10, en rouge sinon. || A page contains three number fields `n1`, `n2`, `n3`, a button and a paragraph `res`. Complete the function that displays the weighted average (weights 1, 1 and 2) in green if it is at least 10, otherwise in red.
+~~~text
+function moyenne() {
+  let a = ..............(document.getElementById("n1").................);
+  let b = ............................................................;
+  let c = ............................................................;
+  let m = ............................................................;
+  let p = document.getElementById("res");
+  p................... = "Moyenne : " + m.toFixed(2);
+  if (..............) {
+    ............................................................;
+  } else {
+    ............................................................;
+  }
+}
+~~~
+#ex 2 5 : Médiathèque || Media library
+Une médiathèque prête des documents (code, titre, type : livre, CD ou DVD). Chaque document appartient à une catégorie (code, libellé). Les abonnés (numéro, nom, date d'inscription) empruntent des documents ; on garde la date d'emprunt et la date de retour, vide tant que le document n'est pas rendu. Un abonné peut emprunter plusieurs fois le même document. || A media library lends items (code, title, type: book, CD or DVD). Each item belongs to a category (code, label). Subscribers (number, name, sign-up date) borrow items; the loan date and the return date are kept, the latter empty until the item is returned. A subscriber may borrow the same item several times.
+1) Donner le schéma textuel de la base. (2,5 pts) || Give the textual schema of the database. (2.5 marks)
+2) Justifier la clé primaire de la table des emprunts. (1 pt) || Justify the primary key of the loans table. (1 mark)
+3) Écrire la commande qui crée la table des emprunts. La date de retour ne peut pas précéder la date d'emprunt. (1,5 pt) || Write the command that creates the loans table. The return date cannot be before the loan date. (1.5 marks)
+..10
+#ex 3 10 : Requêtes || Queries
+En utilisant votre schéma, écrire les requêtes qui permettent d'afficher : || Using your schema, write the queries that display:
+1) les titres des DVD, par ordre alphabétique ; (1 pt) || the titles of DVDs, alphabetically; (1 mark)
+2) les documents non rendus avec le nom de l'abonné ; (2 pts) || items not returned, with the subscriber's name; (2 marks)
+3) le nombre de documents par catégorie, avec son libellé ; (2 pts) || the number of items per category, with its label; (2 marks)
+4) les abonnés qui ont fait plus de 10 emprunts en 2026 ; (2 pts) || subscribers who made more than 10 loans in 2026; (2 marks)
+5) les documents jamais empruntés ; (1,5 pt) || items never borrowed; (1.5 marks)
+6) puis enregistrer le retour, aujourd'hui, du document D15 par l'abonné 8. (1,5 pt) || then record today's return of item D15 by subscriber 8. (1.5 marks)
+..16
+@corr
+#ex 1 5
+~~~js
+function moyenne() {
+  let a = Number(document.getElementById("n1").value);
+  let b = Number(document.getElementById("n2").value);
+  let c = Number(document.getElementById("n3").value);
+  let m = (a + b + 2 * c) / 4;
+  let p = document.getElementById("res");
+  p.innerHTML = "Moyenne : " + m.toFixed(2);
+  if (m >= 10) {
+    p.style.color = "green";
+  } else {
+    p.style.color = "red";
+  }
+}
+~~~
+#ex 2 5
+1) Schéma : || Schema:
+- CATEGORIE (**codeCat**, libelle)
+- DOCUMENT (**codeDoc**, titre, type, codeCat#)
+- ABONNE (**numAb**, nomAb, dateInsc)
+- EMPRUNT (**numAb#, codeDoc#, dateEmp**, dateRet)
+2) Le couple (numAb, codeDoc) ne suffit pas, car un abonné peut reprendre le même document. La date d'emprunt rend chaque ligne unique. || The pair (numAb, codeDoc) is not enough, since a subscriber may borrow the same item again. The loan date makes each row unique.
+3) Création : || Creation:
+~~~sql
+CREATE TABLE EMPRUNT (
+  numAb INT,
+  codeDoc VARCHAR(10),
+  dateEmp DATE,
+  dateRet DATE,
+  PRIMARY KEY (numAb, codeDoc, dateEmp),
+  FOREIGN KEY (numAb) REFERENCES ABONNE(numAb),
+  FOREIGN KEY (codeDoc) REFERENCES DOCUMENT(codeDoc),
+  CHECK (dateRet >= dateEmp)
+);
+~~~
+Si dateRet est vide, la condition n'est pas fausse : la ligne est acceptée. || If dateRet is empty the condition is not false: the row is accepted.
+#ex 3 10
+~~~sql
+-- 1
+SELECT titre FROM DOCUMENT WHERE type = 'DVD' ORDER BY titre;
+-- 2
+SELECT D.titre, A.nomAb
+FROM DOCUMENT D, ABONNE A, EMPRUNT E
+WHERE E.codeDoc = D.codeDoc AND E.numAb = A.numAb
+  AND E.dateRet IS NULL;
+-- 3
+SELECT C.codeCat, C.libelle, COUNT(*) AS nb
+FROM CATEGORIE C, DOCUMENT D
+WHERE C.codeCat = D.codeCat
+GROUP BY C.codeCat, C.libelle;
+-- 4
+SELECT A.numAb, A.nomAb
+FROM ABONNE A, EMPRUNT E
+WHERE A.numAb = E.numAb AND YEAR(E.dateEmp) = 2026
+GROUP BY A.numAb, A.nomAb
+HAVING COUNT(*) > 10;
+-- 5
+SELECT titre FROM DOCUMENT
+WHERE codeDoc NOT IN (SELECT codeDoc FROM EMPRUNT);
+-- 6
+UPDATE EMPRUNT SET dateRet = CURDATE()
+WHERE codeDoc = 'D15' AND numAb = 8 AND dateRet IS NULL;
+~~~
+Sans `dateRet IS NULL` dans la question 6, on écraserait les dates des anciens emprunts. || Without `dateRet IS NULL` in question 6, the dates of earlier loans would be overwritten.
+
+@id 4si-sti-bb
+@kind exam
+@no BB
+@term 3
+@min 180
+@title Bac blanc : systèmes et technologies de l'informatique || Mock Bac: computer systems and technologies
+@sum QCM, SQL, puis une application complète HTML, JavaScript et PHP. || Multiple choice, SQL, then a full HTML, JavaScript and PHP application.
+#ex 1 4
+Cocher la bonne réponse. || Tick the correct answer.
+1) La règle `ul li:first-child { color: red; }` colore : || The rule `ul li:first-child { color: red; }` colours:
+[ ] toute la liste || the whole list
+[ ] le premier élément de chaque liste || the first item of each list
+[ ] seulement la première liste || only the first list
+2) En JavaScript, `"7" + 3 - 1` vaut : || In JavaScript, `"7" + 3 - 1` equals:
+[ ] 9
+[ ] 72
+[ ] "731"
+3) `mysqli_affected_rows` est utile après : || `mysqli_affected_rows` is useful after:
+[ ] `SELECT`
+[ ] `UPDATE`
+[ ] `CREATE DATABASE`
+4) Une case à cocher non cochée, dans un formulaire envoyé en post : || An unticked checkbox in a form sent by post:
+[ ] vaut "off" dans `$_POST` || is "off" in `$_POST`
+[ ] vaut 0 dans `$_POST` || is 0 in `$_POST`
+[ ] n'apparaît pas dans `$_POST` || does not appear in `$_POST`
+#ex 2 6 : SQL
+~~~ex
+PRODUCTEUR (**idP**, nomP, region)
+HUILE (**idH**, nomH, prixLitre, stock, idP#)
+COMMANDE (**numC**, dateC, tel, idH#, litres)
+~~~
+1) Ajouter à HUILE une contrainte pour que le stock ne soit jamais négatif. (1 pt) || Add a constraint to HUILE so that the stock is never negative. (1 mark)
+2) Afficher les huiles de la région de Sfax à moins de 20 DT le litre. (1 pt) || Display the oils from the Sfax region costing less than 20 DT per litre. (1 mark)
+3) Afficher le chiffre d'affaires de chaque producteur, du plus élevé au plus faible. (2 pts) || Display each producer's revenue, from highest to lowest. (2 marks)
+4) Afficher la ou les huiles les plus chères. (1 pt) || Display the most expensive oil or oils. (1 mark)
+5) Supprimer les commandes de plus de deux ans. (1 pt) || Delete orders that are more than two years old. (1 mark)
+..12
+#ex 3 10 : Commander en ligne || Ordering online
+Le site de la coopérative utilise la base `coop` de l'exercice 2 (numC est en numérotation automatique). || The cooperative's website uses the database `coop` from exercise 2 (numC is auto-numbered).
+1) **commande.php** affiche un formulaire. La liste déroulante `huile` est remplie à partir de la table HUILE : le nom est affiché, l'identifiant est la valeur. Le formulaire contient aussi `tel` et `litres` et envoie à `valider.php`. Écrire cette page. (3 pts) || **commande.php** displays a form. The drop-down list `huile` is filled from the HUILE table: the name is displayed and the id is the value. The form also contains `tel` and `litres` and submits to `valider.php`. Write this page. (3 marks)
+2) **verif()** contrôle en JavaScript que `tel` compte 8 chiffres et commence par 2, 4, 5 ou 9, et que `litres` est un entier entre 1 et 50. (3 pts) || **verif()** checks in JavaScript that `tel` has 8 digits and starts with 2, 4, 5 or 9, and that `litres` is an integer from 1 to 50. (3 marks)
+3) **valider.php** vérifie le stock. S'il est suffisant, la page ajoute la commande à la date du jour, met à jour le stock et affiche le montant ; sinon, elle affiche « Stock insuffisant ». (4 pts) || **valider.php** checks the stock. If it is sufficient, the page adds the order with today's date, updates the stock and displays the amount; otherwise it displays "Stock insuffisant". (4 marks)
+..18
+@corr
+#ex 1 4
+1) **Le premier élément de chaque liste.** || **The first item of each list.**
+2) `"7" + 3` donne "73", puis `- 1` convertit en nombre : **72**. || `"7" + 3` gives "73", then `- 1` converts to a number: **72**.
+3) **`UPDATE`**. Pour `SELECT`, on utilise `mysqli_num_rows`. || **`UPDATE`**. For `SELECT`, use `mysqli_num_rows`.
+4) **Elle n'apparaît pas dans `$_POST`** : on teste avec `isset`. || **It does not appear in `$_POST`**: test with `isset`.
+#ex 2 6
+~~~sql
+-- 1
+ALTER TABLE HUILE ADD CONSTRAINT ck_stock CHECK (stock >= 0);
+-- 2
+SELECT H.nomH, H.prixLitre
+FROM HUILE H, PRODUCTEUR P
+WHERE H.idP = P.idP AND P.region = 'Sfax' AND H.prixLitre < 20;
+-- 3
+SELECT P.idP, P.nomP, SUM(C.litres * H.prixLitre) AS ca
+FROM PRODUCTEUR P, HUILE H, COMMANDE C
+WHERE P.idP = H.idP AND H.idH = C.idH
+GROUP BY P.idP, P.nomP
+ORDER BY ca DESC;
+-- 4
+SELECT nomH FROM HUILE
+WHERE prixLitre = (SELECT MAX(prixLitre) FROM HUILE);
+-- 5
+DELETE FROM COMMANDE WHERE dateC < DATE_SUB(CURDATE(), INTERVAL 2 YEAR);
+~~~
+Pour la question 5, `DATEDIFF(CURDATE(), dateC) > 730` est aussi accepté. || For question 5, `DATEDIFF(CURDATE(), dateC) > 730` is also accepted.
+#ex 3 10
+1) `commande.php` : || `commande.php`:
+~~~php
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+  <meta charset="utf-8">
+  <title>Commander</title>
+  <script src="verif.js"></script>
+</head>
+<body>
+<form action="valider.php" method="post" onsubmit="return verif()">
+  Huile :
+  <select name="huile" id="huile">
+<?php
+$cnx = mysqli_connect("localhost", "root", "", "coop") or die("Connexion impossible");
+$res = mysqli_query($cnx, "SELECT idH, nomH FROM HUILE ORDER BY nomH");
+while ($t = mysqli_fetch_array($res)) {
+    echo "<option value='" . $t["idH"] . "'>" . $t["nomH"] . "</option>";
+}
+mysqli_close($cnx);
+?>
+  </select><br>
+  Téléphone : <input type="text" name="tel" id="tel"><br>
+  Litres : <input type="text" name="litres" id="litres"><br>
+  <input type="submit" value="Commander">
+</form>
+</body>
+</html>
+~~~
+2) `verif.js` :
+~~~js
+function chiffres(ch) {
+  for (let i = 0; i < ch.length; i++) {
+    if (ch.charAt(i) < "0" || ch.charAt(i) > "9") {
+      return false;
+    }
+  }
+  return ch.length > 0;
+}
+
+function verif() {
+  let tel = document.getElementById("tel").value;
+  let litres = document.getElementById("litres").value;
+  if (tel.length != 8 || !chiffres(tel) || "2459".indexOf(tel.charAt(0)) == -1) {
+    alert("Numéro de téléphone incorrect");
+    return false;
+  }
+  if (!chiffres(litres) || Number(litres) < 1 || Number(litres) > 50) {
+    alert("La quantité doit être un entier entre 1 et 50");
+    return false;
+  }
+  return true;
+}
+~~~
+3) `valider.php` :
+~~~php
+<?php
+$cnx = mysqli_connect("localhost", "root", "", "coop") or die("Connexion impossible");
+$idH = $_POST["huile"];
+$tel = $_POST["tel"];
+$litres = $_POST["litres"];
+
+$res = mysqli_query($cnx, "SELECT prixLitre, stock FROM HUILE WHERE idH = $idH");
+$t = mysqli_fetch_array($res);
+if ($t["stock"] >= $litres) {
+    mysqli_query($cnx, "INSERT INTO COMMANDE (dateC, tel, idH, litres) VALUES (CURDATE(), '$tel', $idH, $litres)");
+    if (mysqli_affected_rows($cnx) > 0) {
+        mysqli_query($cnx, "UPDATE HUILE SET stock = stock - $litres WHERE idH = $idH");
+        echo "Commande enregistrée. Montant : " . $litres * $t["prixLitre"] . " DT";
+    } else {
+        echo "Échec de la commande";
+    }
+} else {
+    echo "Stock insuffisant";
+}
+mysqli_close($cnx);
+?>
+~~~
+**Barème de la question 3** : connexion et récupération 1, lecture et test du stock 1, ajout 1, mise à jour et montant 1. || **Marks for question 3**: connection and form data 1, reading and testing stock 1, insertion 1, update and amount 1.

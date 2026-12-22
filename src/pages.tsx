@@ -1,0 +1,245 @@
+import { Bookmark, Check, ChevronLeft, ChevronRight, Download, Timer } from 'lucide-react';
+import { useEffect, useState, type ReactNode } from 'react';
+import { QUIZ } from './data/quiz';
+import { byId, DOCS, LEVELS, levelIds, pdfUrl, SUBJECTS, type Doc, type Lang, type LevelId } from './docs';
+import { dur, useT } from './i18n';
+import PdfView from './PdfView';
+import Stepper from './Stepper';
+import { actions, useProgress } from './store';
+
+const of = (l: LevelId, k: Doc['kind']) => DOCS.filter(d => d.level === l && d.kind === k);
+
+export function Home() {
+  const { t, lang, colon } = useT();
+  return (
+    <>
+      <div className="hero">
+        <div className="wrap hero-in">
+          <div className="hero-text">
+            <h1 tabIndex={-1}>{t('h1')}</h1>
+            <p>{t('lead')}</p>
+            <nav className="pick" aria-label={t('choose')}>
+              {levelIds.map(l => <a key={l} className="btn" href={`#/${l}`}>{LEVELS[l].code}</a>)}
+            </nav>
+          </div>
+          <Stepper />
+        </div>
+      </div>
+      <section className="wrap levels">
+        <h2>{t('choose')}</h2>
+        {levelIds.map(l => (
+          <a key={l} className="level" href={`#/${l}`}>
+            <span className="level-code" translate="no">{LEVELS[l].code}</span>
+            <span className="level-main"><strong>{LEVELS[l].name[lang]}</strong><span>{LEVELS[l].topics[lang]}</span></span>
+            <span className="level-n">{of(l, 'cours').length} {t('lessons')}, {of(l, 'serie').length} {t('sets')}, {of(l, 'exam').length} {t('exams')}</span>
+          </a>
+        ))}
+      </section>
+      <section className="paper">
+        <div className="wrap paper-in">
+          <div className="paper-text">
+            <h2>{t('paperT')}</h2>
+            <p>{t('paperP')}</p>
+            <p>{t('paperP2')}</p>
+            <a className="btn light" href="#/doc/4si-algo-bb">{t('openExam')}</a>
+          </div>
+          <div className="paper-img">
+            <img src={`./img/exam-${lang}.webp`} width="720" height="1018" loading="lazy" alt={`${t('paper')}${colon}${byId('4si-algo-bb')!.title[lang]}`} />
+            <img src={`./img/key-${lang}.webp`} width="720" height="1018" loading="lazy" alt={`${t('key')}${colon}${byId('4si-algo-bb')!.title[lang]}`} />
+          </div>
+        </div>
+      </section>
+    </>
+  );
+}
+
+function DocLink({ d, corr, children }: { d: Doc; corr?: boolean; children: ReactNode }) {
+  const done = useProgress().done.includes(d.id) && !corr;
+  const { t } = useT();
+  return <a className={done ? 'doclink done' : 'doclink'} href={`#/doc/${d.id}${corr ? '/corr' : ''}`}>{done && <Check size={16} aria-label={t('isDone')} />}{children}</a>;
+}
+
+export function Level({ level, sub }: { level: LevelId; sub?: string }) {
+  const { t, lang, colon } = useT();
+  const L = LEVELS[level], subject = L.subjects.find(s => s === sub) ?? L.subjects[0];
+  const docs = DOCS.filter(d => d.level === level && d.subject === subject);
+  const best = useProgress().quiz[level];
+  return (
+    <div className="wrap page">
+      <header className="level-head">
+        <span className="level-code" aria-hidden="true">{L.code}</span>
+        <div><h1 tabIndex={-1}>{L.name[lang]}</h1><p>{L.topics[lang]}</p></div>
+      </header>
+      {L.subjects.length > 1 && (
+        <nav className="tabs" aria-label={t('chapters')}>
+          {L.subjects.map(s => <a key={s} href={`#/${level}/${s}`} aria-current={s === subject ? 'page' : undefined}>{SUBJECTS[s][lang]}</a>)}
+        </nav>
+      )}
+      <h2>{t('chapters')}</h2>
+      <ol className="rows">
+        {docs.filter(d => d.kind === 'cours').map(c => {
+          const s = docs.find(d => d.kind === 'serie' && d.ch === c.ch);
+          return (
+            <li key={c.id}>
+              <span className="num">{c.ch}</span>
+              <div className="row-main"><h3>{c.title[lang]}</h3><p>{c.sum[lang]}</p></div>
+              <div className="row-links">
+                <DocLink d={c}>{t('lesson')} <small>{dur(c.min)}</small></DocLink>
+                {s && <><DocLink d={s}>{t('set')} <small>{dur(s.min)}</small></DocLink><DocLink d={s} corr>{t('key')}</DocLink></>}
+              </div>
+            </li>
+          );
+        })}
+      </ol>
+      <h2>{t('examsH')}</h2>
+      <ul className="rows exams">
+        {docs.filter(d => d.kind === 'exam').map(d => (
+          <li key={d.id}>
+            <span className="num">T{d.term}</span>
+            <div className="row-main"><h3>{d.title[lang]}</h3><p>{d.sum[lang]}</p></div>
+            <div className="row-links"><DocLink d={d}>{t('paper')} <small>{dur(d.min)}</small></DocLink><DocLink d={d} corr>{t('key')}</DocLink></div>
+          </li>
+        ))}
+      </ul>
+      <aside className="quizbar">
+        <div><h2>{t('quizT')}</h2><p>{t('quizP')} {best !== undefined && `${t('best')}${colon}${best}/${QUIZ[level].length}`}</p></div>
+        <a className="btn" href={`#/quiz/${level}`}>{t('quizGo')}</a>
+      </aside>
+    </div>
+  );
+}
+
+export function DocPage({ d, corr, startTimer }: { d: Doc; corr: boolean; startTimer: (d: Doc) => void }) {
+  const { t, lang, colon } = useT();
+  const p = useProgress();
+  const [pl, setPl] = useState<Lang>(lang);
+  useEffect(() => setPl(lang), [lang]);
+  useEffect(() => actions.opened(d.id), [d.id]);
+  const same = DOCS.filter(x => x.level === d.level && x.subject === d.subject);
+  // Reading order: lesson then its set, chapter by chapter, then the exams.
+  const order = [...same.filter(x => x.ch).sort((a, b) => a.ch! - b.ch! || (a.kind === 'cours' ? -1 : 1)), ...same.filter(x => x.kind === 'exam')];
+  const at = order.indexOf(d), prev = order[at - 1], next = order[at + 1];
+  const url = pdfUrl(d, pl, corr), n = d.pages[pl + (corr ? '-corr' : '')], done = p.done.includes(d.id), fav = p.fav.includes(d.id);
+  return (
+    <div className="wrap page doc">
+      <aside className="doc-side">
+        <a className="back" href={`#/${d.level}/${d.subject}`}><ChevronLeft size={18} aria-hidden />{t('back')} {LEVELS[d.level].code}</a>
+        <h1 tabIndex={-1}>{d.title[lang]}</h1>
+        <p>{d.sum[lang]}</p>
+        <p className="meta">{SUBJECTS[d.subject][lang]}. {t('time') + colon + dur(d.min)}, {n} {t(n > 1 ? 'pages' : 'page')}.</p>
+        {d.corr && (
+          <nav className="seg" aria-label={d.title[lang]}>
+            <a href={`#/doc/${d.id}`} aria-current={!corr ? 'page' : undefined}>{t('paper')}</a>
+            <a href={`#/doc/${d.id}/corr`} aria-current={corr ? 'page' : undefined}>{t('key')}</a>
+          </nav>
+        )}
+        <div className="acts">
+          <a className="btn" href={url} download={`InfoClub-${d.id}${corr ? '-correction' : ''}-${pl}.pdf`}><Download size={18} aria-hidden />{t('download')}</a>
+          {d.kind === 'exam' && !corr && <button className="btn ghost" onClick={() => startTimer(d)}><Timer size={18} aria-hidden />{t('startT')}</button>}
+          <button className="btn ghost" aria-pressed={done} onClick={() => actions.done(d.id)}><Check size={18} aria-hidden />{t(done ? 'isDone' : 'markDone')}</button>
+          <button className="btn ghost" aria-pressed={fav} onClick={() => actions.fav(d.id)}><Bookmark size={18} aria-hidden fill={fav ? 'currentColor' : 'none'} />{t(fav ? 'saved' : 'save')}</button>
+        </div>
+        <fieldset className="pdflang">
+          <legend>{t('pdfLang')}</legend>
+          {(['fr', 'en'] as const).map(l => <label key={l}><input type="radio" name="pdflang" checked={pl === l} onChange={() => setPl(l)} />{l === 'fr' ? 'Français' : 'English'}</label>)}
+        </fieldset>
+      </aside>
+      <div className="doc-main">
+        <PdfView key={url} url={url} title={d.title[lang]} pages={n} />
+        <nav className="pn" aria-label={t('chapters')}>
+          {prev && <a href={`#/doc/${prev.id}`}><small><ChevronLeft size={16} aria-hidden />{t('prevDoc')}</small>{prev.title[lang]}</a>}
+          {next && <a className="nx" href={`#/doc/${next.id}`}><small>{t('nextDoc')}<ChevronRight size={16} aria-hidden /></small>{next.title[lang]}</a>}
+        </nav>
+      </div>
+    </div>
+  );
+}
+
+export function Quiz({ level }: { level: LevelId }) {
+  const { t, lang } = useT();
+  const qs = QUIZ[level];
+  const [i, setI] = useState(0);
+  const [pick, setPick] = useState<number | null>(null);
+  const [checked, setChecked] = useState(false);
+  const [ans, setAns] = useState<number[]>([]);
+  const over = i >= qs.length, q = qs[Math.min(i, qs.length - 1)];
+  const opts = (x: typeof q) => (Array.isArray(x.o) ? x.o : x.o[lang]);
+  const score = ans.filter((a, k) => a === qs[k].a).length;
+  const go = () => {
+    if (pick === null) return;
+    if (!checked) { setChecked(true); setAns([...ans, pick]); return; }
+    if (i + 1 === qs.length) actions.quiz(level, score);
+    setI(i + 1); setPick(null); setChecked(false);
+  };
+  const wrong = qs.map((x, k) => ({ x, k })).filter(({ x, k }) => ans[k] !== x.a);
+  return (
+    <div className="wrap page quiz">
+      <a className="back" href={`#/${level}`}><ChevronLeft size={18} aria-hidden />{t('back')} {LEVELS[level].code}</a>
+      <h1 tabIndex={-1}>{t('quizT')} {LEVELS[level].code}</h1>
+      {over ? (
+        <div role="status">
+          <p className="score">{score}/{qs.length}</p>
+          {wrong.length ? (
+            <><h2>{t('review')}</h2><ul className="review">{wrong.map(({ x, k }) => <li key={k}><strong>{x.q[lang]}</strong><span>{opts(x)[x.a]}. {x.why[lang]}</span></li>)}</ul></>
+          ) : <p>{t('perfect')}</p>}
+          <button className="btn" onClick={() => { setI(0); setAns([]); setPick(null); setChecked(false); }}>{t('again')}</button>
+        </div>
+      ) : (
+        <form onSubmit={e => { e.preventDefault(); go(); }}>
+          <p className="meta">{t('question')} {i + 1}/{qs.length}</p>
+          <fieldset disabled={checked}>
+            <legend>{q.q[lang]}</legend>
+            {opts(q).map((o, k) => (
+              <label key={i + '-' + k} className={checked ? (k === q.a ? 'opt good' : k === pick ? 'opt bad' : 'opt') : 'opt'}>
+                <input type="radio" name="answer" checked={pick === k} onChange={() => setPick(k)} /><span>{o}</span>
+              </label>
+            ))}
+          </fieldset>
+          <p className="why" role="status">{checked && <><strong>{t(pick === q.a ? 'right' : 'wrong')}</strong> {q.why[lang]}</>}</p>
+          <button className="btn" disabled={pick === null}>{t(!checked ? 'check' : i + 1 === qs.length ? 'see' : 'nextQ')}</button>
+        </form>
+      )}
+    </div>
+  );
+}
+
+export function Notebook() {
+  const { t, lang } = useT();
+  const p = useProgress();
+  const list = (ids: string[], none: string) => {
+    const ds = ids.map(byId).filter((d): d is Doc => !!d);
+    return ds.length ? <ul className="plain">{ds.map(d => <li key={d.id}><a href={`#/doc/${d.id}`}><b>{LEVELS[d.level].code}</b>{d.title[lang]}</a></li>)}</ul> : <p className="none">{none}</p>;
+  };
+  return (
+    <div className="wrap page book">
+      <h1 tabIndex={-1}>{t('progress')}</h1>
+      <p>{t('progP')}</p>
+      <table className="prog">
+        <thead><tr><td /><th scope="col">{t('finished')}</th><th scope="col">{t('best')}</th></tr></thead>
+        <tbody>
+          {levelIds.map(l => {
+            const all = DOCS.filter(d => d.level === l), n = all.filter(d => p.done.includes(d.id)).length;
+            return (
+              <tr key={l}>
+                <th scope="row"><a href={`#/${l}`}>{LEVELS[l].code}</a></th>
+                <td><span className="bar" aria-hidden="true"><i style={{ transform: `scaleX(${n / all.length})` }} /></span>{n}/{all.length}</td>
+                <td>{p.quiz[l] === undefined ? t('none') : `${p.quiz[l]}/${QUIZ[l].length}`}</td>
+              </tr>
+            );
+          })}
+        </tbody>
+      </table>
+      <div className="two">
+        <section><h2>{t('recent')}</h2>{list(p.recent, t('recE'))}</section>
+        <section><h2>{t('fav')}</h2>{list(p.fav, t('favE'))}</section>
+      </div>
+      <p className="meta">{p.days.length} {t(p.days.length === 1 ? 'day' : 'days')}</p>
+      <button className="btn ghost" onClick={() => { if (confirm(t('sure'))) actions.reset(); }}>{t('reset')}</button>
+    </div>
+  );
+}
+
+export function NotFound() {
+  const { t } = useT();
+  return <div className="wrap page"><h1 tabIndex={-1}>{t('notFound')}</h1><p className="nf" translate="no">Si page = Rien Alors</p><a className="btn" href="#/">{t('home')}</a></div>;
+}

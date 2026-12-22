@@ -1,0 +1,1967 @@
+@id 3si-algo-c1
+@kind cours
+@ch 1
+@min 50
+@title Modules, paramètres et tableaux || Modules, parameters and arrays
+@sum Décomposition modulaire, passage par valeur et par référence, insertion et suppression. || Modular design, passing by value and by reference, insertion and deletion.
+~~~goal
+Décomposer un problème en modules, choisir le bon mode de passage et maîtriser les opérations de base sur les tableaux. || Split a problem into modules, choose the right passing mode and master basic array operations.
+~~~
+# 1. L'analyse modulaire || 1. Modular analysis
+Pour un problème un peu long, on écrit d'abord le programme principal comme une suite d'appels. Chaque appel correspond à **une** tâche qu'on peut nommer par un verbe. Puis on écrit chaque module. || For a longer problem, first write the main program as a list of calls. Each call is **one** task you can name with a verb. Then write each module.
+~~~table
+Le module doit…|Choisir || The module must…|Choose
+produire une seule valeur simple (entier, réel, booléen, chaîne)|une fonction || produce one simple value (integer, real, Boolean, string)|a function
+afficher, remplir un tableau, ou modifier plusieurs objets|une procédure || display, fill an array, or change several objects|a procedure
+~~~
+# 2. Le passage des paramètres || 2. Parameter passing
+~~~algo
+Procédure Permuter(@ a, @ b : Entier)
+Début
+  aux <- a
+  a <- b
+  b <- aux
+Fin
+---
+=TDOL
+aux|Entier
+~~~
+Avec `x = 3` et `y = 8`, l'appel `Permuter(x, y)` donne `x = 8` et `y = 3`. Sans les `@`, x et y garderaient leurs valeurs : le module ne travaillerait que sur des copies. || With `x = 3` and `y = 8`, the call `Permuter(x, y)` gives `x = 8` and `y = 3`. Without the `@`, x and y would keep their values: the module would only work on copies.
+~~~py
+%out 8 3
+def permuter(a, b):
+    return b, a          # Python rend les nouvelles valeurs
+
+x, y = 3, 8
+x, y = permuter(x, y)
+print(x, y)
+~~~
+~~~warn
+En Python, un entier, un réel, une chaîne ou un booléen ne peut pas être modifié par la fonction : il faut utiliser `return`. Un tableau, une matrice ou un dictionnaire passé en paramètre **est** modifié. || In Python a function cannot modify an integer, real, string or Boolean passed to it: use `return`. An array, matrix or dictionary passed as a parameter **is** modified.
+~~~
+# 3. Insérer dans un tableau || 3. Inserting into an array
+Pour insérer x à la position p, on **décale** d'abord les éléments vers la droite, en partant de la fin. || To insert x at position p, first **shift** the elements to the right, starting from the end.
+~~~table
+Départ (n = 5)|4|9|2|7|5| || Start (n = 5)|4|9|2|7|5|
+Décalage depuis p = 2|4|9|2|2|7|5 || Shift from p = 2|4|9|2|2|7|5
+T[2] <- 6|4|9|6|2|7|5
+~~~
+~~~algo
+Procédure Inserer(@ T : Tab, @ n : Entier, x, p : Entier)
+Début
+  Pour i de n à p + 1 (pas = -1) Faire
+    T[i] <- T[i - 1]
+  Fin Pour
+  T[p] <- x
+  n <- n + 1
+Fin
+---
+=TDOL
+i|Entier
+~~~
+~~~py
+%test T = [4, 9, 2, 7, 5, 0]; n = inserer(T, 5, 6, 2); print(T, n)
+%out [4, 9, 6, 2, 7, 5] 6
+def inserer(T, n, x, p):
+    for i in range(n, p, -1):
+        T[i] = T[i - 1]
+    T[p] = x
+    return n + 1
+~~~
+Le tableau doit avoir au moins n + 1 cases réservées. || The array must have at least n + 1 cells reserved.
+# 4. Supprimer d'un tableau || 4. Deleting from an array
+On décale vers la gauche les éléments situés après p, puis on diminue n. || Shift the elements after p to the left, then decrease n.
+~~~algo
+Procédure Supprimer(@ T : Tab, @ n : Entier, p : Entier)
+Début
+  Pour i de p à n - 2 Faire
+    T[i] <- T[i + 1]
+  Fin Pour
+  n <- n - 1
+Fin
+---
+=TDOL
+i|Entier
+~~~
+~~~py
+%test T = [4, 9, 6, 2, 7]; n = supprimer(T, 5, 1); print(T[:n], n)
+%out [4, 6, 2, 7] 4
+def supprimer(T, n, p):
+    for i in range(p, n - 1):
+        T[i] = T[i + 1]
+    return n - 1
+~~~
+# 5. Compter les occurrences || 5. Counting occurrences
+Quand les valeurs sont dans un petit intervalle [0, 20], on utilise un tableau de compteurs F, où F[v] compte les apparitions de v. || When values lie in a small range [0, 20], use an array of counters F, where F[v] counts how often v appears.
+~~~algo
+Procédure Frequences(T : Tab, n : Entier, @ F : Tab)
+Début
+  Pour v de 0 à 20 Faire
+    F[v] <- 0
+  Fin Pour
+  Pour i de 0 à n - 1 Faire
+    F[T[i]] <- F[T[i]] + 1
+  Fin Pour
+Fin
+---
+=TDOL
+i, v|Entier
+~~~
+~~~py
+%test F = [0] * 21; frequences([12, 8, 12, 15, 12], 5, F); print(F[12], F[8], F[0])
+%out 3 1 0
+def frequences(T, n, F):
+    for v in range(21):
+        F[v] = 0
+    for i in range(n):
+        F[T[i]] = F[T[i]] + 1
+~~~
+~~~note
+- Insertion : décaler **de la fin vers p**. Suppression : décaler **de p vers la fin**. || Insertion: shift **from the end towards p**. Deletion: shift **from p towards the end**.
+- Mets `@` seulement devant les paramètres que le module modifie. || Put `@` only before parameters the module changes.
+~~~
+
+@id 3si-algo-c2
+@kind cours
+@ch 2
+@min 45
+@title Traitements sur les chaînes || String processing
+@sum Parcours, palindromes, extraction de mots, chiffrement de César. || Scanning, palindromes, extracting words, the Caesar cipher.
+~~~goal
+Combiner fonctions prédéfinies et boucles pour analyser et transformer du texte. || Combine built-in functions and loops to analyse and transform text.
+~~~
+# 1. Rappel des outils || 1. The toolbox
+~~~table
+Algorithme|Python|Exemple || Algorithm|Python|Example
+Sous_chaîne(ch, d, f)|`ch[d:f]`|Sous_chaîne("lycée", 0, 2) = "ly"
+Effacer(ch, d, f)|`ch[:d] + ch[f:]`|Effacer("lycée", 0, 2) = "cée"
+Pos(ch1, ch2)|`ch2.find(ch1)`|Pos("c", "lycée") = 2
+Majus(ch)|`ch.upper()`|Majus("a1") = "A1"
+Estnum(ch)|`ch.isdecimal()`|Estnum("12a") = Faux
+Valeur(ch), Convch(x)|`int(ch)` / `float(ch)`, `str(x)`|Valeur("12") = 12
+~~~
+Dans `Sous_chaîne` et `Effacer`, le caractère d'indice f n'est **pas** pris. || In `Sous_chaîne` and `Effacer`, the character at index f is **not** included.
+# 2. Le palindrome || 2. Palindromes
+Un mot est un palindrome s'il se lit pareil dans les deux sens : « radar ». || A word is a palindrome if it reads the same both ways: "radar".
+~~~algo
+Fonction Palindrome(ch : Chaîne) : Booléen
+Début
+  i <- 0
+  j <- Long(ch) - 1
+  Tant que (i < j) ET (ch[i] = ch[j]) Faire
+    i <- i + 1
+    j <- j - 1
+  Fin Tant que
+  Retourner i >= j
+Fin
+---
+=TDOL
+i, j|Entier
+~~~
+~~~py
+%test print(palindrome("radar"), palindrome("elle"), palindrome("tunis"))
+%out True True False
+def palindrome(ch):
+    i = 0
+    j = len(ch) - 1
+    while i < j and ch[i] == ch[j]:
+        i = i + 1
+        j = j - 1
+    return i >= j
+~~~
+# 3. Parcourir les mots d'une phrase || 3. Going through the words of a sentence
+**Méthode.** On ajoute un espace à la fin, puis on répète : trouver le premier espace, extraire le mot qui le précède, l'effacer. || **Method.** Add a space at the end, then repeat: find the first space, extract the word before it, erase it.
+~~~algo
+Fonction PlusLong(ph : Chaîne) : Chaîne
+Début
+  max <- ""
+  ph <- ph + " "
+  Tant que ph != "" Faire
+    p <- Pos(" ", ph)
+    mot <- Sous_chaîne(ph, 0, p)
+    Si Long(mot) > Long(max) Alors
+      max <- mot
+    Fin Si
+    ph <- Effacer(ph, 0, p + 1)
+  Fin Tant que
+  Retourner max
+Fin
+---
+=TDOL
+p|Entier
+mot, max|Chaîne
+~~~
+~~~py
+%test print(plus_long("la mer est calme aujourd'hui"))
+%out aujourd'hui
+def plus_long(ph):
+    maxi = ""
+    ph = ph + " "
+    while ph != "":
+        p = ph.find(" ")
+        mot = ph[:p]
+        if len(mot) > len(maxi):
+            maxi = mot
+        ph = ph[p + 1:]
+    return maxi
+~~~
+# 4. Le chiffrement de César || 4. The Caesar cipher
+Chaque lettre majuscule est décalée de k rangs dans l'alphabet, en revenant à A après Z. Avec k = 3 : A devient D, Y devient B. || Each capital letter is shifted k places in the alphabet, wrapping back to A after Z. With k = 3: A becomes D, Y becomes B.
+**Idée.** `Ord(c) - 65` donne le rang de 0 à 25. On ajoute k, on applique `MOD 26`, puis on revient à une lettre avec `Chr(65 + rang)`. || **Idea.** `Ord(c) - 65` gives the rank from 0 to 25. Add k, apply `MOD 26`, then return to a letter with `Chr(65 + rank)`.
+~~~algo
+Fonction Cesar(ch : Chaîne, k : Entier) : Chaîne
+Début
+  r <- ""
+  Pour i de 0 à Long(ch) - 1 Faire
+    Si (ch[i] >= "A") ET (ch[i] <= "Z") Alors
+      r <- r + Chr(65 + (Ord(ch[i]) - 65 + k) MOD 26)
+    Sinon
+      r <- r + ch[i]
+    Fin Si
+  Fin Pour
+  Retourner r
+Fin
+---
+=TDOL
+i|Entier
+r|Chaîne
+~~~
+~~~py
+%test print(cesar("RDV AU YACHT", 3), cesar(cesar("ZOO", 5), 21))
+%out UGY DX BDFKW ZOO
+def cesar(ch, k):
+    r = ""
+    for i in range(len(ch)):
+        if "A" <= ch[i] <= "Z":
+            r = r + chr(65 + (ord(ch[i]) - 65 + k) % 26)
+        else:
+            r = r + ch[i]
+    return r
+~~~
+Pour déchiffrer, on applique la même fonction avec `26 - k`. || To decrypt, apply the same function with `26 - k`.
+~~~note
+- Une chaîne ne se modifie pas case par case en Python : on construit une nouvelle chaîne. || In Python a string cannot be changed cell by cell: build a new string.
+- Ord("A") = 65, Ord("a") = 97, Ord("0") = 48 : l'écart majuscule/minuscule est 32. || Ord("A") = 65, Ord("a") = 97, Ord("0") = 48: the capital/lower-case gap is 32.
+~~~
+
+@id 3si-algo-c3
+@kind cours
+@ch 3
+@min 55
+@title Les algorithmes de tri || Sorting algorithms
+@sum Tri par sélection, tri à bulles et tri par insertion, avec traces. || Selection sort, bubble sort and insertion sort, with traces.
+~~~goal
+Expliquer, tracer et écrire trois méthodes de tri, puis les adapter à un ordre ou un critère. || Explain, trace and write three sorting methods, then adapt them to an order or a criterion.
+~~~
+Trier, c'est ranger les éléments selon un ordre. Dans tout le cours, T contient n entiers et on trie en ordre **croissant**. || Sorting means arranging elements in order. Throughout this lesson T holds n integers and we sort in **increasing** order.
+# 1. Le tri par sélection || 1. Selection sort
+**Principe.** Chercher le plus petit élément entre i et n - 1, l'échanger avec T[i], puis recommencer avec i + 1. || **Principle.** Find the smallest element between i and n - 1, swap it with T[i], then repeat with i + 1.
+~~~table
+Étape|T || Step|T
+Départ|7 3 9 1 5 || Start|7 3 9 1 5
+i = 0|**1** 3 9 7 5
+i = 1|**1 3** 9 7 5
+i = 2|**1 3 5** 7 9
+i = 3|**1 3 5 7 9**
+~~~
+~~~algo
+Procédure Tri_Selection(@ T : Tab, n : Entier)
+Début
+  Pour i de 0 à n - 2 Faire
+    pm <- i
+    Pour j de i + 1 à n - 1 Faire
+      Si T[j] < T[pm] Alors
+        pm <- j
+      Fin Si
+    Fin Pour
+    Si pm != i Alors
+      Permuter(T[i], T[pm])
+    Fin Si
+  Fin Pour
+Fin
+---
+=TDOL
+i, j, pm|Entier
+Permuter|Procédure
+~~~
+~~~py
+%test T = [7, 3, 9, 1, 5]; tri_selection(T, 5); print(T)
+%out [1, 3, 5, 7, 9]
+def tri_selection(T, n):
+    for i in range(n - 1):
+        pm = i
+        for j in range(i + 1, n):
+            if T[j] < T[pm]:
+                pm = j
+        if pm != i:
+            T[i], T[pm] = T[pm], T[i]
+~~~
+# 2. Le tri à bulles || 2. Bubble sort
+**Principe.** Comparer chaque élément à son voisin et les échanger s'ils sont mal placés. Après un passage, le plus grand est à la fin. On recommence tant qu'un échange a eu lieu. || **Principle.** Compare each element with its neighbour and swap them if they are out of order. After one pass the largest is at the end. Repeat as long as a swap happened.
+~~~table
+Passage|T après le passage|Échange ? || Pass|T after the pass|Swap?
+1|3 7 1 5 **9**|Oui || 1|3 7 1 5 **9**|Yes
+2|3 1 5 **7 9**|Oui || 2|3 1 5 **7 9**|Yes
+3|1 3 **5 7 9**|Oui || 3|1 3 **5 7 9**|Yes
+4|**1 3 5 7 9**|Non, arrêt || 4|**1 3 5 7 9**|No, stop
+~~~
+~~~algo
+Procédure Tri_Bulles(@ T : Tab, n : Entier)
+Début
+  Répéter
+    ech <- Faux
+    Pour i de 0 à n - 2 Faire
+      Si T[i] > T[i + 1] Alors
+        Permuter(T[i], T[i + 1])
+        ech <- Vrai
+      Fin Si
+    Fin Pour
+    n <- n - 1
+  Jusqu'à (ech = Faux) OU (n = 1)
+Fin
+---
+=TDOL
+i|Entier
+ech|Booléen
+Permuter|Procédure
+~~~
+~~~py
+%test T = [7, 3, 9, 1, 5]; tri_bulles(T, 5); print(T)
+%out [1, 3, 5, 7, 9]
+def tri_bulles(T, n):
+    while True:
+        ech = False
+        for i in range(n - 1):
+            if T[i] > T[i + 1]:
+                T[i], T[i + 1] = T[i + 1], T[i]
+                ech = True
+        n = n - 1
+        if not ech or n == 1:
+            break
+~~~
+# 3. Le tri par insertion || 3. Insertion sort
+**Principe.** Comme avec des cartes en main : on prend T[i] et on l'insère à sa place parmi les éléments déjà triés à sa gauche, en décalant les plus grands. || **Principle.** As with cards in your hand: take T[i] and insert it in its place among the already sorted elements to its left, shifting the larger ones.
+~~~table
+Étape|T || Step|T
+Départ|7 3 9 1 5 || Start|7 3 9 1 5
+i = 1, x = 3|**3 7** 9 1 5
+i = 2, x = 9|**3 7 9** 1 5
+i = 3, x = 1|**1 3 7 9** 5
+i = 4, x = 5|**1 3 5 7 9**
+~~~
+~~~algo
+Procédure Tri_Insertion(@ T : Tab, n : Entier)
+Début
+  Pour i de 1 à n - 1 Faire
+    x <- T[i]
+    j <- i
+    Tant que (j > 0) ET (T[j - 1] > x) Faire
+      T[j] <- T[j - 1]
+      j <- j - 1
+    Fin Tant que
+    T[j] <- x
+  Fin Pour
+Fin
+---
+=TDOL
+i, j, x|Entier
+~~~
+~~~py
+%test T = [7, 3, 9, 1, 5]; tri_insertion(T, 5); print(T)
+%out [1, 3, 5, 7, 9]
+def tri_insertion(T, n):
+    for i in range(1, n):
+        x = T[i]
+        j = i
+        while j > 0 and T[j - 1] > x:
+            T[j] = T[j - 1]
+            j = j - 1
+        T[j] = x
+~~~
+~~~warn
+Teste `j > 0` **avant** `T[j - 1]`. Dans l'autre ordre, on lirait T[-1]. || Test `j > 0` **before** `T[j - 1]`. The other way round you would read T[-1].
+~~~
+# 4. Comparer les trois méthodes || 4. Comparing the three methods
+~~~table
+Méthode|Déjà trié|Pire cas|À retenir || Method|Already sorted|Worst case|Remember
+Sélection|n² / 2 comparaisons|n² / 2|peu d'échanges : n - 1 au plus || Selection|n² / 2 comparisons|n² / 2|few swaps: at most n - 1
+Bulles|n - 1 comparaisons|n² / 2|s'arrête tôt si T est presque trié || Bubble|n - 1 comparisons|n² / 2|stops early when T is nearly sorted
+Insertion|n - 1 comparaisons|n² / 2|très bon sur un tableau presque trié || Insertion|n - 1 comparisons|n² / 2|very good on a nearly sorted array
+~~~
+~~~note
+- Ordre décroissant : inverser le sens de la comparaison entre éléments. || Decreasing order: reverse the comparison between elements.
+- Trier deux tableaux parallèles (noms et moyennes) : chaque échange se fait dans **les deux** tableaux. || Sorting two parallel arrays (names and averages): do every swap in **both** arrays.
+~~~
+
+@id 3si-algo-c4
+@kind cours
+@ch 4
+@min 35
+@title Les algorithmes de recherche || Searching algorithms
+@sum Recherche séquentielle et recherche dichotomique. || Linear search and binary search.
+~~~goal
+Chercher une valeur dans un tableau et utiliser l'ordre des éléments pour aller plus vite. || Look for a value in an array and use the ordering to go faster.
+~~~
+# 1. La recherche séquentielle || 1. Linear search
+On parcourt le tableau jusqu'à trouver x ou arriver à la fin. Elle marche sur **tout** tableau. || Scan the array until x is found or the end is reached. It works on **any** array.
+~~~algo
+Fonction Recherche_Seq(T : Tab, n, x : Entier) : Entier
+Début
+  i <- 0
+  Tant que (i < n) ET (T[i] != x) Faire
+    i <- i + 1
+  Fin Tant que
+  Si i < n Alors
+    Retourner i
+  Sinon
+    Retourner -1
+  Fin Si
+Fin
+---
+=TDOL
+i|Entier
+~~~
+~~~py
+%test print(recherche_seq([4, 8, 15, 16], 4, 15), recherche_seq([4, 8], 2, 9))
+%out 2 -1
+def recherche_seq(T, n, x):
+    i = 0
+    while i < n and T[i] != x:
+        i = i + 1
+    if i < n:
+        return i
+    else:
+        return -1
+~~~
+~~~warn
+L'ordre des tests compte : si `T[i] != x` était évalué d'abord, on lirait T[n], qui n'existe pas. || The order of the tests matters: if `T[i] != x` came first, you would read T[n], which does not exist.
+~~~
+# 2. La recherche dichotomique || 2. Binary search
+Elle exige un tableau **trié**. On compare x à l'élément du milieu : soit on l'a trouvé, soit on élimine la moitié du tableau. || It requires a **sorted** array. Compare x with the middle element: either it is found, or half the array is ruled out.
+~~~algo
+Fonction Dichotomie(T : Tab, n, x : Entier) : Booléen
+Début
+  g <- 0
+  d <- n - 1
+  trouve <- Faux
+  Répéter
+    m <- (g + d) DIV 2
+    Si T[m] = x Alors
+      trouve <- Vrai
+    Sinon Si T[m] < x Alors
+      g <- m + 1
+    Sinon
+      d <- m - 1
+    Fin Si
+  Jusqu'à trouve OU (g > d)
+  Retourner trouve
+Fin
+---
+=TDOL
+g, d, m|Entier
+trouve|Booléen
+~~~
+~~~py
+%test print(dichotomie([2, 5, 9, 14, 20, 27, 33, 41], 8, 27), dichotomie([2, 5, 9], 3, 6))
+%out True False
+def dichotomie(T, n, x):
+    g = 0
+    d = n - 1
+    trouve = False
+    while not trouve and g <= d:
+        m = (g + d) // 2
+        if T[m] == x:
+            trouve = True
+        elif T[m] < x:
+            g = m + 1
+        else:
+            d = m - 1
+    return trouve
+~~~
+**Trace** pour x = 27 dans 2, 5, 9, 14, 20, 27, 33, 41 : || **Trace** for x = 27 in 2, 5, 9, 14, 20, 27, 33, 41:
+~~~table
+g|d|m|T[m]|Décision || g|d|m|T[m]|Decision
+0|7|3|14|14 < 27 : g <- 4
+4|7|5|27|trouvé || 4|7|5|27|found
+~~~
+# 3. Le gain || 3. The gain
+Chaque étape divise la zone par 2. Pour un million d'éléments, la recherche séquentielle peut faire 1 000 000 de comparaisons ; la dichotomie en fait au plus **20**, car 2^{20} > 1 000 000. || Each step halves the search area. For a million elements, linear search may take 1,000,000 comparisons; binary search takes at most **20**, because 2^{20} > 1,000,000.
+~~~note
+- Tableau non trié : recherche séquentielle, ou trier d'abord si l'on fait beaucoup de recherches. || Unsorted array: linear search, or sort first if there will be many searches.
+- En dichotomie, m est déjà testé : on repart de m + 1 ou m - 1, jamais de m. || In binary search m is already tested: continue from m + 1 or m - 1, never m.
+~~~
+
+@id 3si-algo-c5
+@kind cours
+@ch 5
+@min 55
+@title Les algorithmes arithmétiques || Arithmetic algorithms
+@sum PGCD, nombres premiers, facteurs premiers, factorielle, conversions de bases. || GCD, primes, prime factors, factorial, base conversion.
+~~~goal
+Connaître les algorithmes classiques sur les entiers et savoir les réutiliser. || Know the classic integer algorithms and reuse them.
+~~~
+# 1. Le PGCD || 1. The GCD
+**Méthode d'Euclide** : PGCD(a, b) = PGCD(b, a MOD b), et PGCD(a, 0) = a. || **Euclid's method**: GCD(a, b) = GCD(b, a MOD b), and GCD(a, 0) = a.
+~~~algo
+Fonction PGCD(a, b : Entier) : Entier
+Début
+  Tant que b != 0 Faire
+    r <- a MOD b
+    a <- b
+    b <- r
+  Fin Tant que
+  Retourner a
+Fin
+---
+=TDOL
+r|Entier
+~~~
+~~~py
+%test print(pgcd(84, 36))
+%out 12
+def pgcd(a, b):
+    while b != 0:
+        r = a % b
+        a = b
+        b = r
+    return a
+~~~
+Trace de PGCD(84, 36) : (84, 36), puis (36, 12), puis (12, 0). Résultat : 12. || Trace of GCD(84, 36): (84, 36), then (36, 12), then (12, 0). Result: 12.
+Le PPCM s'en déduit : `PPCM(a, b) = a * b DIV PGCD(a, b)`. || The LCM follows: `PPCM(a, b) = a * b DIV PGCD(a, b)`.
+# 2. Les nombres premiers || 2. Prime numbers
+Un entier est premier s'il a exactement deux diviseurs : 1 et lui-même. Il suffit de tester les diviseurs jusqu'à √n. || An integer is prime if it has exactly two divisors: 1 and itself. It is enough to test divisors up to √n.
+~~~algo
+Fonction Premier(n : Entier) : Booléen
+Début
+  Si n < 2 Alors
+    Retourner Faux
+  Fin Si
+  d <- 2
+  Tant que (d * d <= n) ET (n MOD d != 0) Faire
+    d <- d + 1
+  Fin Tant que
+  Retourner d * d > n
+Fin
+---
+=TDOL
+d|Entier
+~~~
+~~~py
+%test print([k for k in range(30) if premier(k)])
+%out [2, 3, 5, 7, 11, 13, 17, 19, 23, 29]
+def premier(n):
+    if n < 2:
+        return False
+    d = 2
+    while d * d <= n and n % d != 0:
+        d = d + 1
+    return d * d > n
+~~~
+# 3. La décomposition en facteurs premiers || 3. Prime factorisation
+On divise n par d tant que c'est possible, puis on passe au diviseur suivant. **Exemple** : 60 = 2 × 2 × 3 × 5. || Divide n by d as long as possible, then move to the next divisor. **Example**: 60 = 2 × 2 × 3 × 5.
+~~~algo
+Fonction Facteurs(n : Entier) : Chaîne
+Début
+  ch <- ""
+  d <- 2
+  Tant que n > 1 Faire
+    Si n MOD d = 0 Alors
+      ch <- ch + "*" + Convch(d)
+      n <- n DIV d
+    Sinon
+      d <- d + 1
+    Fin Si
+  Fin Tant que
+  Retourner Effacer(ch, 0, 1)
+Fin
+---
+=TDOL
+ch|Chaîne
+d|Entier
+~~~
+~~~py
+%test print(facteurs(60), facteurs(97))
+%out 2*2*3*5 97
+def facteurs(n):
+    ch = ""
+    d = 2
+    while n > 1:
+        if n % d == 0:
+            ch = ch + "*" + str(d)
+            n = n // d
+        else:
+            d = d + 1
+    return ch[1:]
+~~~
+# 4. Factorielle et combinaison || 4. Factorial and combinations
+n! = 1 × 2 × … × n, avec 0! = 1. Le nombre de façons de choisir p éléments parmi n est `n! / (p! × (n - p)!)`. || n! = 1 × 2 × … × n, with 0! = 1. The number of ways to choose p items out of n is `n! / (p! × (n - p)!)`.
+~~~py
+%test print(fact(5), comb(5, 2))
+%out 120 10
+def fact(n):
+    f = 1
+    for i in range(2, n + 1):
+        f = f * i
+    return f
+
+def comb(n, p):
+    return fact(n) // (fact(p) * fact(n - p))
+~~~
+# 5. Les bases de numération || 5. Number bases
+~~~table
+Base|Chiffres|Exemple : 45 || Base|Digits|Example: 45
+10 (décimal)|0 à 9|45 || 10 (decimal)|0 to 9|45
+2 (binaire)|0 et 1|101101 || 2 (binary)|0 and 1|101101
+16 (hexadécimal)|0 à 9, A à F|2D || 16 (hexadecimal)|0 to 9, A to F|2D
+~~~
+**De la base 10 à la base b** : divisions successives par b, en lisant les restes de bas en haut. || **From base 10 to base b**: divide repeatedly by b and read the remainders from bottom to top.
+~~~algo
+Fonction Dec_Base(n, b : Entier) : Chaîne
+Début
+  C <- "0123456789ABCDEF"
+  ch <- ""
+  Répéter
+    ch <- C[n MOD b] + ch
+    n <- n DIV b
+  Jusqu'à n = 0
+  Retourner ch
+Fin
+---
+=TDOL
+C, ch|Chaîne
+~~~
+**De la base b à la base 10** : 101101_{2} = 1×2^{5} + 0×2^{4} + 1×2^{3} + 1×2^{2} + 0×2^{1} + 1×2^{0} = 45. || **From base b to base 10**: 101101_{2} = 1×2^{5} + 0×2^{4} + 1×2^{3} + 1×2^{2} + 0×2^{1} + 1×2^{0} = 45.
+~~~algo
+Fonction Base_Dec(ch : Chaîne, b : Entier) : Entier
+Début
+  C <- "0123456789ABCDEF"
+  s <- 0
+  Pour i de 0 à Long(ch) - 1 Faire
+    s <- s * b + Pos(ch[i], C)
+  Fin Pour
+  Retourner s
+Fin
+---
+=TDOL
+C|Chaîne
+s, i|Entier
+~~~
+~~~py
+%test print(dec_base(45, 2), dec_base(45, 16), base_dec("101101", 2), base_dec("2D", 16), dec_base(0, 2))
+%out 101101 2D 45 45 0
+C = "0123456789ABCDEF"
+
+def dec_base(n, b):
+    ch = ""
+    while True:
+        ch = C[n % b] + ch
+        n = n // b
+        if n == 0:
+            break
+    return ch
+
+def base_dec(ch, b):
+    s = 0
+    for i in range(len(ch)):
+        s = s * b + C.find(ch[i])
+    return s
+~~~
+~~~note
+- 0 et 1 ne sont pas premiers. || 0 and 1 are not prime.
+- De la base 2 à la base 16 : regrouper les bits par 4 depuis la droite. 10 1101 donne 2 D. || From base 2 to base 16: group the bits by 4 from the right. 10 1101 gives 2 D.
+~~~
+
+@id 3si-algo-s1
+@kind serie
+@ch 1
+@min 80
+@title Série 1 : modules et tableaux || Set 1: modules and arrays
+@sum Passage de paramètres, décalages, éclatement et fusion de tableaux. || Parameter passing, shifting, splitting and combining arrays.
+~~~goal
+Décomposer en modules et manipuler les indices sans dépasser les bornes. || Design modules and handle indices without going out of bounds.
+~~~
+#ex 1 : Valeur ou référence || Value or reference
+~~~algo
+Procédure P(a : Entier, @ b : Entier)
+Début
+  a <- a + 5
+  b <- a * 2
+Fin
+~~~
+Dans le programme principal, x = 1 et y = 4. Donner x et y après `P(x, y)`, puis après un second appel `P(y, x)`. || In the main program, x = 1 and y = 4. Give x and y after `P(x, y)`, then after a second call `P(y, x)`.
+#ex 2 : Pairs et impairs || Evens and odds
+Écrire une procédure qui répartit les n entiers de T dans deux tableaux : TP pour les pairs, TI pour les impairs, en gardant leur ordre, et qui donne la taille de chacun. || Write a procedure that splits the n integers of T into two arrays, TP for evens and TI for odds, keeping their order, and gives the size of each.
+#ex 3 : Sans doublons || No duplicates
+Écrire une procédure qui supprime les doublons d'un tableau en gardant la première apparition de chaque valeur, sans second tableau. **Exemple** : 4, 7, 4, 2, 7, 4 devient 4, 7, 2. || Write a procedure that removes duplicates from an array, keeping the first occurrence of each value, without a second array. **Example**: 4, 7, 4, 2, 7, 4 becomes 4, 7, 2.
+#ex 4 : Plus longue montée || Longest climb
+Un randonneur note l'altitude toutes les 10 minutes. Une montée est une suite de valeurs strictement croissantes. Écrire une fonction qui rend le nombre de relevés de la plus longue montée. **Exemple** : pour 300, 320, 310, 330, 350, 360, 340, elle rend 4 (310, 330, 350, 360). || A hiker records the altitude every 10 minutes. A climb is a run of strictly increasing values. Write a function that returns the number of readings in the longest climb. **Example**: for 300, 320, 310, 330, 350, 360, 340 it returns 4 (310, 330, 350, 360).
+@corr
+#ex 1
+Premier appel : a vaut 1 + 5 = 6 et b = 12. Donc **x = 1** (passé par valeur) et **y = 12** (par référence). || First call: a becomes 1 + 5 = 6 and b = 12. So **x = 1** (by value) and **y = 12** (by reference).
+Second appel P(y, x) : a = 12 + 5 = 17 et b = 34. Donc **y = 12** et **x = 34**. || Second call P(y, x): a = 12 + 5 = 17 and b = 34. So **y = 12** and **x = 34**.
+#ex 2
+~~~algo
+Procédure Repartir(T : Tab, n : Entier, @ TP, @ TI : Tab, @ np, @ ni : Entier)
+Début
+  np <- 0
+  ni <- 0
+  Pour i de 0 à n - 1 Faire
+    Si T[i] MOD 2 = 0 Alors
+      TP[np] <- T[i]
+      np <- np + 1
+    Sinon
+      TI[ni] <- T[i]
+      ni <- ni + 1
+    Fin Si
+  Fin Pour
+Fin
+---
+=TDOL
+i|Entier
+~~~
+~~~py
+%test A = [0]*5; B = [0]*5; print(repartir([4, 7, 2, 9, 6], 5, A, B), A, B)
+%out (3, 2) [4, 2, 6, 0, 0] [7, 9, 0, 0, 0]
+def repartir(T, n, TP, TI):
+    np = 0
+    ni = 0
+    for i in range(n):
+        if T[i] % 2 == 0:
+            TP[np] = T[i]
+            np = np + 1
+        else:
+            TI[ni] = T[i]
+            ni = ni + 1
+    return np, ni
+~~~
+`np` joue deux rôles : nombre d'éléments déjà placés et indice de la prochaine case libre. || `np` plays two roles: the number of elements placed so far and the index of the next free cell.
+#ex 3
+On garde T[i] s'il n'apparaît pas déjà parmi les m éléments conservés. || Keep T[i] if it does not already appear among the m kept elements.
+~~~algo
+Procédure SansDoublons(@ T : Tab, @ n : Entier)
+Début
+  m <- 0
+  Pour i de 0 à n - 1 Faire
+    j <- 0
+    Tant que (j < m) ET (T[j] != T[i]) Faire
+      j <- j + 1
+    Fin Tant que
+    Si j = m Alors
+      T[m] <- T[i]
+      m <- m + 1
+    Fin Si
+  Fin Pour
+  n <- m
+Fin
+---
+=TDOL
+i, j, m|Entier
+~~~
+~~~py
+%test T = [4, 7, 4, 2, 7, 4]; n = sans_doublons(T, 6); print(T[:n])
+%out [4, 7, 2]
+def sans_doublons(T, n):
+    m = 0
+    for i in range(n):
+        j = 0
+        while j < m and T[j] != T[i]:
+            j = j + 1
+        if j == m:
+            T[m] = T[i]
+            m = m + 1
+    return m
+~~~
+#ex 4
+~~~algo
+Fonction Montee(T : Tab, n : Entier) : Entier
+Début
+  max <- 1
+  lg <- 1
+  Pour i de 1 à n - 1 Faire
+    Si T[i] > T[i - 1] Alors
+      lg <- lg + 1
+    Sinon
+      lg <- 1
+    Fin Si
+    Si lg > max Alors
+      max <- lg
+    Fin Si
+  Fin Pour
+  Retourner max
+Fin
+---
+=TDOL
+i, lg, max|Entier
+~~~
+~~~py
+%test print(montee([300, 320, 310, 330, 350, 360, 340], 7), montee([1, 2, 3], 3))
+%out 4 3
+def montee(T, n):
+    maxi = 1
+    lg = 1
+    for i in range(1, n):
+        if T[i] > T[i - 1]:
+            lg = lg + 1
+        else:
+            lg = 1
+        if lg > maxi:
+            maxi = lg
+    return maxi
+~~~
+Le test sur max est **dans** la boucle : placé seulement dans le Sinon, il oublierait une montée qui se termine à la fin du tableau. || The max test is **inside** the loop: placed only in the Sinon branch, it would miss a climb that ends at the end of the array.
+
+@id 3si-algo-s2
+@kind serie
+@ch 2
+@min 80
+@title Série 2 : chaînes de caractères || Set 2: strings
+@sum Compression, anagrammes, validation d'une adresse, acronymes. || Compression, anagrams, address validation, acronyms.
+~~~goal
+Analyser du texte caractère par caractère et construire une nouvelle chaîne. || Analyse text character by character and build a new string.
+~~~
+#ex 1 : Trace || Trace
+~~~algo
+Fonction F(ch : Chaîne) : Chaîne
+Début
+  r <- ""
+  Pour i de 0 à Long(ch) - 1 Faire
+    Si i MOD 2 = 0 Alors
+      r <- ch[i] + r
+    Sinon
+      r <- r + ch[i]
+    Fin Si
+  Fin Pour
+  Retourner r
+Fin
+~~~
+Donner la valeur de r après chaque tour pour ch = "PYTHON". || Give the value of r after each pass for ch = "PYTHON".
+#ex 2 : Compression || Compression
+On compresse une chaîne en remplaçant chaque suite de lettres identiques par la lettre suivie du nombre de répétitions. **Exemple** : "AAABBC" donne "A3B2C1". Écrire la fonction `Compresser(ch)`. || A string is compressed by replacing each run of identical letters with the letter followed by how many times it repeats. **Example**: "AAABBC" gives "A3B2C1". Write `Compresser(ch)`.
+#ex 3 : Anagrammes || Anagrams
+Deux mots sont des anagrammes s'ils contiennent exactement les mêmes lettres, avec le même nombre d'apparitions : CHIEN et NICHE. Écrire une fonction booléenne qui le vérifie, sans trier. || Two words are anagrams if they contain exactly the same letters, the same number of times: CHIEN and NICHE. Write a Boolean function that checks this, without sorting.
+#ex 4 : Adresse électronique || Email address
+Pour ce club, une adresse est valide si elle contient un seul « @ », au moins 3 caractères avant lui, et si la partie qui suit se termine par « .tn » et compte au moins 5 caractères. Écrire la fonction `Valide(ad)`. || For this club, an address is valid if it contains exactly one "@", at least 3 characters before it, and if the part after it ends with ".tn" and has at least 5 characters. Write `Valide(ad)`.
+@corr
+#ex 1
+~~~table
+i|0|1|2|3|4|5
+ch[i]|P|Y|T|H|O|N
+r|P|PY|TPY|TPYH|OTPYH|OTPYHN
+~~~
+#ex 2
+~~~algo
+Fonction Compresser(ch : Chaîne) : Chaîne
+Début
+  r <- ""
+  i <- 0
+  Tant que i < Long(ch) Faire
+    nb <- 1
+    Tant que (i + nb < Long(ch)) ET (ch[i + nb] = ch[i]) Faire
+      nb <- nb + 1
+    Fin Tant que
+    r <- r + ch[i] + Convch(nb)
+    i <- i + nb
+  Fin Tant que
+  Retourner r
+Fin
+---
+=TDOL
+r|Chaîne
+i, nb|Entier
+~~~
+~~~py
+%test print(compresser("AAABBC"), compresser("Z"))
+%out A3B2C1 Z1
+def compresser(ch):
+    r = ""
+    i = 0
+    while i < len(ch):
+        nb = 1
+        while i + nb < len(ch) and ch[i + nb] == ch[i]:
+            nb = nb + 1
+        r = r + ch[i] + str(nb)
+        i = i + nb
+    return r
+~~~
+#ex 3
+On cherche chaque lettre du premier mot dans le second et on l'efface. Si une lettre est introuvable, ce ne sont pas des anagrammes. || Look for each letter of the first word in the second and erase it. If a letter cannot be found, they are not anagrams.
+~~~algo
+Fonction Anagrammes(a, b : Chaîne) : Booléen
+Début
+  Si Long(a) != Long(b) Alors
+    Retourner Faux
+  Fin Si
+  i <- 0
+  ok <- Vrai
+  Tant que (i < Long(a)) ET ok Faire
+    p <- Pos(a[i], b)
+    Si p = -1 Alors
+      ok <- Faux
+    Sinon
+      b <- Effacer(b, p, p + 1)
+    Fin Si
+    i <- i + 1
+  Fin Tant que
+  Retourner ok
+Fin
+---
+=TDOL
+i, p|Entier
+ok|Booléen
+~~~
+~~~py
+%test print(anagrammes("CHIEN", "NICHE"), anagrammes("AAB", "ABB"))
+%out True False
+def anagrammes(a, b):
+    if len(a) != len(b):
+        return False
+    i = 0
+    ok = True
+    while i < len(a) and ok:
+        p = b.find(a[i])
+        if p == -1:
+            ok = False
+        else:
+            b = b[:p] + b[p + 1:]
+        i = i + 1
+    return ok
+~~~
+#ex 4
+Il y a un seul « @ » si, après avoir retiré le premier, on n'en trouve plus. || There is a single "@" if none is left after removing the first one.
+~~~algo
+Fonction Valide(ad : Chaîne) : Booléen
+Début
+  p <- Pos("@", ad)
+  Si p < 3 Alors
+    Retourner Faux
+  Fin Si
+  s <- Sous_chaîne(ad, p + 1, Long(ad))
+  n <- Long(s)
+  Retourner (Pos("@", s) = -1) ET (n >= 5) ET (Sous_chaîne(s, n - 3, n) = ".tn")
+Fin
+---
+=TDOL
+p, n|Entier
+s|Chaîne
+~~~
+~~~py
+%test print(valide("amal@club.tn"), valide("a@b.tn"), valide("ali@x@club.tn"), valide("sami.tn"))
+%out True False False False
+def valide(ad):
+    p = ad.find("@")
+    if p < 3:
+        return False
+    s = ad[p + 1:]
+    n = len(s)
+    return s.find("@") == -1 and n >= 5 and s[n - 3:n] == ".tn"
+~~~
+Si « @ » est absent, p = -1, donc p < 3 : le cas est déjà traité. || If "@" is missing, p = -1, so p < 3: that case is already covered.
+
+@id 3si-algo-s3
+@kind serie
+@ch 3
+@min 90
+@title Série 3 : tris || Set 3: sorting
+@sum Traces, tri selon un critère, tableaux parallèles, tri par comptage. || Traces, sorting by criterion, parallel arrays, counting sort.
+~~~goal
+Tracer un tri et l'adapter à un critère nouveau. || Trace a sort and adapt it to a new criterion.
+~~~
+#ex 1 : Reconnaître || Recognise
+Voici les états successifs d'un tableau pendant un tri. Pour chaque cas, nommer la méthode et justifier. || Here are successive states of an array being sorted. In each case, name the method and justify.
+~~~table
+Cas A|Cas B || Case A|Case B
+6 2 8 4 1|6 2 8 4 1
+2 6 8 4 1|1 2 8 4 6
+2 6 8 4 1|1 2 8 4 6
+2 4 6 8 1|1 2 4 8 6
+1 2 4 6 8|1 2 4 6 8
+~~~
+#ex 2 : Classement || Ranking
+Les tableaux NOM et MOY contiennent les noms et les moyennes de n élèves. Écrire une procédure qui trie les élèves par moyenne **décroissante** ; en cas d'égalité, par ordre alphabétique. || Arrays NOM and MOY hold the names and averages of n students. Write a procedure that sorts students by **decreasing** average, and alphabetically in case of a tie.
+#ex 3 : Tri par longueur || Sorting by length
+Trier par insertion un tableau de n mots selon leur longueur croissante. Que devient l'ordre de deux mots de même longueur ? || Use insertion sort to sort an array of n words by increasing length. What happens to the order of two words of the same length?
+#ex 4 : Tri par comptage || Counting sort
+Un tableau contient n notes entières entre 0 et 20. Proposer une méthode qui le trie **sans comparer** deux éléments entre eux. || An array holds n integer marks from 0 to 20. Suggest a method that sorts it **without comparing** two elements with each other.
+@corr
+#ex 1
+**Cas A : insertion.** Les premiers éléments sont triés entre eux à chaque étape, mais ce ne sont pas encore les plus petits : 1 n'arrive en tête qu'à la fin. || **Case A: insertion.** The first elements are sorted among themselves at each step but are not yet the smallest: 1 only reaches the front at the end.
+**Cas B : sélection.** À chaque étape, le minimum du reste est échangé avec la case i : 1 prend la place de 6 dès le premier tour. || **Case B: selection.** At each step the minimum of the rest is swapped with cell i: 1 takes the place of 6 on the first pass.
+#ex 2
+~~~algo
+Procédure Classer(@ NOM : Tab1, @ MOY : Tab2, n : Entier)
+Début
+  Pour i de 0 à n - 2 Faire
+    p <- i
+    Pour j de i + 1 à n - 1 Faire
+      Si (MOY[j] > MOY[p]) OU ((MOY[j] = MOY[p]) ET (NOM[j] < NOM[p])) Alors
+        p <- j
+      Fin Si
+    Fin Pour
+    Permuter1(NOM[i], NOM[p])
+    Permuter2(MOY[i], MOY[p])
+  Fin Pour
+Fin
+---
+=TDOL
+i, j, p|Entier
+Permuter1|Procédure
+Permuter2|Procédure
+~~~
+~~~py
+%test N = ["Sami", "Ines", "Amal"]; M = [12, 15, 12]; classer(N, M, 3); print(N, M)
+%out ['Ines', 'Amal', 'Sami'] [15, 12, 12]
+def classer(NOM, MOY, n):
+    for i in range(n - 1):
+        p = i
+        for j in range(i + 1, n):
+            if MOY[j] > MOY[p] or (MOY[j] == MOY[p] and NOM[j] < NOM[p]):
+                p = j
+        NOM[i], NOM[p] = NOM[p], NOM[i]
+        MOY[i], MOY[p] = MOY[p], MOY[i]
+~~~
+Deux procédures d'échange sont nécessaires en algorithmique, car les types (chaîne, réel) sont différents. || Two swap procedures are needed in the algorithm because the types (string, real) differ.
+#ex 3
+~~~algo
+Procédure TriLongueur(@ T : Tab, n : Entier)
+Début
+  Pour i de 1 à n - 1 Faire
+    x <- T[i]
+    j <- i
+    Tant que (j > 0) ET (Long(T[j - 1]) > Long(x)) Faire
+      T[j] <- T[j - 1]
+      j <- j - 1
+    Fin Tant que
+    T[j] <- x
+  Fin Pour
+Fin
+---
+=TDOL
+i, j|Entier
+x|Chaîne
+~~~
+~~~py
+%test T = ["nuage", "mer", "vent", "sel"]; tri_longueur(T, 4); print(T)
+%out ['mer', 'sel', 'vent', 'nuage']
+def tri_longueur(T, n):
+    for i in range(1, n):
+        x = T[i]
+        j = i
+        while j > 0 and len(T[j - 1]) > len(x):
+            T[j] = T[j - 1]
+            j = j - 1
+        T[j] = x
+~~~
+Leur ordre de départ est **conservé** (« mer » reste avant « sel »), car on ne décale que les mots strictement plus longs. On dit que le tri est stable. || Their original order is **kept** ("mer" stays before "sel") because only strictly longer words are shifted. The sort is said to be stable.
+#ex 4
+On compte les apparitions de chaque note, puis on réécrit le tableau. || Count how often each mark appears, then rewrite the array.
+~~~algo
+Procédure TriComptage(@ T : Tab, n : Entier)
+Début
+  Pour v de 0 à 20 Faire
+    F[v] <- 0
+  Fin Pour
+  Pour i de 0 à n - 1 Faire
+    F[T[i]] <- F[T[i]] + 1
+  Fin Pour
+  k <- 0
+  Pour v de 0 à 20 Faire
+    Pour j de 1 à F[v] Faire
+      T[k] <- v
+      k <- k + 1
+    Fin Pour
+  Fin Pour
+Fin
+---
+=TDOL
+i, j, k, v|Entier
+F|Tab
+~~~
+~~~py
+%test T = [12, 5, 20, 5, 0]; tri_comptage(T, 5); print(T)
+%out [0, 5, 5, 12, 20]
+def tri_comptage(T, n):
+    F = [0] * 21
+    for i in range(n):
+        F[T[i]] = F[T[i]] + 1
+    k = 0
+    for v in range(21):
+        for j in range(F[v]):
+            T[k] = v
+            k = k + 1
+~~~
+
+@id 3si-algo-s4
+@kind serie
+@ch 4
+@min 60
+@title Série 4 : recherche || Set 4: searching
+@sum Dichotomie tracée, première occurrence, devinette, insertion ordonnée. || Traced binary search, first occurrence, guessing game, ordered insertion.
+~~~goal
+Utiliser l'ordre d'un tableau pour chercher vite. || Use an array's ordering to search quickly.
+~~~
+#ex 1 : Trace || Trace
+T = 3, 8, 12, 19, 25, 31, 46, 58, 60, 77. Donner g, d, m et T[m] à chaque étape de la dichotomie pour x = 46, puis pour x = 20. || T = 3, 8, 12, 19, 25, 31, 46, 58, 60, 77. Give g, d, m and T[m] at each step of the binary search for x = 46, then for x = 20.
+#ex 2 : Première occurrence || First occurrence
+T est trié en ordre croissant et peut contenir des doublons. Écrire une fonction qui rend, par dichotomie, l'indice de la **première** apparition de x, ou -1. || T is sorted in increasing order and may contain duplicates. Write a function that uses binary search to return the index of the **first** occurrence of x, or -1.
+#ex 3 : Le juste nombre || Guess the number
+L'ordinateur choisit un entier entre 1 et 100. Le joueur propose des valeurs ; le programme répond « Plus grand », « Plus petit » ou « Gagné en k essais ». || The computer picks an integer from 1 to 100. The player makes guesses; the program answers "Plus grand", "Plus petit" or "Gagné en k essais".
+a) Écrire le programme Python. || Write the Python program.
+b) Quelle stratégie garantit de gagner en 7 essais au plus ? || Which strategy guarantees a win in at most 7 guesses?
+@corr
+#ex 1
+~~~table
+x = 46|g|d|m|T[m]
+1|0|9|4|25
+2|5|9|7|58
+3|5|6|5|31
+4|6|6|6|46 : trouvé || 4|6|6|6|46: found
+~~~
+~~~table
+x = 20|g|d|m|T[m]
+1|0|9|4|25
+2|0|3|1|8
+3|2|3|2|12
+4|3|3|3|19
+fin|4|3|-|g > d : absent || end|4|3|-|g > d: not present
+~~~
+#ex 2
+Quand on trouve x, on mémorise l'indice et on **continue à gauche**. || When x is found, remember the index and **keep searching on the left**.
+~~~algo
+Fonction Premiere(T : Tab, n, x : Entier) : Entier
+Début
+  g <- 0
+  d <- n - 1
+  r <- -1
+  Tant que g <= d Faire
+    m <- (g + d) DIV 2
+    Si T[m] = x Alors
+      r <- m
+      d <- m - 1
+    Sinon Si T[m] < x Alors
+      g <- m + 1
+    Sinon
+      d <- m - 1
+    Fin Si
+  Fin Tant que
+  Retourner r
+Fin
+---
+=TDOL
+g, d, m, r|Entier
+~~~
+~~~py
+%test print(premiere([2, 5, 5, 5, 9], 5, 5), premiere([1, 3], 2, 2))
+%out 1 -1
+def premiere(T, n, x):
+    g = 0
+    d = n - 1
+    r = -1
+    while g <= d:
+        m = (g + d) // 2
+        if T[m] == x:
+            r = m
+            d = m - 1
+        elif T[m] < x:
+            g = m + 1
+        else:
+            d = m - 1
+    return r
+~~~
+#ex 3
+a) Programme : || Program:
+~~~py
+%skip
+from random import randint
+
+secret = randint(1, 100)
+k = 0
+while True:
+    p = int(input("Proposition : "))
+    k = k + 1
+    if p < secret:
+        print("Plus grand")
+    elif p > secret:
+        print("Plus petit")
+    else:
+        break
+print("Gagné en", k, "essais")
+~~~
+b) Proposer toujours le milieu de l'intervalle restant : c'est la dichotomie. 2^{7} = 128 > 100, donc 7 essais suffisent. || Always propose the middle of the remaining interval: that is binary search. 2^{7} = 128 > 100, so 7 guesses are enough.
+
+@id 3si-algo-s5
+@kind serie
+@ch 5
+@min 90
+@title Série 5 : arithmétique || Set 5: arithmetic
+@sum Diviseurs, nombres parfaits et amis, fractions, conversions. || Divisors, perfect and amicable numbers, fractions, conversions.
+~~~goal
+Réutiliser les algorithmes classiques dans des problèmes nouveaux. || Reuse the classic algorithms in new problems.
+~~~
+#ex 1 : À la main || By hand
+1) Calculer PGCD(252, 90) par la méthode d'Euclide, en donnant chaque étape. || Compute GCD(252, 90) with Euclid's method, showing each step.
+2) Convertir 173 en base 2, puis en base 16. || Convert 173 to base 2, then to base 16.
+3) Convertir 1F4_{16} en base 10. || Convert 1F4_{16} to base 10.
+#ex 2 : Nombres amis || Amicable numbers
+Deux entiers a et b sont amis si la somme des diviseurs de a (sauf a) est égale à b, et inversement. Écrire une fonction `SomDiv(n)`, puis un programme qui affiche les couples d'amis inférieurs à 2000. || Two integers a and b are amicable if the sum of the divisors of a (except a) equals b, and vice versa. Write a function `SomDiv(n)`, then a program that displays the amicable pairs below 2000.
+#ex 3 : Fraction irréductible || Irreducible fraction
+Saisir une fraction sous la forme "a/b" (chaîne valide, b non nul) et afficher sa forme irréductible. **Exemple** : "84/36" donne "7/3". || Read a fraction written "a/b" (a valid string, b non-zero) and display its irreducible form. **Example**: "84/36" gives "7/3".
+#ex 4 : Goldbach
+Tout entier pair supérieur à 2 semble être la somme de deux nombres premiers. Saisir un entier pair n entre 4 et 1000 et afficher **toutes** ses décompositions a + b avec a ≤ b. **Exemple** : 22 = 3 + 19 = 5 + 17 = 11 + 11. || Every even integer above 2 seems to be the sum of two primes. Read an even integer n from 4 to 1000 and display **all** its decompositions a + b with a ≤ b. **Example**: 22 = 3 + 19 = 5 + 17 = 11 + 11.
+@corr
+#ex 1
+1) 252 MOD 90 = 72 ; 90 MOD 72 = 18 ; 72 MOD 18 = 0. PGCD = **18**. || 252 MOD 90 = 72; 90 MOD 72 = 18; 72 MOD 18 = 0. GCD = **18**.
+2) 173 = **10101101**_{2}. En groupant par 4 : 1010 1101, soit **AD**_{16}. || 173 = **10101101**_{2}. Grouping by 4: 1010 1101, that is **AD**_{16}.
+3) 1 × 256 + 15 × 16 + 4 = **500**.
+#ex 2
+~~~algo
+Fonction SomDiv(n : Entier) : Entier
+Début
+  s <- 0
+  Pour d de 1 à n DIV 2 Faire
+    Si n MOD d = 0 Alors
+      s <- s + d
+    Fin Si
+  Fin Pour
+  Retourner s
+Fin
+---
+=TDOL
+s, d|Entier
+~~~
+~~~algo
+Algorithme Amis
+Début
+  Pour a de 2 à 1999 Faire
+    b <- SomDiv(a)
+    Si (b > a) ET (b < 2000) Alors
+      Si SomDiv(b) = a Alors
+        Écrire(a, " et ", b)
+      Fin Si
+    Fin Si
+  Fin Pour
+Fin
+---
+=TDOG
+a, b|Entier
+SomDiv|Fonction
+~~~
+~~~py
+%out 220 et 284|1184 et 1210
+def som_div(n):
+    s = 0
+    for d in range(1, n // 2 + 1):
+        if n % d == 0:
+            s = s + d
+    return s
+
+for a in range(2, 2000):
+    b = som_div(a)
+    if a < b < 2000 and som_div(b) == a:
+        print(a, "et", b)
+~~~
+La condition b > a évite d'afficher chaque couple deux fois et écarte les nombres parfaits, qui sont leurs propres amis. || The condition b > a avoids showing each pair twice and rules out perfect numbers, which are their own friends.
+#ex 3
+~~~algo
+Algorithme Fraction
+Début
+  Lire(f)
+  p <- Pos("/", f)
+  a <- Valeur(Sous_chaîne(f, 0, p))
+  b <- Valeur(Sous_chaîne(f, p + 1, Long(f)))
+  d <- PGCD(a, b)
+  Écrire(a DIV d, "/", b DIV d)
+Fin
+---
+=TDOG
+f|Chaîne
+p, a, b, d|Entier
+PGCD|Fonction
+~~~
+~~~py
+%in 84/36
+%out 7/3
+def pgcd(a, b):
+    while b != 0:
+        a, b = b, a % b
+    return a
+
+f = input("Fraction : ")
+p = f.find("/")
+a = int(f[:p])
+b = int(f[p + 1:])
+d = pgcd(a, b)
+print(str(a // d) + "/" + str(b // d))
+~~~
+#ex 4
+~~~py
+%in 7|22
+%out 22 = 3 + 19|22 = 5 + 17|22 = 11 + 11
+def premier(n):
+    if n < 2:
+        return False
+    d = 2
+    while d * d <= n and n % d != 0:
+        d = d + 1
+    return d * d > n
+
+while True:
+    n = int(input("n pair (4..1000) : "))
+    if 4 <= n <= 1000 and n % 2 == 0:
+        break
+for a in range(2, n // 2 + 1):
+    if premier(a) and premier(n - a):
+        print(n, "=", a, "+", n - a)
+~~~
+~~~algo
+Pour a de 2 à n DIV 2 Faire
+  Si Premier(a) ET Premier(n - a) Alors
+    Écrire(n, " = ", a, " + ", n - a)
+  Fin Si
+Fin Pour
+~~~
+
+@id 3si-algo-dc1
+@kind exam
+@no DC1
+@term 1
+@min 60
+@title Devoir de contrôle n°1 || Test 1
+@sum Paramètres, trace, tableaux et chaînes. || Parameters, trace, arrays and strings.
+#ex 1 5
+Soit le programme principal et la procédure suivants : || Consider this main program and procedure:
+~~~algo
+Algorithme Test
+Début
+  a <- 2
+  b <- 5
+  Q(a, b)
+  Écrire(a, " ", b)
+  Q(b, a)
+  Écrire(a, " ", b)
+Fin
+---
+=TDOG
+a, b|Entier
+Q|Procédure
+~~~
+~~~algo
+Procédure Q(@ x : Entier, y : Entier)
+Début
+  y <- y - 1
+  x <- x * y
+Fin
+~~~
+1) Qu'affiche ce programme ? Justifier par une trace. (3 pts) || What does this program display? Justify with a trace. (3 marks)
+..4
+2) Peut-on transformer Q en fonction ? Si oui, écrire cette fonction et le nouvel appel. (2 pts) || Can Q be turned into a function? If so, write the function and the new call. (2 marks)
+..5
+#ex 2 5
+Écrire une fonction `Alternance(T, n)` qui vérifie si les valeurs de T alternent pair et impair. L'arrêt doit se faire dès la première anomalie. **Exemple** : 4, 7, 2, 9 : Vrai ; 4, 7, 9, 2 : Faux. || Write a function `Alternance(T, n)` that checks whether the values of T alternate between even and odd. It must stop at the first anomaly. **Example**: 4, 7, 2, 9: Vrai; 4, 7, 9, 2: Faux.
+..8
+#ex 3 10 : Messages codés || Coded messages
+Un message formé de lettres majuscules est codé à l'aide d'un tableau C de clés, où chaque clé est un entier entre 1 et 9. La lettre d'indice i est avancée de C[i MOD nc] rangs dans l'alphabet (après Z, on revient à A). nc est le nombre de clés, 2 ≤ nc ≤ 5. || A message made of capital letters is encoded with an array C of keys, each an integer from 1 to 9. The letter at index i moves forward C[i MOD nc] places in the alphabet (after Z, back to A). nc is the number of keys, 2 ≤ nc ≤ 5.
+**Exemple** : message "TUNIS" et clés 2, 5 : T+2 = V, U+5 = Z, N+2 = P, I+5 = N, S+2 = U. Résultat : "VZPNU". || **Example**: message "TUNIS" and keys 2, 5: T+2 = V, U+5 = Z, N+2 = P, I+5 = N, S+2 = U. Result: "VZPNU".
+1) Coder "ZOO" avec les clés 3, 1. (1 pt) || Encode "ZOO" with keys 3, 1. (1 mark)
+2) Écrire le programme principal décomposé en modules, avec TDNT et TDOG. Il saisit le message et les clés, puis affiche le message codé. (3 pts) || Write the main program split into modules, with TDNT and TDOG. It reads the message and the keys, then displays the encoded message. (3 marks)
+3) Écrire l'algorithme de chaque module. (6 pts) || Write each module's algorithm. (6 marks)
+..14
+@corr
+#ex 1 5
+1) Trace : || Trace:
+- `Q(a, b)` : x désigne a, y est une copie de b. y = 5 - 1 = 4, x = 2 × 4 = 8. Affichage : **8 5**. || `Q(a, b)`: x refers to a, y is a copy of b. y = 5 - 1 = 4, x = 2 × 4 = 8. Output: **8 5**.
+- `Q(b, a)` : x désigne b, y est une copie de a. y = 8 - 1 = 7, x = 5 × 7 = 35. Affichage : **8 35**. || `Q(b, a)`: x refers to b, y is a copy of a. y = 8 - 1 = 7, x = 5 × 7 = 35. Output: **8 35**.
+2) Oui, car Q ne produit qu'un seul résultat simple. || Yes, because Q produces only one simple result.
+~~~algo
+Fonction Q(x, y : Entier) : Entier
+Début
+  Retourner x * (y - 1)
+Fin
+~~~
+Nouvel appel : `a <- Q(a, b)`. || New call: `a <- Q(a, b)`.
+~~~py
+%out 8 5|8 35
+def q(x, y):
+    return x * (y - 1)
+
+a, b = 2, 5
+a = q(a, b)
+print(a, b)
+b = q(b, a)
+print(a, b)
+~~~
+#ex 2 5
+Deux voisins sont de parités différentes si leur somme est impaire. || Two neighbours have different parity if their sum is odd.
+~~~algo
+Fonction Alternance(T : Tab, n : Entier) : Booléen
+Début
+  i <- 0
+  Tant que (i < n - 1) ET ((T[i] + T[i + 1]) MOD 2 = 1) Faire
+    i <- i + 1
+  Fin Tant que
+  Retourner i = n - 1
+Fin
+---
+=TDOL
+i|Entier
+~~~
+~~~py
+%test print(alternance([4, 7, 2, 9], 4), alternance([4, 7, 9, 2], 4))
+%out True False
+def alternance(T, n):
+    i = 0
+    while i < n - 1 and (T[i] + T[i + 1]) % 2 == 1:
+        i = i + 1
+    return i == n - 1
+~~~
+#ex 3 10
+1) Z+3 = C, O+1 = P, O+3 = R : **"CPR"**. || Z+3 = C, O+1 = P, O+3 = R: **"CPR"**.
+2) Programme principal : || Main program:
+~~~algo
+Algorithme Codage
+Début
+  SaisirMessage(ch)
+  SaisirCles(C, nc)
+  Écrire(Coder(ch, C, nc))
+Fin
+---
+=TDNT
+Tab = Tableau de 5 entiers
+=TDOG
+ch|Chaîne
+C|Tab
+nc|Entier
+SaisirMessage|Procédure
+SaisirCles|Procédure
+Coder|Fonction
+~~~
+3) Modules : || Modules:
+~~~algo
+Fonction Majuscules(ch : Chaîne) : Booléen
+Début
+  i <- 0
+  Tant que (i < Long(ch)) ET (ch[i] >= "A") ET (ch[i] <= "Z") Faire
+    i <- i + 1
+  Fin Tant que
+  Retourner (ch != "") ET (i = Long(ch))
+Fin
+---
+=TDOL
+i|Entier
+~~~
+~~~algo
+Procédure SaisirMessage(@ ch : Chaîne)
+Début
+  Répéter
+    Lire(ch)
+  Jusqu'à Majuscules(ch)
+Fin
+---
+=TDOL
+Majuscules|Fonction
+~~~
+~~~algo
+Procédure SaisirCles(@ C : Tab, @ nc : Entier)
+Début
+  Répéter
+    Lire(nc)
+  Jusqu'à (nc >= 2) ET (nc <= 5)
+  Pour i de 0 à nc - 1 Faire
+    Répéter
+      Lire(C[i])
+    Jusqu'à (C[i] >= 1) ET (C[i] <= 9)
+  Fin Pour
+Fin
+---
+=TDOL
+i|Entier
+~~~
+~~~algo
+Fonction Coder(ch : Chaîne, C : Tab, nc : Entier) : Chaîne
+Début
+  r <- ""
+  Pour i de 0 à Long(ch) - 1 Faire
+    rang <- (Ord(ch[i]) - 65 + C[i MOD nc]) MOD 26
+    r <- r + Chr(65 + rang)
+  Fin Pour
+  Retourner r
+Fin
+---
+=TDOL
+r|Chaîne
+i, rang|Entier
+~~~
+~~~py
+%test print(coder("TUNIS", [2, 5], 2), coder("ZOO", [3, 1], 2))
+%out VZPNU CPR
+def coder(ch, C, nc):
+    r = ""
+    for i in range(len(ch)):
+        rang = (ord(ch[i]) - 65 + C[i % nc]) % 26
+        r = r + chr(65 + rang)
+    return r
+~~~
+
+@id 3si-algo-ds1
+@kind exam
+@no DS1
+@term 1
+@min 120
+@title Devoir de synthèse n°1 || End-of-term exam 1
+@sum Tri à compléter, fonction inconnue, problème de classement sportif. || Sort to complete, unknown function, a sports ranking problem.
+#ex 1 4
+Pour chaque affirmation, écrire V (vrai) ou F (faux) et corriger celles qui sont fausses. || For each statement write V (true) or F (false) and correct the false ones.
+[ ] Le tri à bulles s'arrête dès qu'un passage ne fait aucun échange. || Bubble sort stops as soon as a pass makes no swap.
+[ ] Le tri par sélection fait moins de comparaisons si le tableau est déjà trié. || Selection sort makes fewer comparisons if the array is already sorted.
+[ ] La recherche dichotomique marche sur un tableau trié en ordre décroissant si l'on adapte les comparaisons. || Binary search works on an array sorted in decreasing order if the comparisons are adapted.
+[ ] Dans le tri par insertion, après le tour i = 2, les trois plus petits éléments sont à leur place définitive. || In insertion sort, after pass i = 2, the three smallest elements are in their final place.
+..3
+#ex 2 6
+~~~algo
+Procédure Tri(@ T : Tab, n : Entier)
+Début
+  g <- 0
+  d <- n - 1
+  Tant que g < d Faire
+    Pour i de g à d - 1 Faire
+      Si T[i] > T[i + 1] Alors
+        Permuter(T[i], T[i + 1])
+      Fin Si
+    Fin Pour
+    d <- d - 1
+    Pour i de d à g + 1 (pas = -1) Faire
+      Si T[i] < T[i - 1] Alors
+        Permuter(T[i], T[i - 1])
+      Fin Si
+    Fin Pour
+    g <- g + 1
+  Fin Tant que
+Fin
+~~~
+1) Donner le contenu de T après **chacune** des deux boucles Pour, à chaque tour, pour T = 5, 1, 4, 2, 3. (3 pts) || Give the contents of T after **each** of the two Pour loops, on every pass, for T = 5, 1, 4, 2, 3. (3 marks)
+..4
+2) De quel tri vu en cours cette méthode est-elle une variante ? Quelle est la différence ? (1,5 pt) || Which sort from the course is this method a variant of? What is the difference? (1.5 marks)
+..2
+3) Que faut-il ajouter pour que l'algorithme s'arrête dès que T est trié ? (1,5 pt) || What must be added so that the algorithm stops as soon as T is sorted? (1.5 marks)
+..4
+#ex 3 10 : Championnat || League table
+Une équipe a un nom, un nombre de points et une différence de buts. On les range dans trois tableaux parallèles : NOM, PTS et DIFF, pour n équipes (4 ≤ n ≤ 16). || A team has a name, a points total and a goal difference. They are stored in three parallel arrays NOM, PTS and DIFF, for n teams (4 ≤ n ≤ 16).
+Les résultats sont dans un tableau M de chaînes au format `"i-j:a-b"` : l'équipe d'indice i a reçu l'équipe d'indice j et le score est a à b. Les indices et les scores comptent un ou deux chiffres. || The results are in an array M of strings in the form `"i-j:a-b"`: the team at index i hosted the team at index j and the score was a to b. Indices and scores have one or two digits.
+Une victoire rapporte 3 points, un match nul 1 point, une défaite 0. || A win earns 3 points, a draw 1, a loss 0.
+**Exemple** : `"0-2:3-1"` ajoute 3 points et +2 à l'équipe 0, et -2 à l'équipe 2. || **Example**: `"0-2:3-1"` adds 3 points and +2 to team 0, and -2 to team 2.
+1) Écrire un module `Decouper(m, i, j, a, b)` qui extrait les quatre entiers d'un résultat. (3 pts) || Write a module `Decouper(m, i, j, a, b)` that extracts the four integers of a result. (3 marks)
+2) Écrire un module qui calcule PTS et DIFF à partir des nm résultats de M. (3,5 pts) || Write a module that computes PTS and DIFF from the nm results in M. (3.5 marks)
+3) Écrire un module qui trie les équipes par points décroissants, puis par différence de buts décroissante. (3,5 pts) || Write a module that sorts the teams by decreasing points, then by decreasing goal difference. (3.5 marks)
+..16
+@corr
+#ex 1 4
+1) **V**. Aucun échange signifie que chaque élément est inférieur ou égal au suivant. || **V**. No swap means each element is less than or equal to the next.
+2) **F**. Il fait toujours n(n - 1)/2 comparaisons ; seul le nombre d'échanges diminue. || **F**. It always makes n(n - 1)/2 comparisons; only the number of swaps drops.
+3) **V**. Il suffit d'inverser le test `T[m] < x`. || **V**. Just reverse the test `T[m] < x`.
+4) **F**. Les trois premiers éléments sont triés entre eux, mais un plus petit peut encore arriver. || **F**. The first three elements are sorted among themselves, but a smaller one may still arrive.
+#ex 2 6
+1) Trace : || Trace:
+~~~table
+Tour|g|d|Après la boucle aller|Après la boucle retour || Pass|g|d|After the forward loop|After the backward loop
+1|0|4|1 4 2 3 5|1 2 4 3 5
+2|1|3|1 2 3 4 5|1 2 3 4 5
+~~~
+Ensuite g = 2 et d = 2 : arrêt. || Then g = 2 and d = 2: stop.
+~~~py
+%test T = [5, 1, 4, 2, 3]; tri(T, 5); print(T)
+%out [1, 4, 2, 3, 5]|[1, 2, 4, 3, 5]|[1, 2, 3, 4, 5]
+def tri(T, n):
+    g = 0
+    d = n - 1
+    while g < d:
+        for i in range(g, d):
+            if T[i] > T[i + 1]:
+                T[i], T[i + 1] = T[i + 1], T[i]
+        print(T)
+        d = d - 1
+        for i in range(d, g, -1):
+            if T[i] < T[i - 1]:
+                T[i], T[i - 1] = T[i - 1], T[i]
+        print(T)
+        g = g + 1
+~~~
+2) Le **tri à bulles**. Ici on parcourt le tableau dans les deux sens : l'aller place le plus grand à droite, le retour place le plus petit à gauche. || **Bubble sort**. Here the array is scanned both ways: the forward pass puts the largest on the right, the backward pass puts the smallest on the left.
+3) Un booléen `ech` mis à Faux au début de chaque tour et à Vrai à chaque échange ; la condition devient `Tant que (g < d) ET ech`, avec `ech <- Vrai` avant la boucle. || A Boolean `ech` set to Faux at the start of each pass and to Vrai on each swap; the condition becomes `Tant que (g < d) ET ech`, with `ech <- Vrai` before the loop.
+#ex 3 10
+1) On cherche les séparateurs et on efface au fur et à mesure. || Look for the separators and erase as you go.
+~~~algo
+Procédure Decouper(m : Chaîne, @ i, @ j, @ a, @ b : Entier)
+Début
+  p <- Pos("-", m)
+  i <- Valeur(Sous_chaîne(m, 0, p))
+  m <- Effacer(m, 0, p + 1)
+  p <- Pos(":", m)
+  j <- Valeur(Sous_chaîne(m, 0, p))
+  m <- Effacer(m, 0, p + 1)
+  p <- Pos("-", m)
+  a <- Valeur(Sous_chaîne(m, 0, p))
+  b <- Valeur(Sous_chaîne(m, p + 1, Long(m)))
+Fin
+---
+=TDOL
+p|Entier
+~~~
+2) Calcul des points : || Computing the points:
+~~~algo
+Procédure Calculer(M : Tab1, nm, n : Entier, @ PTS, @ DIFF : Tab2)
+Début
+  Pour k de 0 à n - 1 Faire
+    PTS[k] <- 0
+    DIFF[k] <- 0
+  Fin Pour
+  Pour k de 0 à nm - 1 Faire
+    Decouper(M[k], i, j, a, b)
+    DIFF[i] <- DIFF[i] + a - b
+    DIFF[j] <- DIFF[j] + b - a
+    Si a > b Alors
+      PTS[i] <- PTS[i] + 3
+    Sinon Si a < b Alors
+      PTS[j] <- PTS[j] + 3
+    Sinon
+      PTS[i] <- PTS[i] + 1
+      PTS[j] <- PTS[j] + 1
+    Fin Si
+  Fin Pour
+Fin
+---
+=TDOL
+k, i, j|Entier
+a, b|Entier
+Decouper|Procédure
+~~~
+3) Tri par sélection sur les trois tableaux : || Selection sort on the three arrays:
+~~~algo
+Procédure Classer(@ NOM : Tab1, @ PTS, @ DIFF : Tab2, n : Entier)
+Début
+  Pour i de 0 à n - 2 Faire
+    p <- i
+    Pour j de i + 1 à n - 1 Faire
+      Si (PTS[j] > PTS[p]) OU ((PTS[j] = PTS[p]) ET (DIFF[j] > DIFF[p])) Alors
+        p <- j
+      Fin Si
+    Fin Pour
+    Permuter1(NOM[i], NOM[p])
+    Permuter2(PTS[i], PTS[p])
+    Permuter2(DIFF[i], DIFF[p])
+  Fin Pour
+Fin
+---
+=TDOL
+i, j, p|Entier
+Permuter1|Procédure
+Permuter2|Procédure
+~~~
+~~~py
+%out Sfax 4 2|Tunis 3 1|Bizerte 1 -1|Gabès 0 -2
+def decouper(m):
+    p = m.find("-")
+    i = int(m[:p])
+    m = m[p + 1:]
+    p = m.find(":")
+    j = int(m[:p])
+    m = m[p + 1:]
+    p = m.find("-")
+    return i, j, int(m[:p]), int(m[p + 1:])
+
+def calculer(M, nm, n, PTS, DIFF):
+    for k in range(n):
+        PTS[k] = 0
+        DIFF[k] = 0
+    for k in range(nm):
+        i, j, a, b = decouper(M[k])
+        DIFF[i] = DIFF[i] + a - b
+        DIFF[j] = DIFF[j] + b - a
+        if a > b:
+            PTS[i] = PTS[i] + 3
+        elif a < b:
+            PTS[j] = PTS[j] + 3
+        else:
+            PTS[i] = PTS[i] + 1
+            PTS[j] = PTS[j] + 1
+
+def classer(NOM, PTS, DIFF, n):
+    for i in range(n - 1):
+        p = i
+        for j in range(i + 1, n):
+            if PTS[j] > PTS[p] or (PTS[j] == PTS[p] and DIFF[j] > DIFF[p]):
+                p = j
+        for T in (NOM, PTS, DIFF):
+            T[i], T[p] = T[p], T[i]
+
+# Essai avec 4 équipes et 3 matchs
+NOM = ["Tunis", "Sfax", "Gabès", "Bizerte"]
+M = ["1-2:3-1", "0-3:2-1", "3-1:0-0"]
+PTS = [0] * 4
+DIFF = [0] * 4
+calculer(M, 3, 4, PTS, DIFF)
+classer(NOM, PTS, DIFF, 4)
+for k in range(4):
+    print(NOM[k], PTS[k], DIFF[k])
+~~~
+
+@id 3si-algo-ds2
+@kind exam
+@no DS2
+@term 2
+@min 120
+@title Devoir de synthèse n°2 || End-of-term exam 2
+@sum Conversions, nombres premiers, clé de sécurité. || Conversions, prime numbers, a security key.
+#ex 1 4
+~~~algo
+Fonction F(a, b : Entier) : Entier
+Début
+  s <- 0
+  Tant que a > 0 Faire
+    Si a MOD 2 = 1 Alors
+      s <- s + b
+    Fin Si
+    a <- a DIV 2
+    b <- b * 2
+  Fin Tant que
+  Retourner s
+Fin
+~~~
+1) Donner la trace de F(13, 6). (2 pts) || Trace F(13, 6). (2 marks)
+~~~table
+a|13|||||
+b|6|||||
+s|0|||||
+~~~
+2) Quel est le rôle de F ? (1 pt) || What does F do? (1 mark)
+..1
+3) Combien de tours fait la boucle pour a = 1000 ? (1 pt) || How many passes does the loop make for a = 1000? (1 mark)
+..2
+#ex 2 6 : Nombres premiers tronquables || Truncatable primes
+Un nombre premier est **tronquable à droite** s'il reste premier chaque fois qu'on enlève son dernier chiffre. **Exemple** : 7393, 739, 73 et 7 sont tous premiers. || A prime is **right-truncatable** if it stays prime each time its last digit is removed. **Example**: 7393, 739, 73 and 7 are all prime.
+1) 317 est-il tronquable à droite ? Et 313 ? (1 pt) || Is 317 right-truncatable? And 313? (1 mark)
+..2
+2) Écrire la fonction `Premier(n)`. (2 pts) || Write the function `Premier(n)`. (2 marks)
+3) Écrire la fonction `Tronquable(n)`, puis la séquence qui affiche ces nombres entre 10 et 9999. (3 pts) || Write the function `Tronquable(n)`, then the sequence that displays these numbers from 10 to 9999. (3 marks)
+..10
+#ex 3 10 : Badges || Badges
+L'entrée d'un laboratoire est contrôlée par des badges. À partir du **matricule** d'un employé (entier entre 100 et 9999), on produit un code : || Entry to a laboratory is controlled by badges. From an employee's **number** (an integer from 100 to 9999), a code is produced:
+1) convertir le matricule en hexadécimal ; || convert the number to hexadecimal;
+2) calculer la somme S des chiffres du matricule (en base 10) ; || compute S, the sum of the number's digits (in base 10);
+3) ajouter à la fin un tiret, puis P si S est premier, ou le plus petit diviseur de S supérieur à 1 sinon. Si S = 1, ajouter U. || append a hyphen, then P if S is prime, or otherwise the smallest divisor of S greater than 1. If S = 1, append U.
+**Exemple** : 2026 donne 7EA en hexadécimal ; S = 10, plus petit diviseur 2. Code : `7EA-2`. || **Example**: 2026 is 7EA in hexadecimal; S = 10, smallest divisor 2. Code: `7EA-2`.
+a) Donner le code du matricule 500. (1 pt) || Give the code for number 500. (1 mark)
+b) Les n matricules (n entre 5 et 50) sont dans un tableau M. Écrire l'algorithme décomposé en modules qui remplit M, construit un tableau C des codes, trie les codes par ordre alphabétique et les affiche. (9 pts) || The n numbers (n from 5 to 50) are in an array M. Write the modular algorithm that fills M, builds an array C of codes, sorts the codes alphabetically and displays them. (9 marks)
+..18
+@corr
+#ex 1 4
+1) Trace : || Trace:
+~~~table
+a|13|6|3|1|0
+b|6|12|24|48|96
+s|0|6|6|30|78
+~~~
+2) F calcule le **produit** a × b (13 × 6 = 78) avec des additions et des doublements. || F computes the **product** a × b (13 × 6 = 78) using additions and doublings.
+3) **10** tours : a est divisé par 2 jusqu'à 0, et 2^{9} = 512 ≤ 1000 < 1024 = 2^{10}. || **10** passes: a is halved until it reaches 0, and 2^{9} = 512 ≤ 1000 < 1024 = 2^{10}.
+~~~py
+%test print(f(13, 6))
+%out 78
+def f(a, b):
+    s = 0
+    while a > 0:
+        if a % 2 == 1:
+            s = s + b
+        a = a // 2
+        b = b * 2
+    return s
+~~~
+#ex 2 6
+1) 317, 31 et 3 sont premiers : **oui**. 313, 31 et 3 sont premiers : **oui** aussi. || 317, 31 and 3 are prime: **yes**. 313, 31 and 3 are prime: **yes** too.
+2) et 3) || and 3)
+~~~algo
+Fonction Premier(n : Entier) : Booléen
+Début
+  d <- 2
+  Tant que (d * d <= n) ET (n MOD d != 0) Faire
+    d <- d + 1
+  Fin Tant que
+  Retourner (n > 1) ET (d * d > n)
+Fin
+---
+=TDOL
+d|Entier
+~~~
+~~~algo
+Fonction Tronquable(n : Entier) : Booléen
+Début
+  Tant que (n > 0) ET Premier(n) Faire
+    n <- n DIV 10
+  Fin Tant que
+  Retourner n = 0
+Fin
+---
+=TDOL
+Premier|Fonction
+~~~
+~~~algo
+Pour n de 10 à 9999 Faire
+  Si Tronquable(n) Alors
+    Écrire(n)
+  Fin Si
+Fin Pour
+~~~
+~~~py
+%out 317|313|7393
+def premier(n):
+    d = 2
+    while d * d <= n and n % d != 0:
+        d = d + 1
+    return n > 1 and d * d > n
+
+def tronquable(n):
+    while n > 0 and premier(n):
+        n = n // 10
+    return n == 0
+
+for n in range(10, 10000):
+    if tronquable(n):
+        print(n)
+~~~
+#ex 3 10
+a) 500 = 1F4_{16} ; S = 5, premier. Code : **1F4-P**. || 500 = 1F4_{16}; S = 5, prime. Code: **1F4-P**.
+b) Programme principal et modules : || Main program and modules:
+~~~algo
+Algorithme Badges
+Début
+  Saisir(n)
+  Remplir(M, n)
+  Pour i de 0 à n - 1 Faire
+    C[i] <- Code(M[i])
+  Fin Pour
+  Trier(C, n)
+  Afficher(C, n)
+Fin
+---
+=TDNT
+Tab1 = Tableau de 50 entiers
+Tab2 = Tableau de 50 chaînes
+=TDOG
+n, i|Entier
+M|Tab1
+C|Tab2
+Saisir, Remplir|Procédure
+Trier, Afficher|Procédure
+Code|Fonction
+~~~
+~~~algo
+Fonction Code(x : Entier) : Chaîne
+Début
+  s <- SomChiffres(x)
+  Si s = 1 Alors
+    fin <- "U"
+  Sinon Si PPD(s) = s Alors
+    fin <- "P"
+  Sinon
+    fin <- Convch(PPD(s))
+  Fin Si
+  Retourner Hexa(x) + "-" + fin
+Fin
+---
+=TDOL
+s|Entier
+fin|Chaîne
+SomChiffres, PPD, Hexa|Fonction
+~~~
+~~~algo
+Fonction PPD(s : Entier) : Entier   // plus petit diviseur > 1
+Début
+  d <- 2
+  Tant que s MOD d != 0 Faire
+    d <- d + 1
+  Fin Tant que
+  Retourner d
+Fin
+---
+=TDOL
+d|Entier
+~~~
+~~~algo
+Fonction Hexa(x : Entier) : Chaîne
+Début
+  ch <- ""
+  Tant que x != 0 Faire
+    ch <- "0123456789ABCDEF"[x MOD 16] + ch
+    x <- x DIV 16
+  Fin Tant que
+  Retourner ch
+Fin
+---
+=TDOL
+ch|Chaîne
+~~~
+~~~py
+%in 5|2026|500|100|999|1000
+%out 1F4-P|3E7-3|3E8-U|64-U|7EA-2
+from numpy import array
+
+def saisir():
+    while True:
+        n = int(input("n (5..50) : "))
+        if 5 <= n <= 50:
+            return n
+
+def remplir(M, n):
+    for i in range(n):
+        while True:
+            M[i] = int(input("Matricule : "))
+            if 100 <= M[i] <= 9999:
+                break
+
+def som_chiffres(x):
+    s = 0
+    while x != 0:
+        s = s + x % 10
+        x = x // 10
+    return s
+
+def ppd(s):
+    d = 2
+    while s % d != 0:
+        d = d + 1
+    return d
+
+def hexa(x):
+    ch = ""
+    while x != 0:
+        ch = "0123456789ABCDEF"[x % 16] + ch
+        x = x // 16
+    return ch
+
+def code(x):
+    s = som_chiffres(x)
+    if s == 1:
+        fin = "U"
+    elif ppd(s) == s:
+        fin = "P"
+    else:
+        fin = str(ppd(s))
+    return hexa(x) + "-" + fin
+
+def trier(C, n):
+    for i in range(1, n):
+        x = C[i]
+        j = i
+        while j > 0 and C[j - 1] > x:
+            C[j] = C[j - 1]
+            j = j - 1
+        C[j] = x
+
+n = saisir()
+M = array([int] * n)
+C = array([str] * n)
+remplir(M, n)
+for i in range(n):
+    C[i] = code(M[i])
+trier(C, n)
+for i in range(n):
+    print(C[i])
+~~~
+Tester « PPD(s) = s » revient à tester si s est premier : un seul module suffit pour les deux besoins. || Testing "PPD(s) = s" is the same as testing whether s is prime: one module covers both needs.

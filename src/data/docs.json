@@ -1,0 +1,1214 @@
+[
+ {
+  "id": "2ti-info-c1",
+  "level": "2ti",
+  "subject": "info",
+  "kind": "cours",
+  "ch": 1,
+  "min": 40,
+  "title": {
+   "fr": "Les bases de la programmation",
+   "en": "Programming basics"
+  },
+  "sum": {
+   "fr": "Variables, types, opérateurs, fonctions prédéfinies, lire et écrire.",
+   "en": "Variables, types, operators, built-in functions, input and output."
+  },
+  "corr": false,
+  "pages": {
+   "en": 3,
+   "fr": 3
+  }
+ },
+ {
+  "id": "2ti-info-c2",
+  "level": "2ti",
+  "subject": "info",
+  "kind": "cours",
+  "ch": 2,
+  "min": 35,
+  "title": {
+   "fr": "Les structures conditionnelles",
+   "en": "Conditional structures"
+  },
+  "sum": {
+   "fr": "Formes simple, complète, généralisée et choix multiple.",
+   "en": "Simple, full and chained conditions, and multiple choice."
+  },
+  "corr": false,
+  "pages": {
+   "en": 3,
+   "fr": 3
+  }
+ },
+ {
+  "id": "2ti-info-c3",
+  "level": "2ti",
+  "subject": "info",
+  "kind": "cours",
+  "ch": 3,
+  "min": 45,
+  "title": {
+   "fr": "Les structures itératives",
+   "en": "Loops"
+  },
+  "sum": {
+   "fr": "Pour, Tant que, Répéter : choisir la bonne boucle et faire une trace.",
+   "en": "For, while, repeat: choosing the right loop and tracing it."
+  },
+  "corr": false,
+  "pages": {
+   "fr": 3,
+   "en": 3
+  }
+ },
+ {
+  "id": "2ti-info-c4",
+  "level": "2ti",
+  "subject": "info",
+  "kind": "cours",
+  "ch": 4,
+  "min": 50,
+  "title": {
+   "fr": "Tableaux et sous-programmes",
+   "en": "Arrays and subprograms"
+  },
+  "sum": {
+   "fr": "Déclarer et parcourir un tableau, découper un problème en fonctions et procédures.",
+   "en": "Declare and scan an array; split a problem into functions and procedures."
+  },
+  "corr": false,
+  "pages": {
+   "en": 3,
+   "fr": 3
+  }
+ },
+ {
+  "id": "2ti-info-c5",
+  "level": "2ti",
+  "subject": "info",
+  "kind": "cours",
+  "ch": 5,
+  "min": 45,
+  "title": {
+   "fr": "Créer des pages web : HTML et CSS",
+   "en": "Building web pages: HTML and CSS"
+  },
+  "sum": {
+   "fr": "Structure d'une page, textes, listes, liens, images, tableaux et mise en forme.",
+   "en": "Page structure, text, lists, links, images, tables and styling."
+  },
+  "corr": false,
+  "pages": {
+   "fr": 2,
+   "en": 2
+  }
+ },
+ {
+  "id": "2ti-info-s1",
+  "level": "2ti",
+  "subject": "info",
+  "kind": "serie",
+  "ch": 1,
+  "min": 60,
+  "title": {
+   "fr": "Série 1 : les bases",
+   "en": "Set 1: the basics"
+  },
+  "sum": {
+   "fr": "Évaluation d'expressions, affectations, DIV et MOD, chaînes.",
+   "en": "Expressions, assignment, DIV and MOD, strings."
+  },
+  "corr": true,
+  "pages": {
+   "fr": 1,
+   "en": 1,
+   "fr-corr": 2,
+   "en-corr": 2
+  }
+ },
+ {
+  "id": "2ti-info-s2",
+  "level": "2ti",
+  "subject": "info",
+  "kind": "serie",
+  "ch": 2,
+  "min": 70,
+  "title": {
+   "fr": "Série 2 : les conditions",
+   "en": "Set 2: conditions"
+  },
+  "sum": {
+   "fr": "Tests simples, imbriqués, choix multiple, problèmes de tarifs.",
+   "en": "Simple and nested tests, multiple choice, pricing problems."
+  },
+  "corr": true,
+  "pages": {
+   "fr": 1,
+   "fr-corr": 3,
+   "en": 1,
+   "en-corr": 3
+  }
+ },
+ {
+  "id": "2ti-info-s3",
+  "level": "2ti",
+  "subject": "info",
+  "kind": "serie",
+  "ch": 3,
+  "min": 80,
+  "title": {
+   "fr": "Série 3 : les boucles",
+   "en": "Set 3: loops"
+  },
+  "sum": {
+   "fr": "Traces, saisie contrôlée, chiffres d'un nombre, parcours de chaînes.",
+   "en": "Traces, validation, digits of a number, scanning strings."
+  },
+  "corr": true,
+  "pages": {
+   "fr": 1,
+   "fr-corr": 3,
+   "en": 1,
+   "en-corr": 3
+  }
+ },
+ {
+  "id": "2ti-info-s4",
+  "level": "2ti",
+  "subject": "info",
+  "kind": "serie",
+  "ch": 4,
+  "min": 90,
+  "title": {
+   "fr": "Série 4 : tableaux et modules",
+   "en": "Set 4: arrays and modules"
+  },
+  "sum": {
+   "fr": "Fonctions, procédures, remplissage et parcours de tableaux.",
+   "en": "Functions, procedures, filling and scanning arrays."
+  },
+  "corr": true,
+  "pages": {
+   "fr": 1,
+   "fr-corr": 3,
+   "en": 1,
+   "en-corr": 3
+  }
+ },
+ {
+  "id": "2ti-info-s5",
+  "level": "2ti",
+  "subject": "info",
+  "kind": "serie",
+  "ch": 5,
+  "min": 60,
+  "title": {
+   "fr": "Série 5 : HTML et CSS",
+   "en": "Set 5: HTML and CSS"
+  },
+  "sum": {
+   "fr": "Lire, corriger et écrire des pages web et leurs styles.",
+   "en": "Read, fix and write web pages and their styles."
+  },
+  "corr": true,
+  "pages": {
+   "fr": 1,
+   "fr-corr": 1,
+   "en": 1,
+   "en-corr": 1
+  }
+ },
+ {
+  "id": "2ti-info-dc1",
+  "level": "2ti",
+  "subject": "info",
+  "kind": "exam",
+  "no": "DC1",
+  "term": 1,
+  "min": 60,
+  "title": {
+   "fr": "Devoir de contrôle n°1",
+   "en": "Test 1"
+  },
+  "sum": {
+   "fr": "Expressions, trace, chaînes, conditions.",
+   "en": "Expressions, trace, strings, conditions."
+  },
+  "corr": true,
+  "pages": {
+   "fr": 3,
+   "en-corr": 2,
+   "fr-corr": 2,
+   "en": 3
+  }
+ },
+ {
+  "id": "2ti-info-ds1",
+  "level": "2ti",
+  "subject": "info",
+  "kind": "exam",
+  "no": "DS1",
+  "term": 1,
+  "min": 120,
+  "title": {
+   "fr": "Devoir de synthèse n°1",
+   "en": "End-of-term exam 1"
+  },
+  "sum": {
+   "fr": "Boucles, trace, chaînes, problème de contrôle de code.",
+   "en": "Loops, trace, strings, a check-digit problem."
+  },
+  "corr": true,
+  "pages": {
+   "en": 2,
+   "fr": 2,
+   "fr-corr": 2,
+   "en-corr": 2
+  }
+ },
+ {
+  "id": "2ti-info-ds2",
+  "level": "2ti",
+  "subject": "info",
+  "kind": "exam",
+  "no": "DS2",
+  "term": 2,
+  "min": 120,
+  "title": {
+   "fr": "Devoir de synthèse n°2",
+   "en": "End-of-term exam 2"
+  },
+  "sum": {
+   "fr": "HTML et CSS, fonction inconnue, tableaux et modules.",
+   "en": "HTML and CSS, unknown function, arrays and modules."
+  },
+  "corr": true,
+  "pages": {
+   "fr": 3,
+   "en": 3,
+   "fr-corr": 4,
+   "en-corr": 4
+  }
+ },
+ {
+  "id": "3si-algo-c1",
+  "level": "3si",
+  "subject": "algo",
+  "kind": "cours",
+  "ch": 1,
+  "min": 50,
+  "title": {
+   "fr": "Modules, paramètres et tableaux",
+   "en": "Modules, parameters and arrays"
+  },
+  "sum": {
+   "fr": "Décomposition modulaire, passage par valeur et par référence, insertion et suppression.",
+   "en": "Modular design, passing by value and by reference, insertion and deletion."
+  },
+  "corr": false,
+  "pages": {
+   "fr": 3,
+   "en": 3
+  }
+ },
+ {
+  "id": "3si-algo-c2",
+  "level": "3si",
+  "subject": "algo",
+  "kind": "cours",
+  "ch": 2,
+  "min": 45,
+  "title": {
+   "fr": "Traitements sur les chaînes",
+   "en": "String processing"
+  },
+  "sum": {
+   "fr": "Parcours, palindromes, extraction de mots, chiffrement de César.",
+   "en": "Scanning, palindromes, extracting words, the Caesar cipher."
+  },
+  "corr": false,
+  "pages": {
+   "en": 3,
+   "fr": 3
+  }
+ },
+ {
+  "id": "3si-algo-c3",
+  "level": "3si",
+  "subject": "algo",
+  "kind": "cours",
+  "ch": 3,
+  "min": 55,
+  "title": {
+   "fr": "Les algorithmes de tri",
+   "en": "Sorting algorithms"
+  },
+  "sum": {
+   "fr": "Tri par sélection, tri à bulles et tri par insertion, avec traces.",
+   "en": "Selection sort, bubble sort and insertion sort, with traces."
+  },
+  "corr": false,
+  "pages": {
+   "en": 3,
+   "fr": 3
+  }
+ },
+ {
+  "id": "3si-algo-c4",
+  "level": "3si",
+  "subject": "algo",
+  "kind": "cours",
+  "ch": 4,
+  "min": 35,
+  "title": {
+   "fr": "Les algorithmes de recherche",
+   "en": "Searching algorithms"
+  },
+  "sum": {
+   "fr": "Recherche séquentielle et recherche dichotomique.",
+   "en": "Linear search and binary search."
+  },
+  "corr": false,
+  "pages": {
+   "fr": 2,
+   "en": 2
+  }
+ },
+ {
+  "id": "3si-algo-c5",
+  "level": "3si",
+  "subject": "algo",
+  "kind": "cours",
+  "ch": 5,
+  "min": 55,
+  "title": {
+   "fr": "Les algorithmes arithmétiques",
+   "en": "Arithmetic algorithms"
+  },
+  "sum": {
+   "fr": "PGCD, nombres premiers, facteurs premiers, factorielle, conversions de bases.",
+   "en": "GCD, primes, prime factors, factorial, base conversion."
+  },
+  "corr": false,
+  "pages": {
+   "en": 4,
+   "fr": 4
+  }
+ },
+ {
+  "id": "3si-algo-s1",
+  "level": "3si",
+  "subject": "algo",
+  "kind": "serie",
+  "ch": 1,
+  "min": 80,
+  "title": {
+   "fr": "Série 1 : modules et tableaux",
+   "en": "Set 1: modules and arrays"
+  },
+  "sum": {
+   "fr": "Passage de paramètres, décalages, éclatement et fusion de tableaux.",
+   "en": "Parameter passing, shifting, splitting and combining arrays."
+  },
+  "corr": true,
+  "pages": {
+   "fr-corr": 3,
+   "fr": 1,
+   "en": 1,
+   "en-corr": 3
+  }
+ },
+ {
+  "id": "3si-algo-s2",
+  "level": "3si",
+  "subject": "algo",
+  "kind": "serie",
+  "ch": 2,
+  "min": 80,
+  "title": {
+   "fr": "Série 2 : chaînes de caractères",
+   "en": "Set 2: strings"
+  },
+  "sum": {
+   "fr": "Compression, anagrammes, validation d'une adresse, acronymes.",
+   "en": "Compression, anagrams, address validation, acronyms."
+  },
+  "corr": true,
+  "pages": {
+   "en": 1,
+   "fr-corr": 3,
+   "fr": 1,
+   "en-corr": 3
+  }
+ },
+ {
+  "id": "3si-algo-s3",
+  "level": "3si",
+  "subject": "algo",
+  "kind": "serie",
+  "ch": 3,
+  "min": 90,
+  "title": {
+   "fr": "Série 3 : tris",
+   "en": "Set 3: sorting"
+  },
+  "sum": {
+   "fr": "Traces, tri selon un critère, tableaux parallèles, tri par comptage.",
+   "en": "Traces, sorting by criterion, parallel arrays, counting sort."
+  },
+  "corr": true,
+  "pages": {
+   "en": 1,
+   "fr": 1,
+   "fr-corr": 3,
+   "en-corr": 3
+  }
+ },
+ {
+  "id": "3si-algo-s4",
+  "level": "3si",
+  "subject": "algo",
+  "kind": "serie",
+  "ch": 4,
+  "min": 60,
+  "title": {
+   "fr": "Série 4 : recherche",
+   "en": "Set 4: searching"
+  },
+  "sum": {
+   "fr": "Dichotomie tracée, première occurrence, devinette, insertion ordonnée.",
+   "en": "Traced binary search, first occurrence, guessing game, ordered insertion."
+  },
+  "corr": true,
+  "pages": {
+   "fr": 1,
+   "en": 1,
+   "fr-corr": 2,
+   "en-corr": 2
+  }
+ },
+ {
+  "id": "3si-algo-s5",
+  "level": "3si",
+  "subject": "algo",
+  "kind": "serie",
+  "ch": 5,
+  "min": 90,
+  "title": {
+   "fr": "Série 5 : arithmétique",
+   "en": "Set 5: arithmetic"
+  },
+  "sum": {
+   "fr": "Diviseurs, nombres parfaits et amis, fractions, conversions.",
+   "en": "Divisors, perfect and amicable numbers, fractions, conversions."
+  },
+  "corr": true,
+  "pages": {
+   "en": 1,
+   "fr-corr": 2,
+   "fr": 1,
+   "en-corr": 2
+  }
+ },
+ {
+  "id": "3si-algo-dc1",
+  "level": "3si",
+  "subject": "algo",
+  "kind": "exam",
+  "no": "DC1",
+  "term": 1,
+  "min": 60,
+  "title": {
+   "fr": "Devoir de contrôle n°1",
+   "en": "Test 1"
+  },
+  "sum": {
+   "fr": "Paramètres, trace, tableaux et chaînes.",
+   "en": "Parameters, trace, arrays and strings."
+  },
+  "corr": true,
+  "pages": {
+   "fr-corr": 3,
+   "en": 2,
+   "fr": 2,
+   "en-corr": 3
+  }
+ },
+ {
+  "id": "3si-algo-ds1",
+  "level": "3si",
+  "subject": "algo",
+  "kind": "exam",
+  "no": "DS1",
+  "term": 1,
+  "min": 120,
+  "title": {
+   "fr": "Devoir de synthèse n°1",
+   "en": "End-of-term exam 1"
+  },
+  "sum": {
+   "fr": "Tri à compléter, fonction inconnue, problème de classement sportif.",
+   "en": "Sort to complete, unknown function, a sports ranking problem."
+  },
+  "corr": true,
+  "pages": {
+   "fr": 2,
+   "en-corr": 4,
+   "fr-corr": 4,
+   "en": 2
+  }
+ },
+ {
+  "id": "3si-algo-ds2",
+  "level": "3si",
+  "subject": "algo",
+  "kind": "exam",
+  "no": "DS2",
+  "term": 2,
+  "min": 120,
+  "title": {
+   "fr": "Devoir de synthèse n°2",
+   "en": "End-of-term exam 2"
+  },
+  "sum": {
+   "fr": "Conversions, nombres premiers, clé de sécurité.",
+   "en": "Conversions, prime numbers, a security key."
+  },
+  "corr": true,
+  "pages": {
+   "fr": 2,
+   "fr-corr": 4,
+   "en": 2,
+   "en-corr": 4
+  }
+ },
+ {
+  "id": "3si-sti-c1",
+  "level": "3si",
+  "subject": "sti",
+  "kind": "cours",
+  "ch": 1,
+  "min": 50,
+  "title": {
+   "fr": "HTML5, formulaires et mise en page CSS",
+   "en": "HTML5, forms and CSS layout"
+  },
+  "sum": {
+   "fr": "Balises sémantiques, types d'input, sélecteurs, modèle de boîte, transitions.",
+   "en": "Semantic tags, input types, selectors, box model, transitions."
+  },
+  "corr": false,
+  "pages": {
+   "fr": 3,
+   "en": 3
+  }
+ },
+ {
+  "id": "3si-sti-c2",
+  "level": "3si",
+  "subject": "sti",
+  "kind": "cours",
+  "ch": 2,
+  "min": 50,
+  "title": {
+   "fr": "JavaScript : rendre la page interactive",
+   "en": "JavaScript: making the page interactive"
+  },
+  "sum": {
+   "fr": "Variables, événements, accès aux éléments, contrôle d'un formulaire.",
+   "en": "Variables, events, reaching elements, validating a form."
+  },
+  "corr": false,
+  "pages": {
+   "fr": 3,
+   "en": 3
+  }
+ },
+ {
+  "id": "3si-sti-c3",
+  "level": "3si",
+  "subject": "sti",
+  "kind": "cours",
+  "ch": 3,
+  "min": 55,
+  "title": {
+   "fr": "Bases de données et SQL",
+   "en": "Databases and SQL"
+  },
+  "sum": {
+   "fr": "Tables, clés, contraintes, relations, création et premières requêtes.",
+   "en": "Tables, keys, constraints, relationships, creation and first queries."
+  },
+  "corr": false,
+  "pages": {
+   "en": 2,
+   "fr": 3
+  }
+ },
+ {
+  "id": "3si-sti-s1",
+  "level": "3si",
+  "subject": "sti",
+  "kind": "serie",
+  "ch": 1,
+  "min": 60,
+  "title": {
+   "fr": "Série 1 : formulaires et CSS",
+   "en": "Set 1: forms and CSS"
+  },
+  "sum": {
+   "fr": "Construire un formulaire, choisir les attributs, calculer des boîtes.",
+   "en": "Building a form, choosing attributes, computing boxes."
+  },
+  "corr": true,
+  "pages": {
+   "fr-corr": 1,
+   "en": 1,
+   "fr": 1,
+   "en-corr": 1
+  }
+ },
+ {
+  "id": "3si-sti-s2",
+  "level": "3si",
+  "subject": "sti",
+  "kind": "serie",
+  "ch": 2,
+  "min": 70,
+  "title": {
+   "fr": "Série 2 : JavaScript",
+   "en": "Set 2: JavaScript"
+  },
+  "sum": {
+   "fr": "Lire un script, calculatrice d'IMC, quiz, contrôle d'un formulaire.",
+   "en": "Reading a script, BMI calculator, quiz, form validation."
+  },
+  "corr": true,
+  "pages": {
+   "fr": 1,
+   "fr-corr": 2,
+   "en": 1,
+   "en-corr": 2
+  }
+ },
+ {
+  "id": "3si-sti-s3",
+  "level": "3si",
+  "subject": "sti",
+  "kind": "serie",
+  "ch": 3,
+  "min": 75,
+  "title": {
+   "fr": "Série 3 : bases de données",
+   "en": "Set 3: databases"
+  },
+  "sum": {
+   "fr": "Repérer les clés, concevoir un schéma, créer et interroger.",
+   "en": "Finding keys, designing a schema, creating and querying."
+  },
+  "corr": true,
+  "pages": {
+   "fr": 1,
+   "en-corr": 1,
+   "en": 1,
+   "fr-corr": 1
+  }
+ },
+ {
+  "id": "3si-sti-ds1",
+  "level": "3si",
+  "subject": "sti",
+  "kind": "exam",
+  "no": "DS1",
+  "term": 1,
+  "min": 120,
+  "title": {
+   "fr": "Devoir de synthèse n°1 : STI",
+   "en": "End-of-term exam 1: STI"
+  },
+  "sum": {
+   "fr": "HTML5, CSS et contrôle d'un formulaire en JavaScript.",
+   "en": "HTML5, CSS and form validation in JavaScript."
+  },
+  "corr": true,
+  "pages": {
+   "fr-corr": 2,
+   "fr": 2,
+   "en": 2,
+   "en-corr": 2
+  }
+ },
+ {
+  "id": "3si-sti-ds2",
+  "level": "3si",
+  "subject": "sti",
+  "kind": "exam",
+  "no": "DS2",
+  "term": 2,
+  "min": 120,
+  "title": {
+   "fr": "Devoir de synthèse n°2 : STI",
+   "en": "End-of-term exam 2: STI"
+  },
+  "sum": {
+   "fr": "Schéma d'une base de location, création et requêtes SQL.",
+   "en": "Schema of a rental database, creation and SQL queries."
+  },
+  "corr": true,
+  "pages": {
+   "fr": 2,
+   "fr-corr": 2,
+   "en": 2,
+   "en-corr": 2
+  }
+ },
+ {
+  "id": "4si-algo-c1",
+  "level": "4si",
+  "subject": "algo",
+  "kind": "cours",
+  "ch": 1,
+  "min": 50,
+  "title": {
+   "fr": "Enregistrements et matrices",
+   "en": "Records and matrices"
+  },
+  "sum": {
+   "fr": "Regrouper des données de types différents, manipuler des tableaux à deux dimensions.",
+   "en": "Grouping data of different types, handling two-dimensional arrays."
+  },
+  "corr": false,
+  "pages": {
+   "en": 3,
+   "fr": 3
+  }
+ },
+ {
+  "id": "4si-algo-c2",
+  "level": "4si",
+  "subject": "algo",
+  "kind": "cours",
+  "ch": 2,
+  "min": 50,
+  "title": {
+   "fr": "Les fichiers",
+   "en": "Files"
+  },
+  "sum": {
+   "fr": "Fichiers textes et fichiers binaires d'enregistrements, modes d'ouverture, parcours.",
+   "en": "Text files and binary files of records, opening modes, reading loops."
+  },
+  "corr": false,
+  "pages": {
+   "fr": 3,
+   "en": 3
+  }
+ },
+ {
+  "id": "4si-algo-c3",
+  "level": "4si",
+  "subject": "algo",
+  "kind": "cours",
+  "ch": 3,
+  "min": 45,
+  "title": {
+   "fr": "La récursivité",
+   "en": "Recursion"
+  },
+  "sum": {
+   "fr": "Cas d'arrêt, appel récursif, trace, passage de l'itératif au récursif.",
+   "en": "Base case, recursive call, trace, moving from iterative to recursive."
+  },
+  "corr": false,
+  "pages": {
+   "fr": 3,
+   "en": 3
+  }
+ },
+ {
+  "id": "4si-algo-c4",
+  "level": "4si",
+  "subject": "algo",
+  "kind": "cours",
+  "ch": 4,
+  "min": 50,
+  "title": {
+   "fr": "Tris avancés : Shell et fusion",
+   "en": "Advanced sorts: Shell and merge"
+  },
+  "sum": {
+   "fr": "Tri Shell par pas, fusion de deux tableaux triés, tri fusion récursif.",
+   "en": "Shell sort with gaps, merging two sorted arrays, recursive merge sort."
+  },
+  "corr": false,
+  "pages": {
+   "fr": 3,
+   "en": 3
+  }
+ },
+ {
+  "id": "4si-algo-c5",
+  "level": "4si",
+  "subject": "algo",
+  "kind": "cours",
+  "ch": 5,
+  "min": 50,
+  "title": {
+   "fr": "Algorithmes récurrents et d'approximation",
+   "en": "Recurrence and approximation algorithms"
+  },
+  "sum": {
+   "fr": "Suites, triangle de Pascal, valeurs approchées, point fixe, calcul d'aires.",
+   "en": "Sequences, Pascal's triangle, approximations, fixed point, areas."
+  },
+  "corr": false,
+  "pages": {
+   "en": 3,
+   "fr": 3
+  }
+ },
+ {
+  "id": "4si-algo-s1",
+  "level": "4si",
+  "subject": "algo",
+  "kind": "serie",
+  "ch": 1,
+  "min": 90,
+  "title": {
+   "fr": "Série 1 : enregistrements et matrices",
+   "en": "Set 1: records and matrices"
+  },
+  "sum": {
+   "fr": "Pharmacie, carré magique, points-cols, image en niveaux de gris.",
+   "en": "Pharmacy, magic square, saddle points, greyscale image."
+  },
+  "corr": true,
+  "pages": {
+   "fr": 1,
+   "en": 1,
+   "fr-corr": 4,
+   "en-corr": 4
+  }
+ },
+ {
+  "id": "4si-algo-s2",
+  "level": "4si",
+  "subject": "algo",
+  "kind": "serie",
+  "ch": 2,
+  "min": 90,
+  "title": {
+   "fr": "Série 2 : fichiers",
+   "en": "Set 2: files"
+  },
+  "sum": {
+   "fr": "Nettoyer un texte, relevés de capteurs, mise à jour d'un fichier binaire.",
+   "en": "Cleaning text, sensor readings, updating a binary file."
+  },
+  "corr": true,
+  "pages": {
+   "fr": 1,
+   "en": 1,
+   "fr-corr": 4,
+   "en-corr": 4
+  }
+ },
+ {
+  "id": "4si-algo-s3",
+  "level": "4si",
+  "subject": "algo",
+  "kind": "serie",
+  "ch": 3,
+  "min": 80,
+  "title": {
+   "fr": "Série 3 : récursivité",
+   "en": "Set 3: recursion"
+  },
+  "sum": {
+   "fr": "Traces, conversion récursive, sommes de chiffres, tours de Hanoï.",
+   "en": "Traces, recursive conversion, digit sums, towers of Hanoi."
+  },
+  "corr": true,
+  "pages": {
+   "fr": 1,
+   "fr-corr": 3,
+   "en": 1,
+   "en-corr": 3
+  }
+ },
+ {
+  "id": "4si-algo-s4",
+  "level": "4si",
+  "subject": "algo",
+  "kind": "serie",
+  "ch": 4,
+  "min": 80,
+  "title": {
+   "fr": "Série 4 : tris avancés",
+   "en": "Set 4: advanced sorts"
+  },
+  "sum": {
+   "fr": "Pas du tri Shell, fusion sans doublons, tri fusion d'enregistrements.",
+   "en": "Shell gaps, merging without duplicates, merge-sorting records."
+  },
+  "corr": true,
+  "pages": {
+   "fr": 1,
+   "en": 1,
+   "fr-corr": 2,
+   "en-corr": 2
+  }
+ },
+ {
+  "id": "4si-algo-s5",
+  "level": "4si",
+  "subject": "algo",
+  "kind": "serie",
+  "ch": 5,
+  "min": 80,
+  "title": {
+   "fr": "Série 5 : récurrence et approximation",
+   "en": "Set 5: recurrence and approximation"
+  },
+  "sum": {
+   "fr": "Suites, valeur approchée de π, dichotomie sur une fonction, aires.",
+   "en": "Sequences, approximating π, bisection on a function, areas."
+  },
+  "corr": true,
+  "pages": {
+   "fr": 1,
+   "en": 1,
+   "fr-corr": 4,
+   "en-corr": 4
+  }
+ },
+ {
+  "id": "4si-algo-ds1",
+  "level": "4si",
+  "subject": "algo",
+  "kind": "exam",
+  "no": "DS1",
+  "term": 1,
+  "min": 180,
+  "title": {
+   "fr": "Devoir de synthèse n°1",
+   "en": "End-of-term exam 1"
+  },
+  "sum": {
+   "fr": "Fichiers, récursivité, matrices, problème de logistique.",
+   "en": "Files, recursion, matrices, a logistics problem."
+  },
+  "corr": true,
+  "pages": {
+   "en": 3,
+   "fr-corr": 6,
+   "fr": 3,
+   "en-corr": 6
+  }
+ },
+ {
+  "id": "4si-algo-bb",
+  "level": "4si",
+  "subject": "algo",
+  "kind": "exam",
+  "no": "BB",
+  "term": 3,
+  "min": 180,
+  "title": {
+   "fr": "Bac blanc : algorithmique et programmation",
+   "en": "Mock Bac: algorithms and programming"
+  },
+  "sum": {
+   "fr": "Quatre exercices au format du bac : récursivité, approximation, tri, fichiers.",
+   "en": "Four exercises in the Bac format: recursion, approximation, sorting, files."
+  },
+  "corr": true,
+  "pages": {
+   "fr": 3,
+   "fr-corr": 6,
+   "en": 3,
+   "en-corr": 6
+  }
+ },
+ {
+  "id": "4si-sti-c1",
+  "level": "4si",
+  "subject": "sti",
+  "kind": "cours",
+  "ch": 1,
+  "min": 45,
+  "title": {
+   "fr": "JavaScript : validation et DOM",
+   "en": "JavaScript: validation and the DOM"
+  },
+  "sum": {
+   "fr": "Fonctions de contrôle, dates, listes et cases, modification de la page.",
+   "en": "Checking functions, dates, lists and checkboxes, updating the page."
+  },
+  "corr": false,
+  "pages": {
+   "en": 2,
+   "fr": 2
+  }
+ },
+ {
+  "id": "4si-sti-c2",
+  "level": "4si",
+  "subject": "sti",
+  "kind": "cours",
+  "ch": 2,
+  "min": 60,
+  "title": {
+   "fr": "SQL : interroger une base",
+   "en": "SQL: querying a database"
+  },
+  "sum": {
+   "fr": "Jointures, fonctions d'agrégat, regroupements, sous-requêtes, modification de la structure.",
+   "en": "Joins, aggregate functions, grouping, subqueries, altering the structure."
+  },
+  "corr": false,
+  "pages": {
+   "fr": 3,
+   "en": 3
+  }
+ },
+ {
+  "id": "4si-sti-c3",
+  "level": "4si",
+  "subject": "sti",
+  "kind": "cours",
+  "ch": 3,
+  "min": 60,
+  "title": {
+   "fr": "PHP et MySQL : pages dynamiques",
+   "en": "PHP and MySQL: dynamic pages"
+  },
+  "sum": {
+   "fr": "Syntaxe, récupération d'un formulaire, connexion mysqli, affichage d'un résultat.",
+   "en": "Syntax, reading a form, mysqli connection, displaying results."
+  },
+  "corr": false,
+  "pages": {
+   "fr": 3,
+   "en": 3
+  }
+ },
+ {
+  "id": "4si-sti-s1",
+  "level": "4si",
+  "subject": "sti",
+  "kind": "serie",
+  "ch": 1,
+  "min": 70,
+  "title": {
+   "fr": "Série 1 : JavaScript",
+   "en": "Set 1: JavaScript"
+  },
+  "sum": {
+   "fr": "Contrôle d'un RIB, réservation d'hôtel, jeu de dés.",
+   "en": "Checking an account number, hotel booking, dice game."
+  },
+  "corr": true,
+  "pages": {
+   "fr": 1,
+   "en": 1,
+   "fr-corr": 2,
+   "en-corr": 2
+  }
+ },
+ {
+  "id": "4si-sti-s2",
+  "level": "4si",
+  "subject": "sti",
+  "kind": "serie",
+  "ch": 2,
+  "min": 80,
+  "title": {
+   "fr": "Série 2 : SQL",
+   "en": "Set 2: SQL"
+  },
+  "sum": {
+   "fr": "Douze requêtes sur une base de clinique, du filtre simple à la sous-requête.",
+   "en": "Twelve queries on a clinic database, from simple filters to subqueries."
+  },
+  "corr": true,
+  "pages": {
+   "fr": 1,
+   "fr-corr": 2,
+   "en": 1,
+   "en-corr": 2
+  }
+ },
+ {
+  "id": "4si-sti-s3",
+  "level": "4si",
+  "subject": "sti",
+  "kind": "serie",
+  "ch": 3,
+  "min": 90,
+  "title": {
+   "fr": "Série 3 : PHP et MySQL",
+   "en": "Set 3: PHP and MySQL"
+  },
+  "sum": {
+   "fr": "Lire un script, page de connexion, recherche, réservation avec contrôle des places.",
+   "en": "Reading a script, login page, search, booking with a seat check."
+  },
+  "corr": true,
+  "pages": {
+   "fr-corr": 2,
+   "fr": 1,
+   "en": 1,
+   "en-corr": 2
+  }
+ },
+ {
+  "id": "4si-sti-ds1",
+  "level": "4si",
+  "subject": "sti",
+  "kind": "exam",
+  "no": "DS1",
+  "term": 1,
+  "min": 120,
+  "title": {
+   "fr": "Devoir de synthèse n°1 : STI",
+   "en": "End-of-term exam 1: STI"
+  },
+  "sum": {
+   "fr": "Script JavaScript à compléter, schéma et requêtes sur une médiathèque.",
+   "en": "JavaScript to complete, schema and queries on a media library."
+  },
+  "corr": true,
+  "pages": {
+   "en": 2,
+   "fr": 2,
+   "fr-corr": 2,
+   "en-corr": 2
+  }
+ },
+ {
+  "id": "4si-sti-bb",
+  "level": "4si",
+  "subject": "sti",
+  "kind": "exam",
+  "no": "BB",
+  "term": 3,
+  "min": 180,
+  "title": {
+   "fr": "Bac blanc : systèmes et technologies de l'informatique",
+   "en": "Mock Bac: computer systems and technologies"
+  },
+  "sum": {
+   "fr": "QCM, SQL, puis une application complète HTML, JavaScript et PHP.",
+   "en": "Multiple choice, SQL, then a full HTML, JavaScript and PHP application."
+  },
+  "corr": true,
+  "pages": {
+   "fr": 2,
+   "en": 2,
+   "fr-corr": 3,
+   "en-corr": 3
+  }
+ }
+]
