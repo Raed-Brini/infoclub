@@ -1,8 +1,9 @@
 import { Pause, Play, Search, UserRound, X } from 'lucide-react';
 import { useEffect, useRef, useState } from 'react';
 import { useAccount } from './account';
-import AccountPage from './AccountPage';
+import AccountPage, { NewPassword } from './AccountPage';
 import { CHAPTER_QUIZ } from './data/chapterQuiz';
+import { linkLang } from './emailLink';
 import { byId, DOCS, LEVELS, levelIds, SUBJECTS, type Doc, type Lang, type LevelId } from './docs';
 import { LangCtx, useT } from './i18n';
 import { DocPage, Home, Level, NotFound, Notebook, Quiz } from './pages';
@@ -14,7 +15,7 @@ const parts = () => location.hash.replace(/^#\/?/, '').split('/').filter(Boolean
 const plain = (s: string) => s.normalize('NFD').replace(/[\u0300-\u036f]/g, '').toLowerCase();
 
 export default function App() {
-  const [lang, setL] = useState<Lang>(() => (read('infoclub-lang') as Lang) || (navigator.language.startsWith('en') ? 'en' : 'fr'));
+  const [lang, setL] = useState<Lang>(() => (read('infoclub-lang') as Lang) || ((linkLang ?? navigator.language).startsWith('en') ? 'en' : 'fr'));
   const setLang = (l: Lang) => { setL(l); write('infoclub-lang', l); };
   return <LangCtx.Provider value={{ lang, setLang }}><Shell /></LangCtx.Provider>;
 }
@@ -54,6 +55,7 @@ function Shell() {
     : a === 'quiz' && isLevel(b) ? <Quiz key={b} level={b} />
     : a === 'quiz' && lesson ? <Quiz key={b} level={lesson.level} lesson={lesson} />
     : a === 'cahier' ? <Notebook />
+    : a === 'compte' && b === 'motdepasse' ? <NewPassword />
     : a === 'compte' && (!b || b === 'nouveau' || b === 'oubli') ? <AccountPage key={b} mode={b === 'nouveau' ? 'up' : b === 'oubli' ? 'reset' : 'in'} /> : <NotFound />;
   const here = isLevel(a) ? a : doc?.level ?? lesson?.level ?? (isLevel(b) ? b : '');
   return (

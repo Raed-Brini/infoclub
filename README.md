@@ -54,6 +54,7 @@ Le site marche sans compte : la progression reste alors dans le navigateur. Avec
 
 - `src/firebase.ts` : connexion et enregistrement (chargé seulement si besoin)
 - `src/account.ts`, `src/merge.ts` : fusion de la progression entre appareils
+- `src/emailLink.ts` : liens reçus par e-mail (nouveau mot de passe). Dans Firebase, Authentication > Templates, « action URL » = `https://raed-brini.github.io/infoclub/`
 - `firestore.rules` : règles de sécurité, à recopier dans la console Firebase (Firestore > Rules) si elles changent. Chaque élève n'accède qu'à ses propres données.
 
 Les valeurs de `src/firebase.ts` sont publiques par nature ; ne jamais ajouter de clé privée ou de compte de service au dépôt.

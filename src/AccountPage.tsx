@@ -1,6 +1,7 @@
 import { Eye, EyeOff } from 'lucide-react';
 import { useEffect, useState, type FormEvent, type ReactNode } from 'react';
 import { account, start, useAccount } from './account';
+import { forgetCode, resetCode } from './emailLink';
 import { useT, type Key } from './i18n';
 
 const ERR: Record<string, Key> = {
@@ -75,6 +76,46 @@ export default function AccountPage({ mode }: { mode: 'in' | 'up' | 'reset' }) {
         </form>
         {mode === 'in' && <><a className="link" href="#/compte/oubli">{t('forgot')}</a><a className="link" href="#/compte/nouveau">{t('signUp')}</a></>}
         {mode !== 'in' && <a className="link" href="#/compte">{t('signIn')}</a>}
+      </div>
+    </Shell>
+  );
+}
+
+/** Opened from the link in the password email. */
+export function NewPassword() {
+  const { t, lang, colon } = useT();
+  const [mail, setMail] = useState<string | null>(null);
+  const [old, setOld] = useState(!resetCode);
+  const [pw, setPw] = useState('');
+  const [busy, setBusy] = useState(false);
+  const [err, setErr] = useState<Key | null>(null);
+  const [tries, setTries] = useState(0);
+  const fail = (e: unknown) => { if (/action-code|user-disabled|user-not-found/.test((e as { code?: string }).code ?? '')) setOld(true); else setErr(message(e)); };
+  useEffect(() => {
+    if (!resetCode || mail) return;
+    setErr(null);
+    start().then(f => { f.setLanguage(lang); return f.resetFor(resetCode!); }).then(setMail, fail);
+  }, [lang, tries]);
+  const submit = async (e: FormEvent) => {
+    e.preventDefault();
+    if (pw.length < 8) { setErr('ePw'); return; }
+    setBusy(true); setErr(null);
+    try { await (await start()).setPassword(resetCode!, mail!, pw); forgetCode(); location.hash = '#/cahier'; } catch (x) { fail(x); }
+    setBusy(false);
+  };
+  return (
+    <Shell title={t('resetT')}>
+      <div className="stack">
+        {old ? <><p className="err" role="alert">{t('linkOld')}</p><a className="btn" href="#/compte/oubli">{t('newLink')}</a></>
+          : mail ? (
+            <form onSubmit={e => void submit(e)}>
+              <div><p className="meta">{t('newFor')}{colon.trimEnd()}</p><p className="who">{mail}</p></div>
+              <input type="email" name="email" autoComplete="username" value={mail} readOnly hidden />
+              <Password id="newpw" label={t('pwNew')} value={pw} set={setPw} auto="new-password" bad={err === 'ePw'} />
+              <div role="alert">{err && <p className="err">{t(err)}</p>}</div>
+              <button className="btn" disabled={busy}>{t('savePw')}</button>
+            </form>
+          ) : err ? <><p className="err" role="alert">{t(err)}</p><button className="btn" onClick={() => setTries(tries + 1)}>{t('retry')}</button></> : <p className="meta" role="status">{t('wait')}</p>}
       </div>
     </Shell>
   );

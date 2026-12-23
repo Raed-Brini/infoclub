@@ -1,9 +1,9 @@
 // Loaded only when someone opens the account page or is already signed in.
 import { initializeApp } from 'firebase/app';
 import {
-  browserLocalPersistence, browserPopupRedirectResolver, connectAuthEmulator, createUserWithEmailAndPassword, deleteUser, EmailAuthProvider,
+  browserLocalPersistence, browserPopupRedirectResolver, confirmPasswordReset, connectAuthEmulator, createUserWithEmailAndPassword, deleteUser, EmailAuthProvider,
   GoogleAuthProvider, indexedDBLocalPersistence, initializeAuth, onAuthStateChanged, reauthenticateWithCredential, reauthenticateWithPopup,
-  sendPasswordResetEmail, signInWithEmailAndPassword, signInWithPopup, signOut, type User,
+  sendPasswordResetEmail, signInWithEmailAndPassword, signInWithPopup, signOut, verifyPasswordResetCode, type User,
 } from 'firebase/auth';
 import { connectFirestoreEmulator, deleteDoc, doc, getFirestore, runTransaction } from 'firebase/firestore/lite';
 import { clean, merge, same } from './merge';
@@ -35,6 +35,9 @@ export const withGoogle = async () => { await signInWithPopup(auth, google()); }
 export const signIn = async (mail: string, pw: string) => { await signInWithEmailAndPassword(auth, mail, pw); };
 export const signUp = async (mail: string, pw: string) => { await createUserWithEmailAndPassword(auth, mail, pw); };
 export const sendReset = (mail: string) => sendPasswordResetEmail(auth, mail);
+/** The address a reset link was sent to; fails if the link is too old or already used. */
+export const resetFor = (code: string) => verifyPasswordResetCode(auth, code);
+export const setPassword = async (code: string, mail: string, pw: string) => { await confirmPasswordReset(auth, code, pw); await signInWithEmailAndPassword(auth, mail, pw); };
 export const leave = () => signOut(auth);
 
 /** Applies this device's changes to the account and returns the result. */
