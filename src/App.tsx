@@ -1,5 +1,7 @@
-import { Pause, Play, Search, X } from 'lucide-react';
+import { Pause, Play, Search, UserRound, X } from 'lucide-react';
 import { useEffect, useRef, useState } from 'react';
+import { useAccount } from './account';
+import AccountPage from './AccountPage';
 import { CHAPTER_QUIZ } from './data/chapterQuiz';
 import { byId, DOCS, LEVELS, levelIds, SUBJECTS, type Doc, type Lang, type LevelId } from './docs';
 import { LangCtx, useT } from './i18n';
@@ -19,6 +21,7 @@ export default function App() {
 
 function Shell() {
   const { t, lang, setLang } = useT();
+  const { user } = useAccount();
   const [route, setRoute] = useState(parts);
   const [search, setSearch] = useState(false);
   const [timer, setTimer] = useState<TimerState | null>(() => { try { return JSON.parse(read('infoclub-timer') || 'null'); } catch { return null; } });
@@ -50,7 +53,8 @@ function Shell() {
     : doc ? <DocPage key={doc.id} d={doc} corr={c === 'corr' && doc.corr} startTimer={(d: Doc) => saveTimer({ id: d.id, end: Date.now() + d.min * 60000, left: null })} />
     : a === 'quiz' && isLevel(b) ? <Quiz key={b} level={b} />
     : a === 'quiz' && lesson ? <Quiz key={b} level={lesson.level} lesson={lesson} />
-    : a === 'cahier' ? <Notebook /> : <NotFound />;
+    : a === 'cahier' ? <Notebook />
+    : a === 'compte' && (!b || b === 'nouveau' || b === 'oubli') ? <AccountPage key={b} mode={b === 'nouveau' ? 'up' : b === 'oubli' ? 'reset' : 'in'} /> : <NotFound />;
   const here = isLevel(a) ? a : doc?.level ?? lesson?.level ?? (isLevel(b) ? b : '');
   return (
     <>
@@ -63,6 +67,7 @@ function Shell() {
             <a href="#/cahier" aria-current={a === 'cahier' ? 'page' : undefined}>{t('progress')}</a>
           </nav>
           <button className="tool" onClick={() => setSearch(true)} aria-label={t('search')}><Search size={20} aria-hidden /></button>
+          <a className={user ? 'tool acc on' : 'tool acc'} href="#/compte" aria-label={t(user ? 'account' : 'signIn')} aria-current={a === 'compte' ? 'page' : undefined}><UserRound size={20} aria-hidden /></a>
           <button className="tool lang" lang={lang === 'fr' ? 'en' : 'fr'} onClick={() => setLang(lang === 'fr' ? 'en' : 'fr')} aria-label={lang === 'fr' ? 'Switch to English' : 'Passer en français'}>
             <span className={lang === 'fr' ? 'on' : ''}>FR</span><span className={lang === 'en' ? 'on' : ''}>EN</span>
           </button>

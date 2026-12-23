@@ -1,5 +1,6 @@
 import { Bookmark, Check, ChevronLeft, ChevronRight, Download, ListChecks, Timer } from 'lucide-react';
 import { useEffect, useMemo, useState, type ReactNode } from 'react';
+import { useAccount } from './account';
 import { CHAPTER_QUIZ } from './data/chapterQuiz';
 import { QUIZ, type Q } from './data/quiz';
 import { byId, DOCS, LEVELS, levelIds, pdfUrl, SUBJECTS, type Doc, type Lang, type LevelId } from './docs';
@@ -252,6 +253,7 @@ export function Quiz({ level, lesson }: { level: LevelId; lesson?: Doc }) {
 export function Notebook() {
   const { t, lang } = useT();
   const p = useProgress();
+  const { user, sync } = useAccount();
   const list = (ids: string[], none: string) => {
     const ds = ids.map(byId).filter((d): d is Doc => !!d);
     return ds.length ? <ul className="plain">{ds.map(d => <li key={d.id}><a href={`#/doc/${d.id}`}><b>{LEVELS[d.level].code}</b>{d.title[lang]}</a></li>)}</ul> : <p className="none">{none}</p>;
@@ -259,7 +261,7 @@ export function Notebook() {
   return (
     <div className="wrap page book">
       <h1 tabIndex={-1}>{t('progress')}</h1>
-      <p>{t('progP')}</p>
+      {user ? <p>{t(sync === 'error' ? 'syncError' : 'progAcc')}</p> : <p>{t('progP')} <a href="#/compte">{t('progIn')}</a></p>}
       <table className="prog">
         <thead><tr><td /><th scope="col">{t('finished')}</th><th scope="col">{t('quizTaken')}</th><th scope="col">{t('quizT')}</th></tr></thead>
         <tbody>
@@ -281,7 +283,7 @@ export function Notebook() {
         <section><h2>{t('fav')}</h2>{list(p.fav, t('favE'))}</section>
       </div>
       <p className="meta">{p.days.length} {t(p.days.length === 1 ? 'day' : 'days')}</p>
-      <button className="btn ghost" onClick={() => { if (confirm(t('sure'))) actions.reset(); }}>{t('reset')}</button>
+      <button className="btn ghost" onClick={() => { if (confirm(t(user ? 'sureAcc' : 'sure'))) actions.reset(); }}>{t('reset')}</button>
     </div>
   );
 }

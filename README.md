@@ -48,4 +48,12 @@ Tous les documents s'affichent aussi en version web adaptée au téléphone. Ell
 - `public/pdf/` : PDF générés
 - `src/` : site (React, TypeScript, Vite)
 
-La progression des élèves reste dans leur navigateur : pas de compte, pas de serveur.
+## Comptes
+
+Le site marche sans compte : la progression reste alors dans le navigateur. Avec un compte (e-mail ou Google), elle est enregistrée dans Firebase et suit l'élève sur tous ses appareils.
+
+- `src/firebase.ts` : connexion et enregistrement (chargé seulement si besoin)
+- `src/account.ts`, `src/merge.ts` : fusion de la progression entre appareils
+- `firestore.rules` : règles de sécurité, à recopier dans la console Firebase (Firestore > Rules) si elles changent. Chaque élève n'accède qu'à ses propres données.
+
+Les valeurs de `src/firebase.ts` sont publiques par nature ; ne jamais ajouter de clé privée ou de compte de service au dépôt.

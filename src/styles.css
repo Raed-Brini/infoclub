@@ -237,3 +237,17 @@ h1:focus,main:focus{outline:none}
 .lesson .chk{display:flex;gap:.65rem;align-items:baseline;margin:0 0 .45rem 1.6rem}.lesson .chk span{min-width:0;overflow-wrap:anywhere}.lesson .chk i{flex:none;width:.85rem;height:.85rem;border:2px solid var(--ink);border-radius:2px;transform:translateY(.1rem)}.lesson .chk i.on{background:var(--pen)}
 .see-key{margin-top:1.25rem}
 @media(max-width:640px){.see-key{display:flex}}
+
+/* Account */
+.acc{position:relative;color:inherit}.acc.on::after{content:"";position:absolute;right:9px;bottom:9px;width:10px;height:10px;border-radius:50%;background:var(--ok);border:2px solid var(--paper)}
+.acct{display:grid;align-content:start;grid-template-columns:minmax(0,27rem) minmax(0,1fr);gap:1.5rem clamp(2rem,7vw,6rem);align-items:start}
+.acct h1{grid-column:1/-1}.acct form,.acct .stack{display:grid;gap:1rem}.acct aside{display:grid;gap:1rem;border-left:2px solid var(--red);padding-left:1.4rem}
+.field{display:grid;gap:.35rem}.field label{font-weight:600}.field input{width:100%;min-height:48px;padding:.5rem .8rem;border:2px solid var(--line);border-radius:var(--r);background:var(--sheet)}.field input:focus{border-color:var(--pen);outline:none}
+.field input[aria-invalid=true]{border-color:var(--red)}
+.pwbox{position:relative}.pwbox input{padding-right:3.4rem}.pwbox button{position:absolute;right:2px;top:2px}
+.err{padding:.7rem .9rem;border-left:4px solid var(--red);background:#fdeef1}.okmsg{padding:.7rem .9rem;border-left:4px solid var(--ok);background:#e6f4ec}
+.gbtn{background:var(--sheet);color:var(--ink);border-color:var(--ink)}.sep{display:flex;align-items:center;gap:.9rem;color:var(--soft);font-size:.95rem}.sep::before,.sep::after{content:"";flex:1;height:1px;background:var(--line)}
+.link{color:var(--pen);font-weight:600}.acct .stack details{border-top:1px solid var(--line);padding-top:.5rem}.acct summary{cursor:pointer;min-height:44px;display:flex;align-items:center;color:#a3213d;font-weight:600}
+.btn.danger{background:#a3213d;border-color:#a3213d}@media(hover:hover){.btn.danger:not(:disabled):hover{background:var(--ink);border-color:var(--ink)}}
+.who{font-size:1.15rem;font-weight:680;overflow-wrap:anywhere}
+@media(max-width:800px){.acct{grid-template-columns:minmax(0,1fr)}}

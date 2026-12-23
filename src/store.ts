@@ -25,4 +25,7 @@ export const actions = {
   quiz: (id: string, score: number) => set(s => ({ quiz: { ...s.quiz, [id]: Math.max(score, s.quiz[id] ?? 0) } })),
   reset: () => set(() => empty),
 };
+export const getProgress = () => { if (canStore) state = load(); return state; };
+export const setProgress = (p: Progress) => set(() => p);
+export const onProgress = (f: () => void) => { subs.add(f); };
 export const useProgress = () => useSyncExternalStore(f => { subs.add(f); return () => { subs.delete(f); }; }, () => state);

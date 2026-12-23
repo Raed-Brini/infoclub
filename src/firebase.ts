@@ -1,0 +1,56 @@
+// Loaded only when someone opens the account page or is already signed in.
+import { initializeApp } from 'firebase/app';
+import {
+  browserLocalPersistence, browserPopupRedirectResolver, connectAuthEmulator, createUserWithEmailAndPassword, deleteUser, EmailAuthProvider,
+  GoogleAuthProvider, indexedDBLocalPersistence, initializeAuth, onAuthStateChanged, reauthenticateWithCredential, reauthenticateWithPopup,
+  sendPasswordResetEmail, signInWithEmailAndPassword, signInWithPopup, signOut, type User,
+} from 'firebase/auth';
+import { connectFirestoreEmulator, deleteDoc, doc, getFirestore, runTransaction } from 'firebase/firestore/lite';
+import { clean, merge, same } from './merge';
+import type { Progress } from './store';
+
+// These values identify the project and are public by design. Access is controlled by firestore.rules.
+const app = initializeApp({
+  apiKey: 'AIzaSyAm2K5xbS1kHvwEI3xH4TgAhFdPpRgZY0U',
+  authDomain: 'infoclub-6b338.firebaseapp.com',
+  projectId: 'infoclub-6b338',
+  storageBucket: 'infoclub-6b338.firebasestorage.app',
+  messagingSenderId: '322290387818',
+  appId: '1:322290387818:web:3cbd01a326cc66d949b313',
+});
+const auth = initializeAuth(app, { persistence: [indexedDBLocalPersistence, browserLocalPersistence], popupRedirectResolver: browserPopupRedirectResolver });
+const db = getFirestore(app);
+if (import.meta.env.VITE_EMULATOR) {
+  connectAuthEmulator(auth, 'http://127.0.0.1:9099', { disableWarnings: true });
+  connectFirestoreEmulator(db, '127.0.0.1', 8080);
+}
+
+export interface Account { uid: string; email: string; password: boolean }
+const view = (u: User): Account => ({ uid: u.uid, email: u.email ?? '', password: u.providerData.some(p => p.providerId === 'password') });
+export const watch = (f: (a: Account | null) => void) => onAuthStateChanged(auth, u => f(u && view(u)));
+export const setLanguage = (l: string) => { auth.languageCode = l; };
+
+const google = () => { const p = new GoogleAuthProvider(); p.setCustomParameters({ prompt: 'select_account' }); return p; };
+export const withGoogle = async () => { await signInWithPopup(auth, google()); };
+export const signIn = async (mail: string, pw: string) => { await signInWithEmailAndPassword(auth, mail, pw); };
+export const signUp = async (mail: string, pw: string) => { await createUserWithEmailAndPassword(auth, mail, pw); };
+export const sendReset = (mail: string) => sendPasswordResetEmail(auth, mail);
+export const leave = () => signOut(auth);
+
+/** Applies this device's changes to the account and returns the result. */
+export const push = (uid: string, base: Progress, local: Progress): Promise<Progress> => {
+  const ref = doc(db, 'users', uid);
+  return runTransaction(db, async t => {
+    const cloud = clean((await t.get(ref)).data()), next = merge(base, local, cloud);
+    if (!same(next, cloud)) t.set(ref, { ...next });
+    return next;
+  });
+};
+/** Confirms who is asking, then removes the saved progress and the account. */
+export const erase = async (pw: string | null) => {
+  const u = auth.currentUser!;
+  if (pw === null) await reauthenticateWithPopup(u, google());
+  else await reauthenticateWithCredential(u, EmailAuthProvider.credential(u.email!, pw));
+  await deleteDoc(doc(db, 'users', u.uid));
+  await deleteUser(u);
+};
