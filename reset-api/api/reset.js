@@ -10,7 +10,6 @@ const env = process.env;
 const SITE = env.SITE_URL || 'https://raed-brini.github.io/infoclub/';
 const ORIGINS = (env.ALLOWED_ORIGINS || new URL(SITE).origin).split(',').map(s => s.trim());
 const FROM = env.RESEND_FROM || 'InfoClub <onboarding@resend.dev>';
-const WEB_KEY = 'AIzaSyAm2K5xbS1kHvwEI3xH4TgAhFdPpRgZY0U'; // public, same as in the site
 const HOUR = 3600e3;
 
 const wait = ms => new Promise(r => setTimeout(r, ms));
@@ -43,13 +42,9 @@ async function send(email, lang) {
     body: JSON.stringify({ from: FROM, to: [email], ...resetEmail({ lang, link: link.href, email, site: SITE }) }), signal: AbortSignal.timeout(8000),
   }).catch(e => ({ ok: false, status: e.name, text: async () => '' }));
   if (r.ok) return;
-  // Without a verified domain Resend only accepts its owner's address: let Firebase send its plain email.
-  console.warn('Resend refused, using Firebase:', r.status, (await r.text()).slice(0, 200));
-  const base = env.FIREBASE_AUTH_EMULATOR_HOST ? `http://${env.FIREBASE_AUTH_EMULATOR_HOST}/` : 'https://';
-  const f = await fetch(`${base}identitytoolkit.googleapis.com/v1/accounts:sendOobCode?key=${WEB_KEY}`, {
-    method: 'POST', headers: { 'Content-Type': 'application/json', 'X-Firebase-Locale': lang }, body: JSON.stringify({ requestType: 'PASSWORD_RESET', email }), signal: AbortSignal.timeout(8000),
-  });
-  if (!f.ok) throw new Error('Firebase email failed: ' + f.status);
+  // Without a verified domain, Resend only accepts its owner's address. The visitor is not told, because
+  // the answer would reveal that the account exists; the reason is in Vercel's logs.
+  console.error('Resend refused:', r.status, (await r.text()).slice(0, 300));
 }
 
 export default async function handler(req, res) {

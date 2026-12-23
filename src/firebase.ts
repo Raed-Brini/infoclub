@@ -34,16 +34,14 @@ const google = () => { const p = new GoogleAuthProvider(); p.setCustomParameters
 export const withGoogle = async () => { await signInWithPopup(auth, google()); };
 export const signIn = async (mail: string, pw: string) => { await signInWithEmailAndPassword(auth, mail, pw); };
 export const signUp = async (mail: string, pw: string) => { await createUserWithEmailAndPassword(auth, mail, pw); };
-// Our own designed email (see reset-api/). Until this address is filled in, or if it cannot be reached, Firebase sends its plain email.
+// Our own designed email, sent through Resend (see reset-api/). Firebase only sends its plain one while this address is empty.
 const RESET_API: string = import.meta.env.VITE_RESET_API ?? '';
 export const sendReset = async (mail: string, lang: string) => {
-  if (RESET_API) {
-    const r = await fetch(RESET_API, { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ email: mail, lang }), signal: AbortSignal.timeout(20000) }).catch(() => null);
-    if (r?.ok) return;
-    if (r?.status === 429) throw Object.assign(new Error('Too many reset emails'), { code: 'auth/too-many-requests' });
-    if (r?.status === 400) throw Object.assign(new Error('Bad address'), { code: 'auth/invalid-email' });
-  }
-  await sendPasswordResetEmail(auth, mail);
+  if (!RESET_API) return sendPasswordResetEmail(auth, mail);
+  const r = await fetch(RESET_API, { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ email: mail, lang }), signal: AbortSignal.timeout(20000) }).catch(() => null);
+  if (r?.ok) return;
+  const code = !r ? 'auth/network-request-failed' : r.status === 429 ? 'auth/too-many-requests' : r.status === 400 ? 'auth/invalid-email' : 'reset/server';
+  throw Object.assign(new Error('Reset email: ' + (r?.status ?? 'no answer')), { code });
 };
 /** The address a reset link was sent to; fails if the link is too old or already used. */
 export const resetFor = (code: string) => verifyPasswordResetCode(auth, code);

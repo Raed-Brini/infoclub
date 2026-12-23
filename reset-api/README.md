@@ -11,4 +11,4 @@ Petite fonction Vercel : elle crée le lien Firebase et envoie l'e-mail InfoClub
 
 Ces deux clés sont secrètes : jamais dans le dépôt, un message ou une capture d'écran.
 
-Sans domaine vérifié, Resend n'écrit qu'à l'adresse de son propre compte. Pour les autres adresses, la fonction demande à Firebase d'envoyer son e-mail simple.
+Sans domaine vérifié, Resend n'écrit qu'à l'adresse de son propre compte. Les autres demandes sont refusées : la raison est dans les journaux (Logs) de Vercel.
