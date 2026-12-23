@@ -1,5 +1,6 @@
 import { Pause, Play, Search, X } from 'lucide-react';
 import { useEffect, useRef, useState } from 'react';
+import { CHAPTER_QUIZ } from './data/chapterQuiz';
 import { byId, DOCS, LEVELS, levelIds, SUBJECTS, type Doc, type Lang, type LevelId } from './docs';
 import { LangCtx, useT } from './i18n';
 import { DocPage, Home, Level, NotFound, Notebook, Quiz } from './pages';
@@ -43,13 +44,14 @@ function Shell() {
     document.title = path && h ? `${h} | InfoClub` : lang === 'fr' ? "InfoClub : cours, séries et devoirs d'informatique (2TI, 3SI, 4SI)" : 'InfoClub: computer science lessons, exercises and exams (2TI, 3SI, 4SI)';
   }, [path, lang]);
 
-  const [a, b, c] = route, doc = a === 'doc' ? byId(b) : undefined;
+  const [a, b, c] = route, doc = a === 'doc' ? byId(b) : undefined, lesson = a === 'quiz' && b in CHAPTER_QUIZ ? byId(b) : undefined;
   const page = !a ? <Home />
     : isLevel(a) ? <Level level={a} sub={b} />
     : doc ? <DocPage key={doc.id} d={doc} corr={c === 'corr' && doc.corr} startTimer={(d: Doc) => saveTimer({ id: d.id, end: Date.now() + d.min * 60000, left: null })} />
     : a === 'quiz' && isLevel(b) ? <Quiz key={b} level={b} />
+    : a === 'quiz' && lesson ? <Quiz key={b} level={lesson.level} lesson={lesson} />
     : a === 'cahier' ? <Notebook /> : <NotFound />;
-  const here = isLevel(a) ? a : doc?.level ?? (isLevel(b) ? b : '');
+  const here = isLevel(a) ? a : doc?.level ?? lesson?.level ?? (isLevel(b) ? b : '');
   return (
     <>
       <a className="skip" href="#main" onClick={e => { e.preventDefault(); main.current?.focus(); }}>{t('skip')}</a>

@@ -1,0 +1,690 @@
+#2ti-info-c1
+? Que vaut `17 DIV 5` ? || What is `17 DIV 5`?
+= 3
+- 2
+- 3.4
+> 17 = 5 × 3 + 2 : le quotient est 3 et le reste 2. || 17 = 5 × 3 + 2: the quotient is 3 and the remainder 2.
+% 17 // 5 == 3
+? Quel est le type de `"2026"` ? || What is the type of `"2026"`?
+= Chaîne de caractères || String
+- Entier || Integer
+- Réel || Real
+> Les guillemets en font un texte. Pour calculer, il faut `Valeur("2026")`. || The quotes make it text. To calculate, use `Valeur("2026")`.
+? Pour n = 372, que donne `n DIV 10 MOD 10` ? || For n = 372, what does `n DIV 10 MOD 10` give?
+= 7
+- 3
+- 2
+> 372 DIV 10 = 37, puis 37 MOD 10 = 7 : c'est le chiffre des dizaines. || 372 DIV 10 = 37, then 37 MOD 10 = 7: the tens digit.
+% 372 // 10 % 10 == 7
+? Avec ch = "TUNIS", que vaut `Sous_chaîne(ch, 1, 3)` ? || With ch = "TUNIS", what is `Sous_chaîne(ch, 1, 3)`?
+= "UN"
+- "UNI"
+- "TUN"
+> On prend les caractères 1 et 2 : le caractère d'indice 3 est exclu. || Characters 1 and 2 are taken: the character at index 3 is excluded.
+% "TUNIS"[1:3] == "UN"
+? En Python, `input()` rend toujours… || In Python, `input()` always returns…
+= une chaîne || a string
+- un entier || an integer
+- le type de la valeur tapée || the type of the value typed
+> On convertit ensuite avec `int()` ou `float()`. || Then convert with `int()` or `float()`.
+? Quelle condition teste si n est impair ? || Which condition tests whether n is odd?
+= `n MOD 2 = 1`
+- `n DIV 2 = 1`
+- `n / 2 = 1`
+> Un nombre impair laisse un reste de 1 dans la division par 2. || An odd number leaves a remainder of 1 when divided by 2.
+#2ti-info-c2
+? En Python, quelle écriture compare a et b ? || In Python, which expression compares a and b?
+= `a == b`
+- `a = b`
+- `a := b`
+> Un seul `=` est une affectation. || A single `=` is an assignment.
+? Dans une forme généralisée, si deux conditions sont vraies… || In a chained condition, if two conditions are true…
+= seul le premier bloc s'exécute || only the first block runs
+- les deux blocs s'exécutent || both blocks run
+- seul le dernier bloc s'exécute || only the last block runs
+> On s'arrête à la première condition vraie : l'ordre des tests compte. || Testing stops at the first true condition, so the order matters.
+? Quelle condition signifie « x est dans [10, 20] » ? || Which condition means "x is in [10, 20]"?
+= `(x >= 10) ET (x <= 20)`
+- `(x >= 10) OU (x <= 20)`
+- `(x > 10) ET (x < 20)`
+> Avec OU, la condition serait toujours vraie. Avec > et <, on perdrait 10 et 20. || With OU the condition would always be true. With > and <, 10 and 20 would be lost.
+? Quelle année n'est **pas** bissextile ? || Which year is **not** a leap year?
+= 2100
+- 2000
+- 2028
+> 2100 est divisible par 100 mais pas par 400. || 2100 is divisible by 100 but not by 400.
+% [y for y in (2100, 2000, 2028) if not (y % 4 == 0 and y % 100 != 0 or y % 400 == 0)] == [2100]
+? La structure `Selon` convient pour… || The `Selon` structure suits…
+= afficher le nom d'un jour à partir de son numéro || displaying a day's name from its number
+- comparer deux réels a et b || comparing two reals a and b
+- répéter une saisie || repeating an input
+> Elle compare une même variable à des valeurs précises : 1, 2, 3… || It compares one variable with exact values: 1, 2, 3…
+? A est vrai et B est faux. Que vaut `NON(A) OU B` ? || A is true and B is false. What is `NON(A) OU B`?
+= Faux || False
+- Vrai || True
+> NON(A) est faux et B est faux : le OU donne faux. || NON(A) is false and B is false, so OU gives false.
+% (not True or False) == False
+#2ti-info-c3
+? En Python, quelle boucle fait varier i de 1 à n **inclus** ? || In Python, which loop makes i go from 1 to n **inclusive**?
+= `for i in range(1, n + 1)`
+- `for i in range(1, n)`
+- `for i in range(n)`
+> `range` exclut toujours la borne de fin. || `range` always excludes the end value.
+? Combien de tours fait `Pour i de 10 à 0 (pas = -2)` ? || How many passes does `Pour i de 10 à 0 (pas = -2)` make?
+= 6
+- 5
+- 10
+> i vaut 10, 8, 6, 4, 2 puis 0. || i is 10, 8, 6, 4, 2 then 0.
+% len(range(10, -1, -2)) == 6
+? Quelle boucle peut ne faire **aucun** tour ? || Which loop may make **no** pass at all?
+= Tant que
+- Répéter … Jusqu'à
+- Aucune || None
+> Tant que teste la condition avant le premier tour. || Tant que tests the condition before the first pass.
+? « Répéter … Jusqu'à (n > 0) » s'arrête quand… || "Répéter … Jusqu'à (n > 0)" stops when…
+= n > 0 est vrai || n > 0 is true
+- n > 0 est faux || n > 0 is false
+- n vaut 0 || n is 0
+> Jusqu'à donne la condition d'arrêt, le contraire de Tant que. || Jusqu'à gives the stopping condition, the opposite of Tant que.
+? Pour calculer un **produit** dans une boucle, on initialise p à… || To compute a **product** in a loop, start p at…
+= 1
+- 0
+- n
+> Avec 0, tous les produits seraient nuls. || With 0, every product would be zero.
+? n = 2026. Combien de tours fait `Tant que n ≠ 0 Faire n <- n DIV 10` ? || n = 2026. How many passes does `Tant que n ≠ 0 Faire n <- n DIV 10` make?
+= 4
+- 3
+- 2026
+> n vaut 202, 20, 2, puis 0 : un tour par chiffre. || n becomes 202, 20, 2, then 0: one pass per digit.
+#2ti-info-c4
+? Dans un tableau, tous les éléments ont… || In an array, all elements have…
+= le même type || the same type
+- la même valeur || the same value
+- des types différents || different types
+> On les distingue par leur indice. || They are told apart by their index.
+? Un objet déclaré dans le TDOL est connu… || An object declared in the TDOL is known…
+= seulement dans son module || only inside its module
+- dans tout le programme || in the whole program
+- dans tous les modules || in every module
+> Le L veut dire « locaux ». Les objets du programme principal vont dans le TDOG. || The L stands for "local". The main program's objects go in the TDOG.
+? Quel appel est correct si `Maxi` est une fonction ? || Which call is correct if `Maxi` is a function?
+= `m <- Maxi(T, n)`
+- `Maxi(T, n)` seul sur une ligne || `Maxi(T, n)` alone on a line
+- `Maxi <- T, n`
+> Une fonction rend une valeur : il faut l'utiliser ou la garder. || A function returns a value, which must be used or kept.
+? Le symbole `@` devant un paramètre permet au module… || The `@` symbol before a parameter lets the module…
+= de modifier l'original || change the original
+- de travailler sur une copie || work on a copy
+- de rendre un résultat avec Retourner || return a result with Retourner
+> C'est le passage par référence. || This is passing by reference.
+? T = 4, 9, 2, 7. Que vaut `T[T[2]]` ? || T = 4, 9, 2, 7. What is `T[T[2]]`?
+= 2
+- 9
+- 7
+> T[2] vaut 2, donc T[T[2]] = T[2] = 2. || T[2] is 2, so T[T[2]] = T[2] = 2.
+% [4, 9, 2, 7][[4, 9, 2, 7][2]] == 2
+? Où déclare-t-on le type « Tableau de 30 réels » ? || Where is the type "Tableau de 30 réels" declared?
+= Dans le TDNT || In the TDNT
+- Dans le TDOG || In the TDOG
+- Dans le TDOL || In the TDOL
+> TDNT : tableau de déclaration des nouveaux types. || TDNT: the table that declares new types.
+#2ti-info-c5
+? Où place-t-on `<title>` ? || Where does `<title>` go?
+= Dans `<head>` || In `<head>`
+- Dans `<body>` || In `<body>`
+- Dans `<h1>` || In `<h1>`
+> C'est le texte de l'onglet, pas un titre dans la page. || It is the tab's text, not a heading on the page.
+? Quel attribut de `<img>` donne le texte de remplacement ? || Which `<img>` attribute gives the alternative text?
+= `alt`
+- `src`
+- `title`
+> Il s'affiche si l'image manque et il est lu aux personnes aveugles. || It shows if the image is missing and is read out to blind users.
+? Que cible le sélecteur `.promo` ? || What does the selector `.promo` target?
+= les éléments de classe promo || elements with the class promo
+- l'élément d'identifiant promo || the element with the id promo
+- les balises promo || promo tags
+> Le point désigne une classe, le dièse `#` un identifiant. || A dot means a class; a hash `#` means an id.
+? Pour ouvrir un lien dans un nouvel onglet, on ajoute… || To open a link in a new tab, add…
+= `target="_blank"`
+- `href="_blank"`
+- `new="tab"`
+> `href` donne l'adresse, `target` l'endroit où l'ouvrir. || `href` gives the address, `target` where to open it.
+? Une cellule qui occupe deux **lignes** utilise… || A cell that spans two **rows** uses…
+= `rowspan="2"`
+- `colspan="2"`
+- `row="2"`
+> `colspan` fusionne des colonnes. || `colspan` merges columns.
+? Quelle propriété crée un espace **à l'intérieur** de la bordure ? || Which property creates space **inside** the border?
+= `padding`
+- `margin`
+- `border`
+> `margin` crée un espace à l'extérieur. || `margin` creates space outside.
+#3si-algo-c1
+? Un module qui doit **trier** un tableau est… || A module that must **sort** an array is…
+= une procédure || a procedure
+- une fonction qui rend un entier || a function returning an integer
+- un programme principal || a main program
+> Il modifie le tableau, passé avec `@`, et ne rend pas une valeur simple. || It changes the array, passed with `@`, and does not return a simple value.
+? Avant d'insérer x à la position p, on décale les éléments… || Before inserting x at position p, shift the elements…
+= de la fin vers p || from the end towards p
+- de p vers la fin || from p towards the end
+- sans ordre particulier || in any order
+> En partant de p, on écraserait chaque voisin avant de l'avoir copié. || Starting from p would overwrite each neighbour before copying it.
+? T = 5, 8, 1, 6. Que devient T si l'on supprime la position 1 ? || T = 5, 8, 1, 6. What does T become when position 1 is deleted?
+= 5, 1, 6
+- 8, 1, 6
+- 5, 8, 6
+> La position 1 contient 8 : les suivants avancent d'une case. || Position 1 holds 8; the elements after it move back one cell.
+? En Python, quel paramètre **peut** être modifié par une fonction ? || In Python, which parameter **can** be changed by a function?
+= un tableau || an array
+- un entier || an integer
+- une chaîne || a string
+> Pour un entier ou une chaîne, il faut utiliser `return`. || For an integer or a string, use `return`.
+? T contient des notes de 0 à 20. Combien de cases faut-il au tableau de compteurs F ? || T holds marks from 0 to 20. How many cells does the counter array F need?
+= 21
+- 20
+- n
+> Une case par valeur possible, de F[0] à F[20]. || One cell per possible value, from F[0] to F[20].
+% len(range(0, 21)) == 21
+? x = 3 et y = 8. Après `Permuter(x, y)` **sans** `@`, x vaut… || x = 3 and y = 8. After `Permuter(x, y)` **without** `@`, x is…
+= 3
+- 8
+- 0
+> Le module n'a échangé que des copies. || The module only swapped copies.
+#3si-algo-c2
+? Que vaut `Effacer("lycée", 0, 2)` ? || What is `Effacer("lycée", 0, 2)`?
+= "cée"
+- "ly"
+- "ée"
+> On enlève les caractères 0 et 1 ; celui d'indice 2 reste. || Characters 0 and 1 are removed; the one at index 2 stays.
+% "lycée"[:0] + "lycée"[2:] == "cée"
+? Que rend `Pos("z", "lycée")` ? || What does `Pos("z", "lycée")` return?
+= -1
+- 0
+- une erreur || an error
+> -1 signifie « absent ». || -1 means "not found".
+% "lycée".find("z") == -1
+? Avec un décalage de 3, la lettre Y du chiffrement de César devient… || With a shift of 3, the letter Y in the Caesar cipher becomes…
+= B
+- A
+- C
+> Y, Z, A, B : après Z on revient à A. || Y, Z, A, B: after Z, go back to A.
+% chr(65 + (ord("Y") - 65 + 3) % 26) == "B"
+? Pour déchiffrer un message codé avec la clé 5, on applique la même fonction avec la clé… || To decode a message encoded with key 5, apply the same function with the key…
+= 21
+- 5
+- 31
+> 26 - 5 = 21 : les deux décalages font un tour complet. || 26 - 5 = 21: the two shifts make a full turn.
+% all((r + 5 + 21) % 26 == r for r in range(26))
+? Pour un mot de 7 lettres, combien de comparaisons suffisent pour vérifier un palindrome ? || For a 7-letter word, how many comparisons are enough to check for a palindrome?
+= 3
+- 7
+- 4
+> On compare les paires symétriques ; la lettre du milieu est seule. || Compare the symmetrical pairs; the middle letter stands alone.
+% 7 // 2 == 3
+? Pour extraire les mots d'une phrase, pourquoi ajouter un espace à la fin ? || To extract the words of a sentence, why add a space at the end?
+= pour que le dernier mot soit traité comme les autres || so that the last word is handled like the others
+- pour séparer deux phrases || to separate two sentences
+- pour éviter une phrase vide || to avoid an empty sentence
+> Chaque mot est alors suivi d'un espace, et une seule boucle suffit. || Every word is then followed by a space, and one loop is enough.
+#3si-algo-c3
+? T = 7, 3, 9, 1, 5. Après le **premier** tour du tri par sélection, T vaut… || T = 7, 3, 9, 1, 5. After the **first** pass of selection sort, T is…
+= 1, 3, 9, 7, 5
+- 1, 7, 3, 9, 5
+- 3, 7, 1, 5, 9
+> Le minimum 1 est échangé avec T[0] = 7. || The minimum 1 is swapped with T[0] = 7.
+? T = 7, 3, 9, 1, 5. Après le **premier** passage du tri à bulles, T vaut… || T = 7, 3, 9, 1, 5. After the **first** pass of bubble sort, T is…
+= 3, 7, 1, 5, 9
+- 1, 3, 9, 7, 5
+- 3, 7, 9, 1, 5
+> Chaque voisin mal placé est échangé, et 9 finit à droite. || Each misplaced neighbour is swapped, and 9 ends up on the right.
+? Le tri à bulles s'arrête quand… || Bubble sort stops when…
+= un passage ne fait aucun échange || a pass makes no swap
+- le premier élément est le plus petit || the first element is the smallest
+- on a fait n échanges || n swaps have been made
+> Aucun échange veut dire que tous les voisins sont dans l'ordre. || No swap means that all neighbours are in order.
+? Quelle méthode fait **au plus** n - 1 échanges ? || Which method makes **at most** n - 1 swaps?
+= la sélection || selection sort
+- les bulles || bubble sort
+- aucune des deux || neither
+> Un échange au plus par tour, pour n - 1 tours. || At most one swap per pass, for n - 1 passes.
+? Dans le tri par insertion, pourquoi tester `j > 0` avant `T[j - 1] > x` ? || In insertion sort, why test `j > 0` before `T[j - 1] > x`?
+= pour ne pas lire T[-1] || to avoid reading T[-1]
+- pour aller plus vite || to go faster
+- pour trier en ordre décroissant || to sort in decreasing order
+> Quand j vaut 0, il n'y a plus d'élément à gauche. || When j is 0, there is no element left on the left.
+? On trie NOM selon MOY, deux tableaux parallèles. À chaque échange dans MOY, il faut… || NOM is sorted by MOY, two parallel arrays. At each swap in MOY, you must…
+= faire le même échange dans NOM || make the same swap in NOM
+- trier NOM par ordre alphabétique || sort NOM alphabetically
+- ne rien changer dans NOM || leave NOM unchanged
+> Sinon, les noms ne correspondent plus aux moyennes. || Otherwise the names no longer match the averages.
+#3si-algo-c4
+? La recherche séquentielle d'une valeur **absente** fait… || A linear search for a value that is **absent** makes…
+= n comparaisons || n comparisons
+- 1 comparaison || 1 comparison
+- n / 2 comparaisons || n / 2 comparisons
+> Il faut voir tous les éléments pour être sûr. || Every element must be checked to be sure.
+? g = 0 et d = 9. Quel est le milieu m ? || g = 0 and d = 9. What is the middle m?
+= 4
+- 5
+- 4.5
+> m = (0 + 9) DIV 2 = 4. || m = (0 + 9) DIV 2 = 4.
+% (0 + 9) // 2 == 4
+? T est croissant et T[m] < x. On continue avec… || T is in increasing order and T[m] < x. Continue with…
+= `g <- m + 1`
+- `d <- m - 1`
+- `g <- 0`
+> x est plus grand que T[m] : il ne peut être qu'à droite. || x is larger than T[m], so it can only be on the right.
+? Pour n = 1000, la dichotomie fait au plus environ… || For n = 1000, binary search makes at most about…
+= 10 tours || 10 passes
+- 100 tours || 100 passes
+- 500 tours || 500 passes
+> On divise la zone par 2 à chaque tour : 2 puissance 10 vaut 1024. || The zone is halved on each pass: 2 to the power 10 is 1024.
+% 2**9 < 1000 <= 2**10
+? La recherche dichotomique conclut « absent » quand… || Binary search concludes "absent" when…
+= g > d
+- g = d
+- m = 0
+> Quand g = d, il reste encore une case à examiner. || When g = d, there is still one cell to check.
+? On fait **une seule** recherche dans un tableau **non trié**. Le plus simple est… || You make **one** search in an **unsorted** array. The simplest choice is…
+= la recherche séquentielle || linear search
+- la dichotomie directement || binary search directly
+- trier puis dichotomie || sorting, then binary search
+> Trier coûte plus cher qu'un seul parcours. || Sorting costs more than a single scan.
+#3si-algo-c5
+? Que vaut PGCD(84, 36) ? || What is GCD(84, 36)?
+= 12
+- 6
+- 4
+> 84 MOD 36 = 12, puis 36 MOD 12 = 0. || 84 MOD 36 = 12, then 36 MOD 12 = 0.
+% __import__("math").gcd(84, 36) == 12
+? Quel nombre est premier ? || Which number is prime?
+= 97
+- 91
+- 1
+> 91 = 7 × 13, et 1 n'est pas premier. || 91 = 7 × 13, and 1 is not prime.
+% 91 == 7 * 13 and all(97 % d for d in range(2, 97))
+? Quelle est la décomposition de 84 en facteurs premiers ? || What is the prime factorisation of 84?
+= 2 × 2 × 3 × 7
+- 4 × 3 × 7
+- 2 × 6 × 7
+> 4 et 6 ne sont pas premiers. || 4 and 6 are not prime.
+% 2 * 2 * 3 * 7 == 84
+? 45 s'écrit en base 16… || In base 16, 45 is written…
+= 2D
+- 213
+- D2
+> 45 = 2 × 16 + 13, et 13 s'écrit D. || 45 = 2 × 16 + 13, and 13 is written D.
+% format(45, "X") == "2D"
+? 1101 en base 2 vaut, en base 10… || 1101 in base 2 is, in base 10…
+= 13
+- 11
+- 14
+> 8 + 4 + 0 + 1 = 13.
+% int("1101", 2) == 13
+? Combien y a-t-il de façons de choisir 2 élèves parmi 5 ? || How many ways are there to choose 2 students out of 5?
+= 10
+- 20
+- 25
+> 5! / (2! × 3!) = 120 / 12 = 10.
+% __import__("math").comb(5, 2) == 10
+#3si-sti-c1
+? Quelle balise contient les liens de navigation ? || Which tag holds the navigation links?
+= `<nav>`
+- `<aside>`
+- `<header>`
+> `<aside>` contient du contenu secondaire. || `<aside>` holds side content.
+? Pour qu'un clic sur l'étiquette active le champ, on relie… || For a click on the label to activate the field, link…
+= `for` du label à `id` du champ || the label's `for` to the field's `id`
+- `for` du label à `name` du champ || the label's `for` to the field's `name`
+- `id` du label à `id` du champ || the label's `id` to the field's `id`
+> `name` sert à l'envoi vers le serveur. || `name` is used when sending to the server.
+? `width: 200px; padding: 10px; border: 5px; margin: 0`. Largeur occupée ? || `width: 200px; padding: 10px; border: 5px; margin: 0`. Width taken up?
+= 230 px
+- 215 px
+- 200 px
+> 200 + 2 × 10 + 2 × 5 = 230.
+% 200 + 2 * 10 + 2 * 5 == 230
+? Un élément a la classe `a` (texte vert) et l'identifiant `b` (texte rouge). Il est… || An element has the class `a` (green text) and the id `b` (red text). It is…
+= rouge || red
+- vert || green
+- noir || black
+> Un identifiant l'emporte sur une classe. || An id beats a class.
+? Quel `pattern` impose exactement 8 chiffres ? || Which `pattern` requires exactly 8 digits?
+= `[0-9]{8}`
+- `[0-8]`
+- `[8]{0-9}`
+> Les crochets donnent les caractères permis, les accolades le nombre. || The brackets give the allowed characters, the braces how many.
+? Une transition CSS se déclenche… || A CSS transition is triggered…
+= quand une propriété change, par exemple au survol || when a property changes, for example on hover
+- toute seule, sans fin || on its own, endlessly
+- seulement avec `@keyframes` || only with `@keyframes`
+> C'est l'animation qui utilise `@keyframes`. || Animations are what use `@keyframes`.
+#3si-sti-c2
+? En JavaScript, que vaut `"5" + 3` ? || In JavaScript, what is `"5" + 3`?
+= "53"
+- 8
+- une erreur || an error
+> Avec une chaîne, + colle. Il faut `Number("5") + 3`. || With a string, + joins. Use `Number("5") + 3`.
+%js "5" + 3 === "53"
+? Que vaut `"Bizerte".substring(0, 3)` ? || What is `"Bizerte".substring(0, 3)`?
+= "Biz"
+- "Bize"
+- "ize"
+> L'indice de fin, 3, est exclu. || The end index, 3, is excluded.
+%js "Bizerte".substring(0, 3) === "Biz"
+? Quel est l'opérateur « et » en JavaScript ? || What is the "and" operator in JavaScript?
+= `&&`
+- `and`
+- `!`
+> `!` veut dire « non ». || `!` means "not".
+? Pour savoir si une case est cochée, on lit… || To know whether a checkbox is ticked, read…
+= `.checked`
+- `.value`
+- `.innerHTML`
+> `.checked` vaut `true` ou `false`. || `.checked` is `true` or `false`.
+? `onsubmit="verif()"` au lieu de `onsubmit="return verif()"` : que se passe-t-il ? || `onsubmit="verif()"` instead of `onsubmit="return verif()"`: what happens?
+= le formulaire est envoyé même s'il est faux || the form is sent even if it is wrong
+- le formulaire n'est jamais envoyé || the form is never sent
+- la fonction n'est pas appelée || the function is not called
+> Sans `return`, le résultat `false` n'est pas transmis. || Without `return`, the result `false` is not passed on.
+? Dans une liste, aucune ville n'est choisie si l'option « Choisir » est la première et… || In a list whose first option is "Choisir", no city is chosen when…
+= `selectedIndex == 0`
+- `selectedIndex == 1`
+- `value == 0`
+> Les options sont numérotées à partir de 0. || Options are numbered from 0.
+#3si-sti-c3
+? Une clé primaire… || A primary key…
+= identifie chaque ligne et n'est jamais vide || identifies each row and is never empty
+- peut se répéter || may be repeated
+- est toujours un nombre || is always a number
+> Elle peut aussi être un texte, ou plusieurs colonnes. || It can also be text, or several columns.
+? Un élève emprunte plusieurs livres et un livre est emprunté par plusieurs élèves. Il faut… || A student borrows many books and a book is borrowed by many students. You need…
+= une table d'association || a junction table
+- une clé étrangère dans ELEVE || a foreign key in ELEVE
+- une clé étrangère dans LIVRE || a foreign key in LIVRE
+> C'est une relation n – n. || This is an n – n relationship.
+? Quelle table crée-t-on en premier ? || Which table is created first?
+= la table mère || the parent table
+- la table fille || the child table
+- l'ordre n'a pas d'importance || the order does not matter
+> La clé étrangère fait référence à une table qui doit déjà exister. || The foreign key refers to a table that must already exist.
+? `LIKE 'L%'` retient les titres… || `LIKE 'L%'` keeps titles…
+= qui commencent par L || that start with L
+- qui contiennent L || that contain L
+- de deux lettres || with two letters
+> Pour « contient », on écrit `LIKE '%L%'`. || For "contains", write `LIKE '%L%'`.
+? Quelle condition trouve les lignes où tel est vide ? || Which condition finds the rows where tel is empty?
+= `tel IS NULL`
+- `tel = NULL`
+- `tel = 'NULL'`
+> Une comparaison avec NULL n'est jamais vraie. || A comparison with NULL is never true.
+? Dans un SELECT sur deux tables, on oublie la jointure. On obtient… || In a SELECT on two tables, the join is forgotten. You get…
+= toutes les combinaisons de lignes || every combination of rows
+- une erreur || an error
+- aucune ligne || no rows
+> 10 livres et 4 auteurs donneraient 40 lignes. || 10 books and 4 authors would give 40 rows.
+#4si-algo-c1
+? Les données d'un enregistrement s'appellent… || The data items of a record are called…
+= des champs || fields
+- des cases || cells
+- des clés || keys
+> Ils peuvent être de types différents. || They may have different types.
+? Dans une matrice carrée d'ordre 5, quelle case est sur la diagonale **secondaire** ? || In a square matrix of order 5, which cell is on the **secondary** diagonal?
+= M[1, 3]
+- M[1, 4]
+- M[3, 3]
+> i + j = n - 1 = 4. || i + j = n - 1 = 4.
+% 1 + 3 == 5 - 1
+? Les cases **au-dessus** de la diagonale principale vérifient… || Cells **above** the main diagonal satisfy…
+= j > i
+- j < i
+- i = j
+> Le numéro de colonne dépasse le numéro de ligne. || The column number is greater than the row number.
+? Combien de cases a une matrice de 4 lignes et 6 colonnes ? || How many cells does a matrix with 4 rows and 6 columns have?
+= 24
+- 10
+- 35
+> 4 × 6 = 24. Les indices vont de 0 à 3 et de 0 à 5. || 4 × 6 = 24. The indices go from 0 to 3 and from 0 to 5.
+% 4 * 6 == 24
+? Pourquoi écrire `T[i] = dict()` dans la boucle de saisie ? || Why write `T[i] = dict()` inside the input loop?
+= pour que chaque case ait sa propre fiche || so that each cell has its own record
+- pour vider le tableau || to empty the array
+- pour trier les fiches || to sort the records
+> Sinon, toutes les cases pourraient désigner la même fiche. || Otherwise all cells could refer to the same record.
+? L'avantage d'un tableau d'enregistrements sur des tableaux parallèles, lors d'un tri : || The advantage of an array of records over parallel arrays, when sorting:
+= un seul échange par permutation || a single exchange per swap
+- moins de comparaisons || fewer comparisons
+- le tableau est déjà trié || the array is already sorted
+> Toute la fiche se déplace d'un coup. || The whole record moves at once.
+#4si-algo-c2
+? Ouvrir en mode "w" un fichier qui existe déjà… || Opening an existing file in "w" mode…
+= efface son contenu || erases its contents
+- ajoute à la fin || appends at the end
+- provoque une erreur || causes an error
+> Pour ajouter à la fin, on utilise "a". || To append, use "a".
+? Quel mode lit un fichier d'enregistrements ? || Which mode reads a file of records?
+= "rb"
+- "r"
+- "ab"
+> Le b indique un fichier binaire. || The b means a binary file.
+? Avec `readline()`, comment sait-on qu'on est à la fin du fichier ? || With `readline()`, how do you know the end of the file is reached?
+= la chaîne lue est vide || the string read is empty
+- la chaîne lue vaut "\n" || the string read is "\n"
+- la fonction rend -1 || the function returns -1
+> "\n" est une ligne vide au milieu du fichier, pas la fin. || "\n" is a blank line inside the file, not the end.
+? Pour supprimer un enregistrement au milieu d'un fichier… || To delete a record in the middle of a file…
+= on passe par un tableau, puis on réécrit le fichier || go through an array, then rewrite the file
+- on l'efface directement || erase it directly
+- on ouvre en mode "ab" || open in "ab" mode
+> On ne supprime pas au milieu d'un fichier. || You cannot delete in the middle of a file.
+? Quel fichier est lisible dans un éditeur de texte ? || Which file can be read in a text editor?
+= le fichier texte || a text file
+- le fichier d'enregistrements || a file of records
+- les deux || both
+> Un fichier d'enregistrements est binaire. || A file of records is binary.
+? Que risque-t-on si l'on oublie `Fermer(F)` après une écriture ? || What may happen if `Fermer(F)` is forgotten after writing?
+= perdre les dernières données || the last data may be lost
+- effacer tout le disque || the whole disk is erased
+- rien du tout || nothing at all
+> Les données attendent parfois en mémoire avant d'être écrites. || Data may wait in memory before being written.
+#4si-algo-c3
+? Quelle est la valeur de Fact(0) ? || What is the value of Fact(0)?
+= 1
+- 0
+- une erreur || an error
+> C'est le cas d'arrêt de la factorielle. || It is the base case of the factorial.
+% __import__("math").factorial(0) == 1
+? `F(n) : Si n = 0 Alors Retourner 0 Sinon Retourner n + F(n - 1)`. Que vaut F(4) ? || `F(n) : Si n = 0 Alors Retourner 0 Sinon Retourner n + F(n - 1)`. What is F(4)?
+= 10
+- 24
+- 4
+> 4 + 3 + 2 + 1 + 0 = 10.
+% (lambda f: f(f, 4))(lambda f, n: 0 if n == 0 else n + f(f, n - 1)) == 10
+? Avec cette même fonction, combien d'appels faut-il pour F(4), y compris le premier ? || With the same function, how many calls does F(4) need, including the first?
+= 5
+- 4
+- 10
+> F(4), F(3), F(2), F(1) et F(0). || F(4), F(3), F(2), F(1) and F(0).
+? La puissance rapide calcule 2 puissance 16 à partir de… || Fast exponentiation computes 2 to the power 16 from…
+= (2 puissance 8) au carré || (2 to the power 8) squared
+- 2 × 2 puissance 15 || 2 × 2 to the power 15
+- 16 multiplications || 16 multiplications
+> On divise n par 2 à chaque appel : il y en a beaucoup moins. || n is halved at each call, so there are far fewer.
+% (2**8)**2 == 2**16
+? L'équivalent récursif de la condition de sortie d'une boucle est… || The recursive equivalent of a loop's exit condition is…
+= le cas d'arrêt || the base case
+- le paramètre || the parameter
+- le résultat || the result
+> Le paramètre joue le rôle de la variable qui évolue. || The parameter plays the role of the changing variable.
+? Pourquoi `Fact(-1)` ne se termine-t-elle pas ? || Why does `Fact(-1)` never end?
+= n s'éloigne du cas d'arrêt || n moves away from the base case
+- -1 n'est pas un entier || -1 is not an integer
+- le résultat est trop grand || the result is too large
+> -1, -2, -3… n'atteint jamais 0. || -1, -2, -3… never reaches 0.
+#4si-algo-c4
+? Pour n = 200, quel est le premier pas du tri Shell ? || For n = 200, what is the first Shell sort gap?
+= 121
+- 40
+- 364
+> 1, 4, 13, 40, 121, 364 : 121 est le plus grand inférieur à 200. || 1, 4, 13, 40, 121, 364: 121 is the largest below 200.
+% max(p for p in (1, 4, 13, 40, 121, 364) if p < 200) == 121
+? Avec un pas égal à 1, le tri Shell est… || With a gap of 1, Shell sort is…
+= un tri par insertion || insertion sort
+- un tri à bulles || bubble sort
+- un tri fusion || merge sort
+> Mais sur un tableau déjà presque trié, donc très rapide. || But on a nearly sorted array, so it is very fast.
+? On fusionne 2, 7, 9 et 1, 3. Quel élément est copié en **troisième** ? || Merge 2, 7, 9 and 1, 3. Which element is copied **third**?
+= 3
+- 7
+- 2
+> L'ordre est 1, 2, 3, 7, 9. || The order is 1, 2, 3, 7, 9.
+% sorted([2, 7, 9, 1, 3])[2] == 3
+? La fusion de deux tableaux exige qu'ils soient… || Merging two arrays requires them to be…
+= triés || sorted
+- de même taille || the same size
+- sans doublons || free of duplicates
+> On ne compare que les têtes : l'ordre est indispensable. || Only the heads are compared, so the order is essential.
+? Quel tri a besoin de tableaux supplémentaires ? || Which sort needs extra arrays?
+= le tri fusion || merge sort
+- le tri Shell || Shell sort
+- le tri par sélection || selection sort
+> Il copie les deux moitiés avant de les fusionner. || It copies both halves before merging them.
+? Combien de fois peut-on couper en deux un tableau de 8 éléments avant d'arriver à 1 ? || How many times can an array of 8 elements be halved before reaching 1?
+= 3
+- 4
+- 8
+> 8, 4, 2, 1 : trois coupures. || 8, 4, 2, 1: three cuts.
+% 8 // 2 // 2 // 2 == 1
+#4si-algo-c5
+? Pour calculer une suite d'ordre 2 sans tableau, il faut garder… || To compute a second-order sequence without an array, keep…
+= les deux termes précédents || the two previous terms
+- un seul terme || one term only
+- tous les termes || every term
+> Chaque terme dépend des deux précédents. || Each term depends on the two before it.
+? U(0) = 1, U(1) = 1 et U(n) = U(n - 1) + U(n - 2). Que vaut U(5) ? || U(0) = 1, U(1) = 1 and U(n) = U(n - 1) + U(n - 2). What is U(5)?
+= 8
+- 5
+- 13
+> 1, 1, 2, 3, 5, 8.
+% (lambda f: f(f, 5))(lambda f, n: 1 if n < 2 else f(f, n - 1) + f(f, n - 2)) == 8
+? La ligne 4 du triangle de Pascal est… || Row 4 of Pascal's triangle is…
+= 1 4 6 4 1
+- 1 3 3 1
+- 1 4 4 1
+> Les lignes sont numérotées à partir de 0. || Rows are numbered from 0.
+% [__import__("math").comb(4, k) for k in range(5)] == [1, 4, 6, 4, 1]
+? Une boucle qui s'arrête à epsilon près est en général… || A loop that stops within epsilon is usually…
+= Répéter ou Tant que || Répéter or Tant que
+- Pour
+- Selon
+> On ne connaît pas le nombre de tours à l'avance. || The number of passes is not known in advance.
+? Quel nombre est un point fixe de f(x) = x² - 2 ? || Which number is a fixed point of f(x) = x² - 2?
+= 2
+- 0
+- 1
+> f(2) = 4 - 2 = 2.
+% [x for x in (2, 0, 1) if x * x - 2 == x] == [2]
+? Aire sous f(x) = x entre 0 et 4, un seul trapèze : quel résultat ? || Area under f(x) = x from 0 to 4 with a single trapezoid: what result?
+= 8
+- 16
+- 0
+> 4 × (0 + 4) / 2 = 8, la valeur exacte ici. || 4 × (0 + 4) / 2 = 8, which is exact here.
+% 4 * (0 + 4) / 2 == 8
+#4si-sti-c1
+? `isNaN("-3.5")` rend… || `isNaN("-3.5")` returns…
+= `false`
+- `true`
+- -3.5
+> C'est bien un nombre. Pour une CIN, il faut contrôler chaque chiffre. || It is a number. For an ID number, check each digit.
+%js isNaN("-3.5") === false
+? `getMonth()` rend, pour une date de janvier… || For a date in January, `getMonth()` returns…
+= 0
+- 1
+- "janvier"
+> Les mois vont de 0 à 11. || Months go from 0 to 11.
+%js new Date("2026-01-15").getMonth() === 0
+? La différence de deux dates est exprimée en… || The difference between two dates is in…
+= millisecondes || milliseconds
+- secondes || seconds
+- jours || days
+> On divise par 1000 × 60 × 60 × 24 pour obtenir des jours. || Divide by 1000 × 60 × 60 × 24 to get days.
+%js new Date("2026-01-02") - new Date("2026-01-01") === 1000 * 60 * 60 * 24
+? Pour changer `background-color` en JavaScript, on écrit… || To change `background-color` in JavaScript, write…
+= `style.backgroundColor`
+- `style.background-color`
+- `style.BackgroundColor`
+> Le tiret disparaît et le mot suivant prend une majuscule. || The hyphen goes and the next word takes a capital.
+? `Math.floor(Math.random() * 6) + 1` donne un entier entre… || `Math.floor(Math.random() * 6) + 1` gives an integer between…
+= 1 et 6 || 1 and 6
+- 0 et 6 || 0 and 6
+- 1 et 7 || 1 and 7
+> `Math.random()` est toujours inférieur à 1. || `Math.random()` is always below 1.
+%js Math.floor(0 * 6) + 1 === 1 && Math.floor(0.9999 * 6) + 1 === 6
+? Pourquoi revérifier les données en PHP ? || Why check the data again in PHP?
+= JavaScript peut être désactivé || JavaScript can be switched off
+- PHP est plus rapide || PHP is faster
+- JavaScript ne lit pas les champs || JavaScript cannot read fields
+> Le contrôle dans le navigateur aide l'utilisateur, il ne protège pas le serveur. || The check in the browser helps the user; it does not protect the server.
+#4si-sti-c2
+? Pour joindre 3 tables, combien de conditions de jointure faut-il en général ? || To join 3 tables, how many join conditions are usually needed?
+= 2
+- 3
+- 1
+> n - 1 conditions pour n tables. || n - 1 conditions for n tables.
+? `COUNT(tel)` compte… || `COUNT(tel)` counts…
+= les lignes où tel est rempli || rows where tel is filled in
+- toutes les lignes || all rows
+- les numéros différents || distinct numbers
+> `COUNT(*)` compte tout ; `COUNT(DISTINCT tel)` compte les valeurs différentes. || `COUNT(*)` counts everything; `COUNT(DISTINCT tel)` counts distinct values.
+? Où place-t-on la condition `SUM(buts) >= 5` ? || Where does the condition `SUM(buts) >= 5` go?
+= dans `HAVING` || in `HAVING`
+- dans `WHERE` || in `WHERE`
+- dans `ORDER BY` || in `ORDER BY`
+> Elle porte sur un groupe, pas sur une ligne. || It applies to a group, not to a row.
+? Quel est le bon ordre des clauses ? || What is the right order of the clauses?
+= WHERE, GROUP BY, HAVING, ORDER BY
+- GROUP BY, WHERE, HAVING, ORDER BY
+- WHERE, ORDER BY, GROUP BY, HAVING
+> On filtre, on regroupe, on filtre les groupes, puis on trie. || Filter, group, filter the groups, then sort.
+? Le joueur le plus **jeune** a la date de naissance… || The **youngest** player has the date of birth that is…
+= `MAX(dateNais)`
+- `MIN(dateNais)`
+- `AVG(dateNais)`
+> Une date plus récente est une date plus grande. || A more recent date is a larger date.
+? Quelle commande ajoute une colonne à une table ? || Which command adds a column to a table?
+= `ALTER TABLE … ADD COLUMN`
+- `UPDATE … ADD COLUMN`
+- `INSERT INTO … COLUMN`
+> `UPDATE` et `INSERT` changent les données, pas la structure. || `UPDATE` and `INSERT` change the data, not the structure.
+#4si-sti-c3
+? Où s'exécute le code PHP ? || Where does PHP code run?
+= sur le serveur || on the server
+- dans le navigateur || in the browser
+- dans la base de données || in the database
+> Le visiteur reçoit seulement le HTML produit. || The visitor only receives the resulting HTML.
+? La clé utilisée dans `$_POST["…"]` est l'attribut… || The key used in `$_POST["…"]` is the attribute…
+= `name`
+- `id`
+- `value`
+> `id` sert au CSS et à JavaScript. || `id` is for CSS and JavaScript.
+? Quel est l'ordre des paramètres de `mysqli_query` ? || What is the order of the parameters of `mysqli_query`?
+= la connexion, puis la requête || the connection, then the query
+- la requête, puis la connexion || the query, then the connection
+- la requête seule || the query alone
+> `mysqli_query($cnx, $req)`.
+? Pour savoir si un SELECT a trouvé des lignes, on teste… || To know whether a SELECT found any rows, test…
+= `mysqli_num_rows($res)`
+- `mysqli_affected_rows($cnx)`
+- `mysqli_close($cnx)`
+> `mysqli_affected_rows` sert après INSERT, UPDATE ou DELETE. || `mysqli_affected_rows` is for INSERT, UPDATE or DELETE.
+? Une case à cocher `news` est-elle cochée ? On teste… || Is the checkbox `news` ticked? Test…
+= `isset($_POST["news"])`
+- `$_POST["news"] == "off"`
+- `$_POST["news"] == 0`
+> Une case non cochée n'est pas envoyée du tout. || An unticked box is not sent at all.
+? Comment se protéger d'une injection SQL ? || How do you protect against SQL injection?
+= avec une requête préparée || with a prepared statement
+- avec la méthode get || with the get method
+- en cachant le champ || by hiding the field
+> La saisie n'est alors jamais lue comme du SQL. || The input is then never read as SQL.

@@ -1,6 +1,7 @@
-import { Bookmark, Check, ChevronLeft, ChevronRight, Download, Timer } from 'lucide-react';
-import { useEffect, useState, type ReactNode } from 'react';
-import { QUIZ } from './data/quiz';
+import { Bookmark, Check, ChevronLeft, ChevronRight, Download, ListChecks, Timer } from 'lucide-react';
+import { useEffect, useMemo, useState, type ReactNode } from 'react';
+import { CHAPTER_QUIZ } from './data/chapterQuiz';
+import { QUIZ, type Q } from './data/quiz';
 import { byId, DOCS, LEVELS, levelIds, pdfUrl, SUBJECTS, type Doc, type Lang, type LevelId } from './docs';
 import { dur, useT } from './i18n';
 import PdfView from './PdfView';
@@ -59,6 +60,12 @@ function DocLink({ d, corr, children }: { d: Doc; corr?: boolean; children: Reac
   return <a className={done ? 'doclink done' : 'doclink'} href={`#/doc/${d.id}${corr ? '/corr' : ''}`}>{done && <Check size={16} aria-label={t('isDone')} />}{children}</a>;
 }
 
+function QuizLink({ id }: { id: string }) {
+  const { t, colon } = useT();
+  const best = useProgress().quiz[id], n = CHAPTER_QUIZ[id].length;
+  return <a className={best === n ? 'doclink done' : 'doclink'} href={`#/quiz/${id}`} aria-label={best === undefined ? t('quizCh') : `${t('quiz')}, ${t('score')}${colon}${best}/${n}`}>{t('quiz')} <small className="keep">{best === undefined ? '' : `${best}/${n}`}</small></a>;
+}
+
 export function Level({ level, sub }: { level: LevelId; sub?: string }) {
   const { t, lang, colon } = useT();
   const L = LEVELS[level], subject = L.subjects.find(s => s === sub) ?? L.subjects[0];
@@ -86,6 +93,7 @@ export function Level({ level, sub }: { level: LevelId; sub?: string }) {
               <div className="row-links">
                 <DocLink d={c}>{t('lesson')} <small>{dur(c.min)}</small></DocLink>
                 {s && <><DocLink d={s}>{t('set')} <small>{dur(s.min)}</small></DocLink><DocLink d={s} corr>{t('key')}</DocLink></>}
+                <QuizLink id={c.id} />
               </div>
             </li>
           );
@@ -135,6 +143,7 @@ export function DocPage({ d, corr, startTimer }: { d: Doc; corr: boolean; startT
         )}
         <div className="acts">
           <a className="btn" href={url} download={`InfoClub-${d.id}${corr ? '-correction' : ''}-${pl}.pdf`}><Download size={18} aria-hidden />{t('download')}</a>
+          {d.kind === 'cours' && <a className="btn ghost" href={`#/quiz/${d.id}`}><ListChecks size={18} aria-hidden />{t('quizCh')}</a>}
           {d.kind === 'exam' && !corr && <button className="btn ghost" onClick={() => startTimer(d)}><Timer size={18} aria-hidden />{t('startT')}</button>}
           <button className="btn ghost" aria-pressed={done} onClick={() => actions.done(d.id)}><Check size={18} aria-hidden />{t(done ? 'isDone' : 'markDone')}</button>
           <button className="btn ghost" aria-pressed={fav} onClick={() => actions.fav(d.id)}><Bookmark size={18} aria-hidden fill={fav ? 'currentColor' : 'none'} />{t(fav ? 'saved' : 'save')}</button>
@@ -155,9 +164,24 @@ export function DocPage({ d, corr, startTimer }: { d: Doc; corr: boolean; startT
   );
 }
 
-export function Quiz({ level }: { level: LevelId }) {
-  const { t, lang } = useT();
-  const qs = QUIZ[level];
+/** Text where `code` between backquotes and **bold** are marked up. */
+function Rich({ s }: { s: string }) {
+  return <>{s.split(/(`[^`]+`|\*\*[^*]+\*\*)/).map((x, i) => (i % 2 ? (x[0] === '`' ? <code key={i} translate="no">{x.slice(1, -1).replace(/<-/g, '←')}</code> : <b key={i}>{x.slice(2, -2)}</b>) : x))}</>;
+}
+
+/** Same question with its options in a random order, the same order in both languages. */
+function shuffle(x: Q): Q {
+  const o = Array.isArray(x.o) ? { fr: x.o, en: x.o } : x.o, p = o.fr.map((_, i) => i);
+  for (let i = p.length - 1; i > 0; i--) { const j = Math.floor(Math.random() * (i + 1)); [p[i], p[j]] = [p[j], p[i]]; }
+  return { ...x, o: { fr: p.map(i => o.fr[i]), en: p.map(i => o.en[i]) }, a: p.indexOf(x.a) };
+}
+
+export function Quiz({ level, lesson }: { level: LevelId; lesson?: Doc }) {
+  const { t, lang, colon } = useT();
+  const id = lesson?.id ?? level;
+  const [round, setRound] = useState(0);
+  const qs = useMemo(() => (lesson ? CHAPTER_QUIZ[lesson.id] : QUIZ[level]).map(shuffle), [id, round]);
+  const set = lesson && DOCS.find(d => d.kind === 'serie' && d.level === level && d.subject === lesson.subject && d.ch === lesson.ch);
   const [i, setI] = useState(0);
   const [pick, setPick] = useState<number | null>(null);
   const [checked, setChecked] = useState(false);
@@ -168,34 +192,37 @@ export function Quiz({ level }: { level: LevelId }) {
   const go = () => {
     if (pick === null) return;
     if (!checked) { setChecked(true); setAns([...ans, pick]); return; }
-    if (i + 1 === qs.length) actions.quiz(level, score);
+    if (i + 1 === qs.length) actions.quiz(id, score);
     setI(i + 1); setPick(null); setChecked(false);
   };
   const wrong = qs.map((x, k) => ({ x, k })).filter(({ x, k }) => ans[k] !== x.a);
   return (
     <div className="wrap page quiz">
-      <a className="back" href={`#/${level}`}><ChevronLeft size={18} aria-hidden />{t('back')} {LEVELS[level].code}</a>
-      <h1 tabIndex={-1}>{t('quizT')} {LEVELS[level].code}</h1>
+      <a className="back" href={`#/${level}${lesson ? '/' + lesson.subject : ''}`}><ChevronLeft size={18} aria-hidden />{t('back')} {LEVELS[level].code}</a>
+      <h1 tabIndex={-1}>{lesson ? `${t('quiz')}${colon}${lesson.title[lang]}` : `${t('quizT')} ${LEVELS[level].code}`}</h1>
       {over ? (
         <div role="status">
           <p className="score">{score}/{qs.length}</p>
           {wrong.length ? (
-            <><h2>{t('review')}</h2><ul className="review">{wrong.map(({ x, k }) => <li key={k}><strong>{x.q[lang]}</strong><span>{opts(x)[x.a]}. {x.why[lang]}</span></li>)}</ul></>
+            <><h2>{t('review')}</h2><ul className="review">{wrong.map(({ x, k }) => <li key={k}><strong><Rich s={x.q[lang]} /></strong><span><Rich s={opts(x)[x.a]} /></span><span className="meta"><Rich s={x.why[lang]} /></span></li>)}</ul></>
           ) : <p>{t('perfect')}</p>}
-          <button className="btn" onClick={() => { setI(0); setAns([]); setPick(null); setChecked(false); }}>{t('again')}</button>
+          <div className="after">
+            {lesson && (wrong.length || !set ? <a className="btn" href={`#/doc/${lesson.id}`}>{t('quizLesson')}</a> : <a className="btn" href={`#/doc/${set.id}`}>{t('quizSet')}</a>)}
+            <button className={lesson ? 'btn ghost' : 'btn'} onClick={() => { setRound(round + 1); setI(0); setAns([]); setPick(null); setChecked(false); }}>{t('again')}</button>
+          </div>
         </div>
       ) : (
         <form onSubmit={e => { e.preventDefault(); go(); }}>
           <p className="meta">{t('question')} {i + 1}/{qs.length}</p>
           <fieldset disabled={checked}>
-            <legend>{q.q[lang]}</legend>
+            <legend><Rich s={q.q[lang]} /></legend>
             {opts(q).map((o, k) => (
               <label key={i + '-' + k} className={checked ? (k === q.a ? 'opt good' : k === pick ? 'opt bad' : 'opt') : 'opt'}>
-                <input type="radio" name="answer" checked={pick === k} onChange={() => setPick(k)} /><span>{o}</span>
+                <input type="radio" name="answer" checked={pick === k} onChange={() => setPick(k)} /><span><Rich s={o} /></span>
               </label>
             ))}
           </fieldset>
-          <p className="why" role="status">{checked && <><strong>{t(pick === q.a ? 'right' : 'wrong')}</strong> {q.why[lang]}</>}</p>
+          <p className="why" role="status">{checked && <><strong>{t(pick === q.a ? 'right' : 'wrong')}</strong> <Rich s={q.why[lang]} /></>}</p>
           <button className="btn" disabled={pick === null}>{t(!checked ? 'check' : i + 1 === qs.length ? 'see' : 'nextQ')}</button>
         </form>
       )}
@@ -215,7 +242,7 @@ export function Notebook() {
       <h1 tabIndex={-1}>{t('progress')}</h1>
       <p>{t('progP')}</p>
       <table className="prog">
-        <thead><tr><td /><th scope="col">{t('finished')}</th><th scope="col">{t('best')}</th></tr></thead>
+        <thead><tr><td /><th scope="col">{t('finished')}</th><th scope="col">{t('quizTaken')}</th><th scope="col">{t('quizT')}</th></tr></thead>
         <tbody>
           {levelIds.map(l => {
             const all = DOCS.filter(d => d.level === l), n = all.filter(d => p.done.includes(d.id)).length;
@@ -223,6 +250,7 @@ export function Notebook() {
               <tr key={l}>
                 <th scope="row"><a href={`#/${l}`}>{LEVELS[l].code}</a></th>
                 <td><span className="bar" aria-hidden="true"><i style={{ transform: `scaleX(${n / all.length})` }} /></span>{n}/{all.length}</td>
+                <td>{Object.keys(CHAPTER_QUIZ).filter(k => k.startsWith(l) && k in p.quiz).length}/{all.filter(d => d.kind === 'cours').length}</td>
                 <td>{p.quiz[l] === undefined ? t('none') : `${p.quiz[l]}/${QUIZ[l].length}`}</td>
               </tr>
             );

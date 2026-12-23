@@ -10,4 +10,6 @@ Every PDF is generated from the `.txt` files in this folder. One source gives fo
 - In a Python block, hidden lines starting with `%` describe a test: `%in` (keyboard input, `|` separated), `%out` (expected output), `%test` (code appended), `%pre` (code before), `%more` (reuse the previous block).
 - The other languages are tested too, with the stand-ins in `scripts/shims`. SQL: `%db` (tables and sample rows) and `%out`. JavaScript: `%test` lines, where `E("id", {value: "3"})` creates a page element. PHP: `%db`, then one `%test request ==> expected` line per page load.
 
+`quiz.txt` holds one quiz per lesson. `#lesson-id` starts a quiz, `? ` a question, `= ` the right answer (written first, shuffled on the site), `- ` a wrong answer, `> ` the explanation. A `% ` line (Python) or `%js ` line is a hidden check that must be true.
+
 `npm run test:content` runs every code block. `npm run pdf` rebuilds the PDFs.

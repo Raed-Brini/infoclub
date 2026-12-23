@@ -2,22 +2,27 @@ import { useSyncExternalStore } from 'react';
 export interface Progress { done: string[]; fav: string[]; recent: string[]; days: string[]; quiz: Record<string, number> }
 const KEY = 'infoclub-v1';
 const empty: Progress = { done: [], fav: [], recent: [], days: [], quiz: {} };
-let state: Progress = (() => { try { return { ...empty, ...JSON.parse(localStorage.getItem(KEY) || '{}') }; } catch { return empty; } })();
+let canStore = true;
+const load = (): Progress => { try { return { ...empty, ...JSON.parse(localStorage.getItem(KEY) || '{}') }; } catch { return empty; } };
+let state: Progress = load();
 const subs = new Set<() => void>();
-function set(p: Partial<Progress>) {
-  state = { ...state, ...p };
-  try { localStorage.setItem(KEY, JSON.stringify(state)); } catch { /* private mode: keep in memory */ }
+function set(make: (now: Progress) => Partial<Progress>) {
+  // Another tab may have saved something since: start from what is stored.
+  if (canStore) state = load();
+  state = { ...state, ...make(state) };
+  try { localStorage.setItem(KEY, JSON.stringify(state)); } catch { canStore = false; /* private mode: keep in memory */ }
   subs.forEach(f => f());
 }
+addEventListener('storage', e => { if (e.key === KEY || e.key === null) { state = load(); subs.forEach(f => f()); } });
 const flip = (a: string[], x: string) => (a.includes(x) ? a.filter(y => y !== x) : [...a, x]);
 export const actions = {
-  done: (id: string) => set({ done: flip(state.done, id) }),
-  fav: (id: string) => set({ fav: flip(state.fav, id) }),
+  done: (id: string) => set(s => ({ done: flip(s.done, id) })),
+  fav: (id: string) => set(s => ({ fav: flip(s.fav, id) })),
   opened: (id: string) => {
     const d = new Date(), day = `${d.getFullYear()}-${d.getMonth() + 1}-${d.getDate()}`;
-    set({ recent: [id, ...state.recent.filter(x => x !== id)].slice(0, 6), days: state.days.includes(day) ? state.days : [...state.days, day] });
+    set(s => ({ recent: [id, ...s.recent.filter(x => x !== id)].slice(0, 6), days: s.days.includes(day) ? s.days : [...s.days, day] }));
   },
-  quiz: (level: string, score: number) => set({ quiz: { ...state.quiz, [level]: Math.max(score, state.quiz[level] ?? 0) } }),
-  reset: () => set(empty),
+  quiz: (id: string, score: number) => set(s => ({ quiz: { ...s.quiz, [id]: Math.max(score, s.quiz[id] ?? 0) } })),
+  reset: () => set(() => empty),
 };
 export const useProgress = () => useSyncExternalStore(f => { subs.add(f); return () => { subs.delete(f); }; }, () => state);

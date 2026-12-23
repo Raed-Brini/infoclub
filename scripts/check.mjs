@@ -54,6 +54,22 @@ for (const d of loadDocs()) for (const [part, lines] of [['body', d.body], ['cor
     if (b.lang === 'sql' && get('db').length) jobs.push(async () => { const f = path.join(tmp, k + '.json'); fs.writeFileSync(f, JSON.stringify([get('db').join('\n'), code])); return expect(await run('python3', ['scripts/shims/sql.py', f]), 'sql'); });
   }
 }
+// Chapter quizzes: structure, and the hidden check lines (% Python, %js JavaScript).
+{
+  const lessons = loadDocs().filter(d => d.kind === 'cours').map(d => d.id), seen = [], py = [], js = [], bad = [];
+  let cur = '', q = null; const close = () => { if (q && (q.ok !== 1 || q.no < 1 || q.why !== 1)) bad.push(`quiz ${cur}: incomplete question "${q.text}"`); q = null; };
+  for (const l of fs.readFileSync('content/quiz.txt', 'utf8').split('\n')) {
+    if (l.startsWith('#')) { close(); cur = l.slice(1); seen.push(cur); if (!lessons.includes(cur)) bad.push('quiz: unknown lesson ' + cur); }
+    else if (l.startsWith('? ')) { close(); q = { text: l, ok: 0, no: 0, why: 0 }; }
+    else if (l.startsWith('= ')) q.ok++; else if (l.startsWith('- ')) q.no++; else if (l.startsWith('> ')) q.why++;
+    else if (l.startsWith('%js ')) js.push(l.slice(4)); else if (l.startsWith('% ')) py.push(l.slice(2));
+    else if (l.trim()) bad.push('quiz: unreadable line ' + l);
+  }
+  close(); for (const id of lessons) if (!seen.includes(id)) bad.push('no quiz for ' + id);
+  jobs.push(async () => bad.join('\n') || null);
+  jobs.push(async () => { const r = await run('python3', ['-c', py.map(x => `assert ${x}, ${JSON.stringify(x)}`).join('\n')]); return r.ok ? null : 'quiz: ' + r.s.slice(-300); });
+  jobs.push(async () => { const r = await run('node', ['-e', js.map(x => `if (!(${x})) throw new Error(${JSON.stringify(x)});`).join('\n')]); return r.ok ? null : 'quiz: ' + r.s.slice(0, 400); });
+}
 const errs = []; let done = 0; const total = jobs.length;
 await Promise.all(Array.from({ length: os.cpus().length }, async () => { while (jobs.length) { const e = await jobs.shift()(); done++; if (e) errs.push(e); } }));
 fs.rmSync(tmp, { recursive: true });

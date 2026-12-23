@@ -192,3 +192,10 @@ h1:focus,main:focus{outline:none}
 @media print{.top,.foot,.doc-side,.pn,.timer{display:none}}
 .search input::-webkit-search-cancel-button{display:none}
 @media(max-width:640px){.hero-in::before{left:-9px}}
+.row-links{grid-template-columns:repeat(4,auto)}
+.doclink small:empty{display:none}
+.quiz code{font-variation-settings:"MONO" 1;font-size:.94em;background:rgb(35 64 196/.09);padding:.08em .3em;border-radius:4px;-webkit-box-decoration-break:clone;box-decoration-break:clone}
+.after{display:flex;flex-wrap:wrap;gap:.75rem;margin-top:1.25rem}
+@media(max-width:940px){.row-links{justify-content:start}}
+@media(max-width:640px){.rows:not(.exams) .row-links{grid-auto-flow:row;grid-template-columns:1fr 1fr}.doclink small.keep{display:inline}}
+.prog thead th::first-letter{text-transform:uppercase}

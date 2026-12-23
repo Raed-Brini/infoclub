@@ -16,6 +16,7 @@ Cours, séries corrigées et devoirs d'informatique pour les élèves tunisiens 
 
 Chaque matière a un devoir de contrôle et un devoir de synthèse par trimestre.
 Chaque série et chaque devoir a sa correction. Au total : 74 documents, 254 PDF.
+Chaque chapitre a aussi son quiz de 6 questions, et chaque classe un quiz général (21 quiz de chapitre, 126 questions).
 Les sujets sont originaux ; ce ne sont pas des épreuves officielles.
 
 ## Lancer le site
