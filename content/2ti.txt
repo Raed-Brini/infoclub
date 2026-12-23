@@ -1312,7 +1312,7 @@ Ce code contient cinq erreurs. Les repérer et réécrire le code correct. || Th
 ~~~table
 Heure|Lundi|Mardi
 8 h|Maths|Informatique
-Récréation (3 colonnes)|| || Récréation (3 columns)||
+Récréation (3 colonnes)| || Récréation (3 columns)||
 ~~~
 #ex 4 : Feuille de style || Stylesheet
 Écrire les règles CSS qui produisent les effets suivants : || Write the CSS rules that produce these effects:

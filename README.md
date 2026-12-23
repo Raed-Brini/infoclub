@@ -8,13 +8,14 @@ Cours, séries corrigées et devoirs d'informatique pour les élèves tunisiens 
 
 | Classe | Matière | Cours | Séries | Devoirs |
 |---|---|---|---|---|
-| 2TI | Informatique | 5 | 5 | 3 |
-| 3SI | Algorithmique et programmation | 5 | 5 | 3 |
-| 3SI | STI | 3 | 3 | 2 |
-| 4SI | Algorithmique et programmation | 5 | 5 | 2 |
-| 4SI | STI | 3 | 3 | 2 |
+| 2TI | Informatique | 5 | 5 | 6 |
+| 3SI | Algorithmique et programmation | 5 | 5 | 6 |
+| 3SI | STI | 3 | 3 | 6 |
+| 4SI | Algorithmique et programmation | 5 | 5 | 6 + bac blanc |
+| 4SI | STI | 3 | 3 | 6 + bac blanc |
 
-Chaque série et chaque devoir a sa correction. Au total : 54 documents, 174 PDF.
+Chaque matière a un devoir de contrôle et un devoir de synthèse par trimestre.
+Chaque série et chaque devoir a sa correction. Au total : 74 documents, 254 PDF.
 Les sujets sont originaux ; ce ne sont pas des épreuves officielles.
 
 ## Lancer le site
@@ -34,7 +35,7 @@ Dans le dépôt GitHub : **Settings > Pages > Source : GitHub Actions**. Chaque 
 ## Modifier ou ajouter un document
 
 1. Modifier un fichier de `content/` (la syntaxe est expliquée dans `content/README.md`).
-2. Tester le code des documents avec `npm run test:content` (demande Python avec numpy, PHP et Node).
+2. Tester le code des documents avec `npm run test:content` (demande Python avec numpy, PHP avec SQLite, et Node).
 3. Régénérer les PDF avec `npm run pdf` (demande Playwright et Chromium), puis valider les fichiers de `public/pdf`.
 
 ## Organisation

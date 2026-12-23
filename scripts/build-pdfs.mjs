@@ -51,8 +51,8 @@ h3{font:650 10.8pt/1.3 Rec,sans-serif;margin:9pt 0 4pt;break-after:avoid}
 .box{border:.8pt solid #c2c7de;border-radius:4pt;padding:6pt 10pt 4pt;margin:7pt 0 9pt;break-inside:avoid;background:#fafbfe}
 .bt{font:700 9.6pt Rec,sans-serif;display:block;margin-bottom:2pt;color:#1b2f8a}
 .warn{border-color:#dba3ae;background:#fef7f8}.warn .bt{color:#a3213d}
-.ex.box{background:#fff}
-.dots{border-bottom:.9pt dotted #777;height:17pt}.dots+:not(.dots){margin-top:9pt}.lead{break-after:avoid}
+.ex.box,.db.box,.out.box{background:#fff}
+.dots{border-bottom:.9pt dotted #777;height:17pt}.dots+:not(.dots){margin-top:9pt}.lead{break-after:avoid}.code pre{orphans:4;widows:4}
 .chk{display:flex;gap:7pt;margin:0 0 3pt 17pt;align-items:baseline}.chk i{flex:none;width:9pt;height:9pt;border:.9pt solid #15182b}.chk i.on{background:#1b2f8a}
 .end{text-align:center;font:600 9pt Rec,sans-serif;margin-top:16pt;color:#50557a}
 `;
@@ -83,10 +83,22 @@ await Promise.all(Array.from({ length: Math.min(6, os.cpus().length + 1) }, asyn
     await p.setContent(page(d, l, c)); await p.evaluate(() => document.fonts.ready);
     const st = 'font:7.5pt Liberation Sans,sans-serif;color:#50557a;width:100%;padding:0 17mm;display:flex;justify-content:space-between';
     const t = pick(d.title, l);
-    const buf = await p.pdf({ path: file, format: 'A4', printBackground: true, displayHeaderFooter: true, tagged: true, preferCSSPageSize: true,
+    const print = () => p.pdf({ format: 'A4', printBackground: true, displayHeaderFooter: true, tagged: true, preferCSSPageSize: true,
       headerTemplate: `<div style="${st}"><b>InfoClub</b><span>${t}${c ? ' (' + LAB[l].corr.toLowerCase() + ')' : ''}</span><span>${LEVEL[d.level][2]}</span></div>`,
       footerTemplate: `<div style="${st};justify-content:center"><span><span class="pageNumber"></span> / <span class="totalPages"></span></span></div>` });
-    const n = (await getDocument({ data: new Uint8Array(buf), verbosity: 0 }).promise).numPages;
+    const count = async b => (await getDocument({ data: new Uint8Array(b), verbosity: 0 }).promise).numPages;
+    let buf = await print(), n = await count(buf);
+    // An exam must not end with a few answer lines alone on a page: drop up to 9 lines if that saves the page.
+    if (d.kind === 'exam' && !c && n > 1) {
+      const lines = k => p.evaluate(k => { const e = [...document.querySelectorAll('.dots')].reverse(); e.slice(0, 9).forEach((x, i) => { x.style.display = i < k ? 'none' : ''; }); }, k);
+      await lines(9);
+      if (await count(await print()) < n) {
+        let k = 0, b;
+        do { await lines(++k); b = await print(); } while (await count(b) === n);
+        buf = b; n--;
+      }
+    }
+    fs.writeFileSync(file, buf);
     e.pages[l + (c ? '-corr' : '')] = n;
   }
 }));

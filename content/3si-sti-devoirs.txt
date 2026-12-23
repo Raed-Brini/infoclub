@@ -1,0 +1,465 @@
+@id 3si-sti-dc1
+@kind exam
+@no DC1
+@term 1
+@min 60
+@title Devoir de contrôle n°1 : STI || Test 1: STI
+@sum Balises HTML5, modèle de boîte, priorité des règles, formulaire. || HTML5 tags, box model, rule priority, a form.
+#ex 1 4
+Cocher la bonne réponse. || Tick the correct answer.
+1) Pour envoyer un mot de passe, on choisit : || To send a password, choose:
+[ ] `method="get"`
+[ ] `method="post"`
+[ ] les deux conviennent || either one
+2) Un champ de formulaire sans attribut `name` : || A form field without a `name` attribute:
+[ ] n'est pas affiché || is not displayed
+[ ] n'est pas envoyé au serveur || is not sent to the server
+[ ] provoque une erreur || causes an error
+3) La balise qui contient le contenu principal, une seule fois par page, est : || The tag that holds the main content, once per page, is:
+[ ] `<section>`
+[ ] `<main>`
+[ ] `<article>`
+4) Le sélecteur `nav > a` cible : || The selector `nav > a` targets:
+[ ] les liens enfants directs de nav || links that are direct children of nav
+[ ] tous les liens de la page || every link on the page
+[ ] la balise nav et les liens || the nav tag and the links
+#ex 2 6
+~~~html
+<style>
+  p { color: black; }
+  .note { color: green; }
+  #fin { color: red; }
+  .boite { width: 300px; padding: 15px; border: 5px solid navy; margin: 10px; }
+</style>
+...
+<p>Texte A</p>
+<p class="note">Texte B</p>
+<p class="note" id="fin">Texte C</p>
+<div class="boite">Texte D</div>
+~~~
+1) Donner la couleur des textes A, B et C. Justifier pour C. (2 pts) || Give the colour of texts A, B and C. Justify for C. (2 marks)
+..3
+2) Calculer la largeur totale occupée par le bloc D, marges comprises. (1,5 pt) || Work out the total width taken up by block D, margins included. (1.5 marks)
+..2
+3) Écrire une animation `glisser` qui fait passer l'opacité du bloc D de 0 à 1 en 2 secondes, une seule fois. (2,5 pts) || Write an animation `glisser` that takes block D's opacity from 0 to 1 in 2 seconds, once only. (2.5 marks)
+..6
+#ex 3 10 : Atelier de robotique || Robotics workshop
+On veut une page `atelier.html` structurée en HTML5 : un en-tête avec le titre « Club Robotique », un menu de deux liens (`index.html`, `photos.html`), le contenu principal et un pied de page « Lycée pilote, 2026 ». Le contenu principal est un formulaire envoyé à `atelier.php` par la méthode post : || Build a page `atelier.html` structured in HTML5: a header with the title "Club Robotique", a menu with two links (`index.html`, `photos.html`), the main content and a footer "Lycée pilote, 2026". The main content is a form sent to `atelier.php` with the post method:
+~~~table
+Donnée|Élément attendu || Data|Expected element
+Nom|texte obligatoire, 30 caractères au plus || Name|required text, 30 characters at most
+Téléphone|8 chiffres commençant par 2, 4, 5 ou 9 || Phone|8 digits starting with 2, 4, 5 or 9
+Niveau|liste : 2e, 3e, 4e année || Year|list: 2e, 3e, 4e année
+Matériel|deux cases à cocher : Ordinateur, Carte Arduino || Equipment|two checkboxes: Ordinateur, Carte Arduino
+Séance|boutons radio : Matin (coché), Après-midi || Session|radio buttons: Matin (selected), Après-midi
+~~~
+1) Écrire le code HTML du `body`. (7 pts) || Write the HTML of the `body`. (7 marks)
+2) Écrire les règles CSS qui : centrent le titre ; donnent un fond jaune clair au champ en cours de saisie ; rendent le bouton d'envoi bleu à texte blanc avec des coins arrondis. (3 pts) || Write the CSS rules that: centre the title; give a light yellow background to the field being typed in; make the submit button blue with white text and rounded corners. (3 marks)
+..20
+@corr
+#ex 1 4
+1) **`method="post"`** : avec get, le mot de passe apparaît dans l'URL. || **`method="post"`**: with get, the password appears in the URL.
+2) Il **n'est pas envoyé au serveur**. || It **is not sent to the server**.
+3) **`<main>`**.
+4) Les **liens enfants directs de nav**. || **Links that are direct children of nav**.
+#ex 2 6
+1) A : noir ; B : vert ; C : **rouge**, car un identifiant l'emporte sur une classe, qui l'emporte sur une balise. || A: black; B: green; C: **red**, because an id beats a class, which beats a tag.
+2) 300 + 2 × 15 + 2 × 5 + 2 × 10 = **360 px**.
+3) Animation : || Animation:
+~~~css
+@keyframes glisser {
+  from { opacity: 0; }
+  to { opacity: 1; }
+}
+.boite { animation: glisser 2s; }
+~~~
+#ex 3 10
+~~~html
+<body>
+  <header><h1>Club Robotique</h1></header>
+  <nav>
+    <a href="index.html">Accueil</a>
+    <a href="photos.html">Photos</a>
+  </nav>
+  <main>
+    <form action="atelier.php" method="post">
+      <label for="nom">Nom :</label>
+      <input type="text" id="nom" name="nom" maxlength="30" required>
+
+      <label for="tel">Téléphone :</label>
+      <input type="tel" id="tel" name="tel" pattern="[2459][0-9]{7}">
+
+      <label for="niveau">Niveau :</label>
+      <select id="niveau" name="niveau">
+        <option value="2">2e année</option>
+        <option value="3">3e année</option>
+        <option value="4">4e année</option>
+      </select>
+
+      <input type="checkbox" id="ordi" name="ordi">
+      <label for="ordi">Ordinateur</label>
+      <input type="checkbox" id="carte" name="carte">
+      <label for="carte">Carte Arduino</label>
+
+      <input type="radio" id="matin" name="seance" value="M" checked>
+      <label for="matin">Matin</label>
+      <input type="radio" id="am" name="seance" value="A">
+      <label for="am">Après-midi</label>
+
+      <input type="submit" value="S'inscrire">
+    </form>
+  </main>
+  <footer>Lycée pilote, 2026</footer>
+</body>
+~~~
+~~~css
+h1 { text-align: center; }
+input:focus { background-color: lightyellow; }
+input[type="submit"] { background-color: blue; color: white; border-radius: 8px; }
+~~~
+**Barème de la question 1** : structure HTML5 2, formulaire 0,5, nom 1, téléphone 1, liste 1, cases 0,75, radios 0,75. || **Marks for question 1**: HTML5 structure 2, form 0.5, name 1, phone 1, list 1, checkboxes 0.75, radio buttons 0.75.
+
+@id 3si-sti-dc2
+@kind exam
+@no DC2
+@term 2
+@min 60
+@title Devoir de contrôle n°2 : STI || Test 2: STI
+@sum Expressions JavaScript, calcul dans une page, première base de données. || JavaScript expressions, a calculation page, a first database.
+#ex 1 4
+On donne `let ch = "Tozeur";`. Compléter le tableau. || Given `let ch = "Tozeur";`, complete the table.
+~~~table
+Expression|Valeur || Expression|Value
+`ch.length`|
+`ch.charAt(2)`|
+`ch.substring(1, 4)`|
+`ch.indexOf("a")`|
+`"12" + 5`|
+`Number("12") + 5`|
+`isNaN("3a")`|
+`ch.toUpperCase().charAt(0) == "T"`|
+~~~
+#ex 2 7 : Impression de photos || Photo printing
+Un magasin imprime des photos. La page contient un champ `nb` (nombre de photos), une liste `format` (indice 0 : 10 × 15 à 0,400 DT ; indice 1 : 20 × 30 à 2 DT), un bouton « Calculer » et un paragraphe `res`. || A shop prints photos. The page contains a field `nb` (number of photos), a list `format` (index 0: 10 × 15 at 0.400 DT; index 1: 20 × 30 at 2 DT), a "Calculer" button and a paragraph `res`.
+À partir de 50 photos, le magasin accorde une remise de 10 %. || From 50 photos, the shop gives a 10% discount.
+1) Calculer à la main le prix de 60 photos 10 × 15. (1 pt) || Work out by hand the price of 60 photos of 10 × 15. (1 mark)
+..1
+2) Écrire la ligne HTML du bouton, qui appelle la fonction `calculer()`. (1 pt) || Write the HTML line for the button, which calls the function `calculer()`. (1 mark)
+..1
+3) Écrire la fonction `calculer()`. Si `nb` n'est pas un nombre supérieur ou égal à 1, elle affiche « Nombre incorrect » en rouge dans `res`. Sinon, elle affiche le prix avec 3 décimales, en noir. (5 pts) || Write the function `calculer()`. If `nb` is not a number greater than or equal to 1, it displays "Nombre incorrect" in red in `res`. Otherwise it displays the price with 3 decimals, in black. (5 marks)
+..14
+#ex 3 9 : Clinique vétérinaire || Veterinary clinic
+Une clinique suit des animaux (numéro, nom, espèce, date de naissance). Chaque animal a un seul propriétaire (CIN, nom, téléphone) ; un propriétaire peut avoir plusieurs animaux. || A clinic follows animals (number, name, species, date of birth). Each animal has one owner (ID number, name, phone); an owner may have several animals.
+1) Définir : clé primaire, clé étrangère. (2 pts) || Define: primary key, foreign key. (2 marks)
+..4
+2) Donner le type de la relation et le schéma textuel de la base. (2,5 pts) || Give the type of the relationship and the textual schema. (2.5 marks)
+..4
+3) Écrire les commandes qui créent les deux tables, dans le bon ordre. Le nom de l'animal est obligatoire et l'espèce vaut « Chat » par défaut. (3,5 pts) || Write the commands that create both tables, in the right order. The animal's name is required and the species is "Chat" by default. (3.5 marks)
+..12
+4) Peut-on ajouter un animal dont le propriétaire n'est pas encore enregistré ? Quelle contrainte est concernée ? (1 pt) || Can an animal be added if its owner is not recorded yet? Which constraint is involved? (1 mark)
+..2
+@corr
+#ex 1 4
+~~~table
+Expression|Valeur || Expression|Value
+`ch.length`|6
+`ch.charAt(2)`|"z"
+`ch.substring(1, 4)`|"oze"
+`ch.indexOf("a")`|-1
+`"12" + 5`|"125"
+`Number("12") + 5`|17
+`isNaN("3a")`|true
+`ch.toUpperCase().charAt(0) == "T"`|true
+~~~
+#ex 2 7
+1) 60 × 0,400 = 24 DT, puis 24 × 0,9 = **21,600 DT**. || 60 × 0.400 = 24 DT, then 24 × 0.9 = **21.600 DT**.
+2) et 3) || and 3)
+~~~html
+<button onclick="calculer()">Calculer</button>
+~~~
+~~~js
+%test let ch = "Tozeur"; console.log([ch.length, ch.charAt(2), ch.substring(1, 4), ch.indexOf("a"), "12" + 5, Number("12") + 5, isNaN("3a"), ch.toUpperCase().charAt(0) == "T"].join());
+%test E("nb", {value: "60"}); E("format"); E("res"); calculer(); console.log(els.res.innerHTML, els.res.style.color);
+%test els.nb.value = "3"; els.format.selectedIndex = 1; calculer(); console.log(els.res.innerHTML);
+%test els.nb.value = ""; calculer(); console.log(els.res.innerHTML, els.res.style.color); els.nb.value = "abc"; calculer(); console.log(els.res.innerHTML);
+%out 6,z,oze,-1,125,17,true,true|Prix : 21.600 DT black|Prix : 6.000 DT|Nombre incorrect red
+function calculer() {
+  let nb = Number(document.getElementById("nb").value);
+  let res = document.getElementById("res");
+  if (isNaN(nb) || nb < 1) {
+    res.innerHTML = "Nombre incorrect";
+    res.style.color = "red";
+  } else {
+    let p;
+    if (document.getElementById("format").selectedIndex == 0) {
+      p = nb * 0.4;
+    } else {
+      p = nb * 2;
+    }
+    if (nb >= 50) {
+      p = p * 0.9;
+    }
+    res.innerHTML = "Prix : " + p.toFixed(3) + " DT";
+    res.style.color = "black";
+  }
+}
+~~~
+Un champ vide donne `Number("") = 0` : le test `nb < 1` le refuse aussi. || An empty field gives `Number("") = 0`: the test `nb < 1` rejects it too.
+#ex 3 9
+1) **Clé primaire** : colonne (ou groupe de colonnes) qui identifie chaque ligne de façon unique, jamais vide. **Clé étrangère** : colonne qui fait référence à la clé primaire d'une autre table. || **Primary key**: a column (or group of columns) that uniquely identifies each row, never empty. **Foreign key**: a column that refers to another table's primary key.
+2) Relation **1 – n** entre PROPRIETAIRE et ANIMAL. || A **1 – n** relationship between PROPRIETAIRE and ANIMAL.
+- PROPRIETAIRE (**cin**, nomP, tel)
+- ANIMAL (**numA**, nomA, espece, dateNais, cin#)
+3) La table mère d'abord : || The parent table first:
+~~~sql
+%db select 1;
+CREATE TABLE PROPRIETAIRE (
+  cin CHAR(8) PRIMARY KEY,
+  nomP VARCHAR(40),
+  tel CHAR(8)
+);
+CREATE TABLE ANIMAL (
+  numA INT PRIMARY KEY,
+  nomA VARCHAR(30) NOT NULL,
+  espece VARCHAR(20) DEFAULT 'Chat',
+  dateNais DATE,
+  cin CHAR(8),
+  FOREIGN KEY (cin) REFERENCES PROPRIETAIRE(cin)
+);
+~~~
+4) **Non** : la contrainte d'intégrité **référentielle** exige que la CIN existe déjà dans PROPRIETAIRE. || **No**: the **referential** integrity constraint requires the ID number to exist already in PROPRIETAIRE.
+
+@id 3si-sti-dc3
+@kind exam
+@no DC3
+@term 3
+@min 60
+@title Devoir de contrôle n°3 : STI || Test 3: STI
+@sum Corriger des commandes SQL, prévoir un résultat, écrire des requêtes. || Fixing SQL commands, predicting results, writing queries.
+Tout le devoir utilise la base suivante : || The whole test uses this database:
+~~~db
+HOTEL (**idH**, nomH, ville, etoiles)
+CHAMBRE (**idH#, numCh**, type, prix)
+~~~
+#ex 1 4
+Chaque commande contient **une** erreur. La corriger. || Each command contains **one** error. Correct it.
+~~~sql
+1) SELECT nomH FROM HOTEL WHERE ville = Tabarka;
+2) UPDATE HOTEL etoiles = 4 WHERE idH = 3;
+3) INSERT INTO HOTEL VALUES (9, 'Le Palmier', 'Tozeur');
+4) SELECT * FROM CHAMBRE ORDER BY prix WHERE prix < 100;
+~~~
+..6
+#ex 2 6
+Les tables contiennent : || The tables contain:
+~~~table
+idH|nomH|ville|etoiles
+1|Corail|Tabarka|4
+2|Jasmin|Hammamet|3
+3|La Dune|Tozeur|4
+~~~
+~~~table
+idH|numCh|type|prix
+1|10|simple|90
+1|11|double|140
+2|10|double|110
+3|20|suite|260
+~~~
+Donner le résultat de chaque requête. || Give the result of each query.
+~~~sql
+-- a
+SELECT nomH FROM HOTEL WHERE etoiles = 4 ORDER BY nomH DESC;
+-- b
+SELECT H.nomH, C.prix FROM HOTEL H, CHAMBRE C
+WHERE H.idH = C.idH AND C.type = 'double';
+-- c
+SELECT idH, numCh FROM CHAMBRE WHERE prix BETWEEN 100 AND 200 OR type LIKE 's%';
+~~~
+..8
+#ex 3 10
+1) Pourquoi numCh ne suffit-il pas comme clé primaire de CHAMBRE ? (1 pt) || Why is numCh not enough as the primary key of CHAMBRE? (1 mark)
+..2
+2) Écrire les commandes SQL qui permettent de : || Write the SQL commands that:
+a) ajouter la chambre 21 de l'hôtel 3, de type double, à 150 DT ; (1 pt) || add room 21 of hotel 3, type double, at 150 DT; (1 mark)
+b) augmenter de 10 DT le prix des suites ; (1 pt) || raise the price of suites by 10 DT; (1 mark)
+c) supprimer les chambres de l'hôtel 2 ; (1 pt) || delete the rooms of hotel 2; (1 mark)
+d) ajouter à HOTEL la colonne tel, de 8 caractères ; (1 pt) || add to HOTEL the column tel, with 8 characters; (1 mark)
+e) afficher les villes, sans répétition, par ordre alphabétique ; (1,5 pt) || display the cities, without repetition, alphabetically; (1.5 marks)
+f) afficher les hôtels dont le nom contient « or » ; (1 pt) || display the hotels whose name contains "or"; (1 mark)
+g) afficher le nom de l'hôtel, le numéro et le prix des chambres à moins de 150 DT dans un hôtel d'au moins 4 étoiles, de la moins chère à la plus chère. (2,5 pts) || display the hotel name, number and price of rooms under 150 DT in a hotel with at least 4 stars, from cheapest to dearest. (2.5 marks)
+..16
+@corr
+#ex 1 4
+1) Une chaîne se met entre apostrophes : `ville = 'Tabarka'`. || A string goes in quotes: `ville = 'Tabarka'`.
+2) Il manque SET : `UPDATE HOTEL SET etoiles = 4 WHERE idH = 3;` || SET is missing: `UPDATE HOTEL SET etoiles = 4 WHERE idH = 3;`
+3) Il manque une valeur pour etoiles : `VALUES (9, 'Le Palmier', 'Tozeur', 3)`. On peut aussi nommer les trois colonnes remplies. || A value for etoiles is missing: `VALUES (9, 'Le Palmier', 'Tozeur', 3)`. You can also name the three filled columns.
+4) WHERE se place avant ORDER BY : `SELECT * FROM CHAMBRE WHERE prix < 100 ORDER BY prix;` || WHERE comes before ORDER BY: `SELECT * FROM CHAMBRE WHERE prix < 100 ORDER BY prix;`
+#ex 2 6
+a) La Dune, puis Corail. || La Dune, then Corail.
+b) Corail 140 ; Jasmin 110. || Corail 140; Jasmin 110.
+c) (1, 10), (1, 11), (2, 10), (3, 20). La chambre (1, 10) est retenue car son type, simple, commence par s. || (1, 10), (1, 11), (2, 10), (3, 20). Room (1, 10) is kept because its type, simple, starts with s.
+#ex 3 10
+1) Deux hôtels peuvent avoir une chambre de même numéro (par exemple la 10). Il faut le couple (idH, numCh). || Two hotels may have a room with the same number (such as 10). The pair (idH, numCh) is needed.
+2) Commandes : || Commands:
+~~~sql
+%db create table HOTEL(idH int primary key, nomH, ville, etoiles int); create table CHAMBRE(idH int, numCh int, type, prix real, primary key(idH, numCh));
+%db insert into HOTEL values(1,'Corail','Tabarka',4),(2,'Jasmin','Hammamet',3),(3,'La Dune','Tozeur',4); insert into CHAMBRE values(1,10,'simple',90),(1,11,'double',140),(2,10,'double',110),(3,20,'suite',260);
+%out Hammamet|Tabarka|Tozeur|1,Corail,Tabarka,4|Corail,10,90.0|Corail,11,140.0
+-- a
+INSERT INTO CHAMBRE VALUES (3, 21, 'double', 150);
+-- b
+UPDATE CHAMBRE SET prix = prix + 10 WHERE type = 'suite';
+-- c
+DELETE FROM CHAMBRE WHERE idH = 2;
+-- d
+ALTER TABLE HOTEL ADD COLUMN tel CHAR(8);
+-- e
+SELECT DISTINCT ville FROM HOTEL ORDER BY ville;
+-- f
+SELECT * FROM HOTEL WHERE nomH LIKE '%or%';
+-- g
+SELECT H.nomH, C.numCh, C.prix
+FROM HOTEL H, CHAMBRE C
+WHERE H.idH = C.idH AND C.prix < 150 AND H.etoiles >= 4
+ORDER BY C.prix;
+~~~
+
+@id 3si-sti-ds3
+@kind exam
+@no DS3
+@term 3
+@min 120
+@title Devoir de synthèse n°3 : STI || End-of-term exam 3: STI
+@sum Révision de l'année : web, formulaire contrôlé en JavaScript, base de données. || Year review: web, a form checked in JavaScript, a database.
+#ex 1 4
+Pour chaque affirmation, écrire V (vrai) ou F (faux) et corriger celles qui sont fausses. || For each statement write V (true) or F (false) and correct the false ones.
+[ ] JavaScript s'exécute sur le serveur. || JavaScript runs on the server.
+[ ] Des boutons radio qui s'excluent doivent avoir le même `id`. || Radio buttons that exclude each other must have the same `id`.
+[ ] `onsubmit="verif()"` suffit pour bloquer un envoi incorrect. || `onsubmit="verif()"` is enough to block an incorrect submission.
+[ ] `UPDATE` sans `WHERE` modifie toutes les lignes de la table. || `UPDATE` without `WHERE` changes every row in the table.
+..5
+#ex 2 8 : Réserver un terrain || Booking a pitch
+Un complexe sportif loue des terrains à l'heure. Le formulaire `reserver.html`, envoyé à `reserver.php`, contient : || A sports centre rents pitches by the hour. The form `reserver.html`, sent to `reserver.php`, contains:
+~~~table
+Élément|id|Contrainte || Element|id|Constraint
+Nom de l'équipe|`equipe`|entre 3 et 20 caractères || Team name|`equipe`|from 3 to 20 characters
+Code du capitaine|`code`|la lettre C suivie de 4 chiffres || Captain's code|`code`|the letter C followed by 4 digits
+Terrain (liste : Choisir, Football, Basket)|`terrain`|un choix est fait || Pitch (list: Choisir, Football, Basket)|`terrain`|a choice is made
+Heure de début, heure de fin (entiers)|`debut`, `fin`|entre 8 et 22, et fin après début || Start hour, end hour (integers)|`debut`, `fin`|from 8 to 22, with the end after the start
+~~~
+1) Écrire la balise d'ouverture du formulaire et le code HTML de la liste. (1,5 pt) || Write the form's opening tag and the HTML of the list. (1.5 marks)
+2) Écrire `verif()`, qui contrôle les contraintes et affiche un message adapté. (4,5 pts) || Write `verif()`, which checks the constraints and displays a suitable message. (4.5 marks)
+3) Écrire `prix()`, appelée quand une heure change : elle affiche dans le paragraphe `total` le montant, à 60 DT l'heure pour le football et 40 DT pour le basket. (2 pts) || Write `prix()`, called when an hour changes: it displays in the paragraph `total` the amount, at 60 DT per hour for football and 40 DT for basketball. (2 marks)
+..24
+#ex 3 8 : La base du complexe || The centre's database
+Une équipe (code, nom, téléphone) peut réserver plusieurs terrains (numéro, sport, prix de l'heure), et un terrain est réservé par plusieurs équipes. Pour chaque réservation, on garde la date, l'heure de début et la durée. || A team (code, name, phone) may book several pitches (number, sport, hourly price), and a pitch is booked by several teams. For each booking, the date, start hour and duration are kept.
+1) Donner le schéma textuel. Un terrain ne peut pas être réservé deux fois à la même date et à la même heure de début. (2 pts) || Give the textual schema. A pitch cannot be booked twice for the same date and start hour. (2 marks)
+2) Écrire la commande qui crée la table des réservations ; la durée est comprise entre 1 et 3 heures. (2 pts) || Write the command that creates the bookings table; the duration is from 1 to 3 hours. (2 marks)
+3) Écrire les commandes qui permettent : || Write the commands that:
+a) d'afficher le nom des équipes qui ont réservé un terrain de basket, sans répétition ; (1,5 pt) || display the names of the teams that booked a basketball pitch, without repetition; (1.5 marks)
+b) d'afficher, pour les réservations du 5 mai 2026, l'heure, le sport, le nom de l'équipe et le montant, dans l'ordre des heures ; (1,5 pt) || display, for the bookings of 5 May 2026, the hour, sport, team name and amount, in order of hours; (1.5 marks)
+c) de supprimer les réservations antérieures à 2026. (1 pt) || delete the bookings made for dates before 2026. (1 mark)
+..20
+@corr
+#ex 1 4
+1) **F** : il s'exécute dans le **navigateur**, côté client. || **F**: it runs in the **browser**, on the client side.
+2) **F** : ils ont le même **`name`** ; un id est unique. || **F**: they share the same **`name`**; an id is unique.
+3) **F** : il faut `onsubmit="return verif()"`. || **F**: it must be `onsubmit="return verif()"`.
+4) **V**.
+#ex 2 8
+~~~html
+<form action="reserver.php" method="post" onsubmit="return verif()">
+<select id="terrain" name="terrain" onchange="prix()">
+  <option>Choisir</option>
+  <option value="F">Football</option>
+  <option value="B">Basket</option>
+</select>
+~~~
+~~~js
+%test E("equipe", {value: "Aigles"}); E("code", {value: "C1234"}); E("terrain", {selectedIndex: 1}); E("debut", {value: "18"}); E("fin", {value: "20"}); E("total");
+%test console.log("ok", verif()); prix(); console.log(els.total.innerHTML);
+%test els.code.value = "C12a4"; console.log(verif()); els.code.value = "C1234"; els.fin.value = "18"; console.log(verif()); els.fin.value = "23"; console.log(verif()); prix();
+%test els.fin.value = "20"; els.terrain.selectedIndex = 0; console.log(verif()); prix(); console.log("[" + els.total.innerHTML + "]"); els.equipe.value = "AB"; console.log(verif()); els.equipe.value = "Aigles"; els.terrain.selectedIndex = 2; els.debut.value = ""; console.log(verif());
+%out ok true|Total : 120 DT|ALERT Le code est la lettre C suivie de 4 chiffres|ALERT Les heures sont incorrectes|ALERT Choisir un terrain|[]|ALERT Le nom doit
+function verif() {
+  let equipe = document.getElementById("equipe").value;
+  let code = document.getElementById("code").value;
+  let d = Number(document.getElementById("debut").value);
+  let f = Number(document.getElementById("fin").value);
+  if (equipe.length < 3 || equipe.length > 20) {
+    alert("Le nom doit contenir entre 3 et 20 caractères");
+    return false;
+  }
+  let ok = code.length == 5 && code.charAt(0) == "C";
+  for (let i = 1; i < code.length; i++) {
+    if (code.charAt(i) < "0" || code.charAt(i) > "9") {
+      ok = false;
+    }
+  }
+  if (!ok) {
+    alert("Le code est la lettre C suivie de 4 chiffres");
+    return false;
+  }
+  if (document.getElementById("terrain").selectedIndex == 0) {
+    alert("Choisir un terrain");
+    return false;
+  }
+  if (isNaN(d) || isNaN(f) || d < 8 || f > 22 || f <= d) {
+    alert("Les heures sont incorrectes");
+    return false;
+  }
+  return true;
+}
+
+function prix() {
+  let i = document.getElementById("terrain").selectedIndex;
+  let d = Number(document.getElementById("debut").value);
+  let f = Number(document.getElementById("fin").value);
+  let total = document.getElementById("total");
+  if (i == 0 || !(f > d)) {
+    total.innerHTML = "";
+  } else if (i == 1) {
+    total.innerHTML = "Total : " + (f - d) * 60 + " DT";
+  } else {
+    total.innerHTML = "Total : " + (f - d) * 40 + " DT";
+  }
+}
+~~~
+Les champs `debut` et `fin` portent aussi `onchange="prix()"`. || The fields `debut` and `fin` also have `onchange="prix()"`.
+#ex 3 8
+1) La clé des réservations est formée du terrain, de la date et de l'heure de début. L'équipe n'en fait pas partie, sinon deux équipes pourraient prendre le même créneau. || The key of the bookings is the pitch, the date and the start hour. The team is not part of it; otherwise two teams could take the same slot.
+- EQUIPE (**codeE**, nomE, tel)
+- TERRAIN (**numT**, sport, prixH)
+- RESERVATION (**numT#, dateR, heureD**, duree, codeE#)
+2) et 3) || and 3)
+~~~sql
+%db create table EQUIPE(codeE primary key, nomE, tel); create table TERRAIN(numT int primary key, sport, prixH int); insert into EQUIPE values('C1','Aigles','2'),('C2','Lions','3'); insert into TERRAIN values(1,'Basket',40),(2,'Football',60);
+%out -
+CREATE TABLE RESERVATION (
+  numT INT,
+  dateR DATE,
+  heureD INT,
+  duree INT CHECK (duree BETWEEN 1 AND 3),
+  codeE VARCHAR(5),
+  PRIMARY KEY (numT, dateR, heureD),
+  FOREIGN KEY (numT) REFERENCES TERRAIN(numT),
+  FOREIGN KEY (codeE) REFERENCES EQUIPE(codeE)
+);
+~~~
+~~~sql
+%db create table EQUIPE(codeE primary key, nomE, tel); create table TERRAIN(numT int primary key, sport, prixH int); insert into EQUIPE values('C1','Aigles','2'),('C2','Lions','3'); insert into TERRAIN values(1,'Basket',40),(2,'Football',60);
+%db create table RESERVATION(numT, dateR, heureD, duree, codeE); insert into RESERVATION values(1,'2026-05-05',18,2,'C1'),(1,'2026-05-06',18,1,'C1'),(2,'2026-05-05',10,1,'C2'),(2,'2025-05-05',10,1,'C2');
+%out Aigles|10,Football,Lions,60|18,Basket,Aigles,80
+-- a
+SELECT DISTINCT E.nomE
+FROM EQUIPE E, RESERVATION R, TERRAIN T
+WHERE E.codeE = R.codeE AND R.numT = T.numT AND T.sport = 'Basket';
+-- b
+SELECT R.heureD, T.sport, E.nomE, R.duree * T.prixH AS montant
+FROM EQUIPE E, RESERVATION R, TERRAIN T
+WHERE E.codeE = R.codeE AND R.numT = T.numT AND R.dateR = '2026-05-05'
+ORDER BY R.heureD;
+-- c
+DELETE FROM RESERVATION WHERE dateR < '2026-01-01';
+~~~
+**Barème de la question 2 de l'exercice 2** : équipe 0,5, code 1,5, terrain 0,5, heures 1, messages et retours 1. || **Marks for exercise 2, question 2**: team 0.5, code 1.5, pitch 0.5, hours 1, messages and return values 1.

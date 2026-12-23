@@ -1,0 +1,1432 @@
+@id 4si-algo-dc1
+@kind exam
+@no DC1
+@term 1
+@min 60
+@title Devoir de contrôle n°1 || Test 1
+@sum Modes d'ouverture, rotation d'une matrice, fichier de vélos. || Opening modes, rotating a matrix, a file of bikes.
+#ex 1 4
+Donner le mode d'ouverture (`"r"`, `"w"`, `"a"`, `"rb"`, `"wb"`, `"ab"`) adapté à chaque besoin. || Give the opening mode (`"r"`, `"w"`, `"a"`, `"rb"`, `"wb"`, `"ab"`) suited to each need.
+~~~table
+Besoin|Mode || Need|Mode
+Créer un fichier texte vide pour y écrire| || Create an empty text file to write to|
+Afficher le contenu d'un fichier d'enregistrements| || Display the contents of a file of records|
+Ajouter une ligne à la fin d'un fichier texte| || Add a line at the end of a text file|
+Ajouter un enregistrement sans perdre les autres| || Add a record without losing the others|
+~~~
+#ex 2 6 : Matrice carrée || Square matrix
+~~~algo
+Procédure P(@ M : Mat, n : Entier)
+Début
+  Pour i de 0 à n - 2 Faire
+    Pour j de i + 1 à n - 1 Faire
+      aux <- M[i, j]
+      M[i, j] <- M[j, i]
+      M[j, i] <- aux
+    Fin Pour
+  Fin Pour
+Fin
+~~~
+1) Donner le contenu de M après l'appel P(M, 3) pour la matrice : (1,5 pt) || Give the contents of M after the call P(M, 3) for the matrix: (1.5 marks)
+~~~table nohead
+1|2|3
+4|5|6
+7|8|9
+~~~
+..3
+2) Que fait cette procédure ? Pourquoi j commence-t-il à i + 1 et non à 0 ? (1,5 pt) || What does this procedure do? Why does j start at i + 1 and not at 0? (1.5 marks)
+..3
+3) En appelant P, écrire une procédure `Rotation(M, n)` qui fait tourner la matrice d'un quart de tour vers la droite. La première ligne devient la dernière colonne : 1, 2, 3 se lit alors de haut en bas à droite. (3 pts) || By calling P, write a procedure `Rotation(M, n)` that rotates the matrix a quarter turn to the right. The first row becomes the last column: 1, 2, 3 is then read from top to bottom on the right. (3 marks)
+..9
+#ex 3 10 : Vélos en libre service || Shared bikes
+Une ville enregistre ses vélos dans le fichier `velos.dat`. Un vélo a un identifiant (entier de 3 chiffres), une station (chaîne non vide) et le nombre de km parcourus depuis sa dernière révision. || A city stores its bikes in the file `velos.dat`. A bike has an identifier (3-digit integer), a station (non-empty string) and the number of km ridden since its last service.
+1) Donner le TDNT. (1 pt) || Give the TDNT. (1 mark)
+..4
+2) Écrire une procédure `Remplir(F, n)` qui crée le fichier avec n vélos. (2,5 pts) || Write a procedure `Remplir(F, n)` that creates the file with n bikes. (2.5 marks)
+3) Écrire une procédure `AReviser(F, G)` qui crée le fichier texte `revision.txt` contenant une ligne « identifiant station » pour chaque vélo qui a fait au moins 500 km. (3 pts) || Write a procedure `AReviser(F, G)` that creates the text file `revision.txt` with a line "identifier station" for each bike that has done at least 500 km. (3 marks)
+4) Après la révision, le nombre de km de ces vélos revient à 0. Écrire une procédure `MiseAZero(F)` qui met `velos.dat` à jour. Il y a au plus 200 vélos. (3,5 pts) || After the service, these bikes' km return to 0. Write a procedure `MiseAZero(F)` that updates `velos.dat`. There are at most 200 bikes. (3.5 marks)
+..22
+@corr
+#ex 1 4
+Dans l'ordre : **"w"**, **"rb"**, **"a"**, **"ab"**. Le mode "wb" effacerait les anciens enregistrements. || In order: **"w"**, **"rb"**, **"a"**, **"ab"**. Mode "wb" would erase the old records.
+#ex 2 6
+1) M devient : || M becomes:
+~~~table nohead
+1|4|7
+2|5|8
+3|6|9
+~~~
+2) Elle échange les lignes et les colonnes : c'est la **transposée** de M. Avec j à partir de 0, chaque paire serait échangée deux fois, et M ne changerait pas. || It swaps rows and columns: the **transpose** of M. With j starting from 0, each pair would be swapped twice and M would not change.
+3) On transpose, puis on inverse chaque ligne : || Transpose, then reverse each row:
+~~~algo
+Procédure Rotation(@ M : Mat, n : Entier)
+Début
+  P(M, n)
+  Pour i de 0 à n - 1 Faire
+    Pour j de 0 à n DIV 2 - 1 Faire
+      aux <- M[i, j]
+      M[i, j] <- M[i, n - 1 - j]
+      M[i, n - 1 - j] <- aux
+    Fin Pour
+  Fin Pour
+Fin
+---
+=TDOL
+i, j, aux|Entier
+P|Procédure
+~~~
+~~~py
+%test M = array([[1, 2, 3], [4, 5, 6], [7, 8, 9]]); p(M, 3); print(M.tolist()); M = array([[1, 2, 3], [4, 5, 6], [7, 8, 9]]); rotation(M, 3); print(M.tolist())
+%out [[1, 4, 7], [2, 5, 8], [3, 6, 9]]|[[7, 4, 1], [8, 5, 2], [9, 6, 3]]
+from numpy import array
+
+def p(M, n):
+    for i in range(n - 1):
+        for j in range(i + 1, n):
+            aux = M[i, j]
+            M[i, j] = M[j, i]
+            M[j, i] = aux
+
+def rotation(M, n):
+    p(M, n)
+    for i in range(n):
+        for j in range(n // 2):
+            aux = M[i, j]
+            M[i, j] = M[i, n - 1 - j]
+            M[i, n - 1 - j] = aux
+~~~
+#ex 3 10
+1) et 2) || and 2)
+~~~algo
+Procédure Remplir(@ F : FVelo, n : Entier)
+Début
+  Ouvrir("velos.dat", F, "wb")
+  Pour i de 1 à n Faire
+    Répéter
+      Lire(V.id)
+    Jusqu'à (V.id >= 100) ET (V.id <= 999)
+    Répéter
+      Lire(V.station)
+    Jusqu'à V.station != ""
+    Répéter
+      Lire(V.km)
+    Jusqu'à V.km >= 0
+    Écrire(F, V)
+  Fin Pour
+  Fermer(F)
+Fin
+---
+=TDNT
+Velo = Enregistrement
+id : Entier
+station : Chaîne
+km : Réel
+Fin
+FVelo = Fichier de Velo
+=TDOL
+i|Entier
+V|Velo
+~~~
+3) Un seul passage dans le fichier suffit : || One pass through the file is enough:
+~~~algo
+Procédure AReviser(@ F : FVelo, @ G : Fichier texte)
+Début
+  Ouvrir("velos.dat", F, "rb")
+  Ouvrir("revision.txt", G, "w")
+  Tant que NON(Fin_fichier(F)) Faire
+    Lire(F, V)
+    Si V.km >= 500 Alors
+      Écrire_nl(G, Convch(V.id) + " " + V.station)
+    Fin Si
+  Fin Tant que
+  Fermer(F)
+  Fermer(G)
+Fin
+---
+=TDOL
+V|Velo
+~~~
+4) On charge les vélos dans un tableau, puis on réécrit tout le fichier : || Load the bikes into an array, then rewrite the whole file:
+~~~algo
+Procédure MiseAZero(@ F : FVelo)
+Début
+  Ouvrir("velos.dat", F, "rb")
+  n <- 0
+  Tant que NON(Fin_fichier(F)) Faire
+    Lire(F, T[n])
+    Si T[n].km >= 500 Alors
+      T[n].km <- 0
+    Fin Si
+    n <- n + 1
+  Fin Tant que
+  Fermer(F)
+  Ouvrir("velos.dat", F, "wb")
+  Pour i de 0 à n - 1 Faire
+    Écrire(F, T[i])
+  Fin Pour
+  Fermer(F)
+Fin
+---
+=TDNT
+Tab = Tableau de 200 Velo
+=TDOL
+T|Tab
+n, i|Entier
+~~~
+~~~py
+%in 101|Gare|620.5|99|102||Port|80|103|Gare|500
+%test remplir(3); a_reviser(); print(open("revision.txt").read().split("\n")); mise_a_zero(); a_reviser(); print("reste [" + open("revision.txt").read() + "]")
+%out ['101 Gare', '103 Gare', '']|reste []
+from pickle import dump, load
+
+def remplir(n):
+    F = open("velos.dat", "wb")
+    for i in range(n):
+        V = {}
+        while True:
+            V["id"] = int(input("Identifiant : "))
+            if 100 <= V["id"] <= 999:
+                break
+        while True:
+            V["station"] = input("Station : ")
+            if V["station"] != "":
+                break
+        while True:
+            V["km"] = float(input("Km : "))
+            if V["km"] >= 0:
+                break
+        dump(V, F)
+    F.close()
+
+def a_reviser():
+    F = open("velos.dat", "rb")
+    G = open("revision.txt", "w")
+    fin = False
+    while not fin:
+        try:
+            V = load(F)
+            if V["km"] >= 500:
+                G.write(str(V["id"]) + " " + V["station"] + "\n")
+        except EOFError:
+            fin = True
+    F.close()
+    G.close()
+
+def mise_a_zero():
+    T = [None] * 200
+    n = 0
+    F = open("velos.dat", "rb")
+    fin = False
+    while not fin:
+        try:
+            T[n] = load(F)
+            if T[n]["km"] >= 500:
+                T[n]["km"] = 0
+            n = n + 1
+        except EOFError:
+            fin = True
+    F.close()
+    F = open("velos.dat", "wb")
+    for i in range(n):
+        dump(T[i], F)
+    F.close()
+~~~
+**Barème de la question 4** : lecture 1, modification 1, fermeture et réouverture en "wb" 0,5, écriture 1. || **Marks for question 4**: reading 1, change 1, closing and reopening in "wb" 0.5, writing 1.
+
+@id 4si-algo-dc2
+@kind exam
+@no DC2
+@term 2
+@min 60
+@title Devoir de contrôle n°2 || Test 2
+@sum Traces de tris, combinaisons récursives, fusion de deux fichiers. || Sort traces, recursive combinations, merging two files.
+#ex 1 5
+1) On applique le tri Shell du cours à T = 9, 4, 7, 1, 8, 3, 6, 2 (n = 8). || Apply the Shell sort from the course to T = 9, 4, 7, 1, 8, 3, 6, 2 (n = 8).
+a) Quel est le premier pas ? (0,5 pt) || What is the first gap? (0.5 mark)
+..1
+b) Donner le contenu de T à la fin du travail avec ce pas. (2 pts) || Give the contents of T once the work with this gap is finished. (2 marks)
+~~~table nohead
+|||||||
+~~~
+2) On fusionne A = 2, 5, 9 et B = 3, 4, 10, 12. Donner, dans l'ordre, les comparaisons entre un élément de A et un élément de B, puis leur nombre. (2,5 pts) || Merge A = 2, 5, 9 and B = 3, 4, 10, 12. Give, in order, the comparisons between an element of A and an element of B, then how many there are. (2.5 marks)
+..4
+#ex 2 5
+~~~algo
+Fonction C(n, p : Entier) : Entier
+Début
+  Si (p = 0) OU (p = n) Alors
+    Retourner 1
+  Sinon
+    Retourner C(n - 1, p - 1) + C(n - 1, p)
+  Fin Si
+Fin
+~~~
+1) Représenter l'arbre des appels de C(4, 2). Donner le résultat et le nombre total d'appels, y compris le premier. (2,5 pts) || Draw the call tree of C(4, 2). Give the result and the total number of calls, including the first. (2.5 marks)
+..6
+2) Pourquoi cette fonction est-elle lente pour C(30, 15) ? (0,5 pt) || Why is this function slow for C(30, 15)? (0.5 mark)
+..2
+3) Pour p > 0, on a aussi C(n, p) = C(n - 1, p - 1) × n / p. Écrire une version récursive qui fait **un seul** appel récursif. (2 pts) || For p > 0 we also have C(n, p) = C(n - 1, p - 1) × n / p. Write a recursive version that makes **only one** recursive call. (2 marks)
+..5
+#ex 3 10 : Deux listes de lecteurs || Two lists of readers
+Les fichiers texte `matin.txt` et `soir.txt` contiennent chacun les noms des abonnés d'une bibliothèque, un par ligne, **triés par ordre alphabétique** et sans répétition. Chaque fichier compte au plus 200 noms. Un même nom peut être dans les deux fichiers. || The text files `matin.txt` and `soir.txt` each contain the names of a library's subscribers, one per line, **sorted alphabetically** and without repetition. Each file has at most 200 names. The same name may be in both files.
+On veut créer `tous.txt`, qui contient tous les noms, triés, **sans doublon**, puis afficher le nombre d'abonnés inscrits aux deux séances. || Create `tous.txt`, containing all the names, sorted, **without duplicates**, then display the number of subscribers registered for both sessions.
+**Exemple** : avec Ali, Nour, Sami et Ines, Nour, on obtient Ali, Ines, Nour, Sami et le nombre 1. || **Example**: with Ali, Nour, Sami and Ines, Nour, the result is Ali, Ines, Nour, Sami and the number 1.
+1) Écrire le programme principal modulaire avec TDNT et TDOG. (2 pts) || Write the modular main program with TDNT and TDOG. (2 marks)
+2) Écrire l'algorithme de chaque module. **Il est interdit de trier** : on profite de l'ordre des fichiers. (8 pts) || Write each module's algorithm. **Sorting is not allowed**: take advantage of the files' order. (8 marks)
+..26
+@corr
+#ex 1 5
+1) a) 4 < 8 et 13 ≥ 8 : le premier pas est **4**. || 4 < 8 and 13 ≥ 8: the first gap is **4**.
+b) Avec p = 4, on compare (9, 8), (4, 3), (7, 6) et (1, 2) : || With p = 4, compare (9, 8), (4, 3), (7, 6) and (1, 2):
+~~~table nohead
+8|3|6|1|9|4|7|2
+~~~
+2) (2, 3), (5, 3), (5, 4), (5, 10), (9, 10) : **5 comparaisons**. A est alors épuisé et on recopie 10 et 12. || (2, 3), (5, 3), (5, 4), (5, 10), (9, 10): **5 comparisons**. A is then used up, and 10 and 12 are copied.
+#ex 2 5
+1) C(4, 2) = C(3, 1) + C(3, 2), avec C(3, 1) = C(2, 0) + C(2, 1) = 1 + 2 et C(3, 2) = C(2, 1) + C(2, 2) = 2 + 1. Chaque C(2, 1) fait deux appels de plus. Résultat : **6**, avec **11 appels**. || C(4, 2) = C(3, 1) + C(3, 2), with C(3, 1) = C(2, 0) + C(2, 1) = 1 + 2 and C(3, 2) = C(2, 1) + C(2, 2) = 2 + 1. Each C(2, 1) makes two more calls. Result: **6**, with **11 calls**.
+2) Les mêmes valeurs sont recalculées un très grand nombre de fois. || The same values are computed again a very large number of times.
+3) On multiplie avant de diviser : || Multiply before dividing:
+~~~algo
+Fonction C2(n, p : Entier) : Entier
+Début
+  Si p = 0 Alors
+    Retourner 1
+  Sinon
+    Retourner C2(n - 1, p - 1) * n DIV p
+  Fin Si
+Fin
+~~~
+~~~py
+%pre nb = 0
+%test T = [9, 4, 7, 1, 8, 3, 6, 2]; [T.__setitem__(slice(i, None, 4), sorted(T[i::4])) for i in range(4)]; print(T)
+%test print(c(4, 2), nb, c2(4, 2), c2(30, 15), all(c(n, p) == c2(n, p) for n in range(10) for p in range(n + 1)))
+%out [8, 3, 6, 1, 9, 4, 7, 2]|6 11 6 155117520 True
+def c(n, p):
+    global nb          # compte les appels
+    nb = nb + 1
+    if p == 0 or p == n:
+        return 1
+    else:
+        return c(n - 1, p - 1) + c(n - 1, p)
+
+def c2(n, p):
+    if p == 0:
+        return 1
+    else:
+        return c2(n - 1, p - 1) * n // p
+~~~
+#ex 3 10
+~~~algo
+Algorithme Lecteurs
+Début
+  Charger("matin.txt", A, na)
+  Charger("soir.txt", B, nb)
+  Fusionner(A, na, B, nb, C, nc)
+  Sauver(C, nc)
+  Écrire("Inscrits aux deux : ", na + nb - nc)
+Fin
+---
+=TDNT
+Tab = Tableau de 400 chaînes
+=TDOG
+A, B, C|Tab
+na, nb, nc|Entier
+Charger|Procédure
+Fusionner|Procédure
+Sauver|Procédure
+~~~
+~~~algo
+Procédure Charger(nomF : Chaîne, @ T : Tab, @ n : Entier)
+Début
+  Ouvrir(nomF, F, "r")
+  n <- 0
+  Tant que NON(Fin_fichier(F)) Faire
+    Lire_ligne(F, T[n])
+    n <- n + 1
+  Fin Tant que
+  Fermer(F)
+Fin
+---
+=TDOL
+F|Fichier texte
+~~~
+Quand les deux têtes sont égales, on copie le nom une fois et on avance dans les **deux** tableaux. || When both heads are equal, copy the name once and move forward in **both** arrays.
+~~~algo
+Procédure Fusionner(A : Tab, na : Entier, B : Tab, nb : Entier, @ C : Tab, @ k : Entier)
+Début
+  i <- 0
+  j <- 0
+  k <- 0
+  Tant que (i < na) OU (j < nb) Faire
+    Si (j = nb) OU ((i < na) ET (A[i] < B[j])) Alors
+      C[k] <- A[i]
+      i <- i + 1
+    Sinon Si (i = na) OU (B[j] < A[i]) Alors
+      C[k] <- B[j]
+      j <- j + 1
+    Sinon
+      C[k] <- A[i]
+      i <- i + 1
+      j <- j + 1
+    Fin Si
+    k <- k + 1
+  Fin Tant que
+Fin
+---
+=TDOL
+i, j|Entier
+~~~
+~~~algo
+Procédure Sauver(C : Tab, n : Entier)
+Début
+  Ouvrir("tous.txt", F, "w")
+  Pour i de 0 à n - 1 Faire
+    Écrire_nl(F, C[i])
+  Fin Pour
+  Fermer(F)
+Fin
+---
+=TDOL
+F|Fichier texte
+i|Entier
+~~~
+~~~py
+%pre f = open("matin.txt", "w"); f.write("Ali\nNour\nSami"); f.close(); f = open("soir.txt", "w"); f.write("Ines\nNour\nZied\n"); f.close()
+%test print(open("tous.txt").read().split("\n"))
+%out Inscrits aux deux : 1|['Ali', 'Ines', 'Nour', 'Sami', 'Zied', '']
+def charger(nomF, T):
+    F = open(nomF, "r")
+    n = 0
+    ch = F.readline()
+    while ch != "":
+        T[n] = ch.replace("\n", "")
+        n = n + 1
+        ch = F.readline()
+    F.close()
+    return n
+
+def fusionner(A, na, B, nb, C):
+    i = 0
+    j = 0
+    k = 0
+    while i < na or j < nb:
+        if j == nb or (i < na and A[i] < B[j]):
+            C[k] = A[i]
+            i = i + 1
+        elif i == na or B[j] < A[i]:
+            C[k] = B[j]
+            j = j + 1
+        else:
+            C[k] = A[i]
+            i = i + 1
+            j = j + 1
+        k = k + 1
+    return k
+
+def sauver(C, n):
+    F = open("tous.txt", "w")
+    for i in range(n):
+        F.write(C[i] + "\n")
+    F.close()
+
+A = [""] * 400
+B = [""] * 400
+C = [""] * 400
+na = charger("matin.txt", A)
+nb = charger("soir.txt", B)
+nc = fusionner(A, na, B, nb, C)
+sauver(C, nc)
+print("Inscrits aux deux :", na + nb - nc)
+~~~
+**Barème de la question 2** : Charger 2, Fusionner 4,5, Sauver 1,5. || **Marks for question 2**: Charger 2, Fusionner 4.5, Sauver 1.5.
+
+@id 4si-algo-ds2
+@kind exam
+@no DS2
+@term 2
+@min 180
+@title Devoir de synthèse n°2 || End-of-term exam 2
+@sum Suite de Conway, tris, jeu de la vie, classement d'une course cycliste. || Look-and-say sequence, sorts, the Game of Life, a cycling race ranking.
+#ex 1 4 : Suite de Conway || Look-and-say sequence
+Chaque terme décrit le précédent : on lit les chiffres par groupes de chiffres égaux, en disant leur nombre puis leur valeur. || Each term describes the previous one: read the digits in groups of equal digits, saying how many, then which digit.
+**Exemple** : 1 ; 11 (« un 1 ») ; 21 (« deux 1 ») ; 1211 (« un 2, un 1 »). || **Example**: 1; 11 ("one 1"); 21 ("two 1s"); 1211 ("one 2, one 1").
+1) Donner les deux termes suivants. (1 pt) || Give the next two terms. (1 mark)
+..1
+2) Écrire une fonction `Suivant(ch)` qui rend le terme qui suit ch. (2,25 pts) || Write a function `Suivant(ch)` that returns the term after ch. (2.25 marks)
+3) Écrire une fonction **récursive** `Conway(n)` qui rend le n^{e} terme, avec Conway(1) = "1". (0,75 pt) || Write a **recursive** function `Conway(n)` that returns term n, with Conway(1) = "1". (0.75 mark)
+..12
+#ex 2 3
+Pour chaque proposition, écrire V ou F. Justifier les réponses fausses. || For each statement write V (true) or F (false). Justify the false ones.
+[ ] Le tri Shell avec un pas égal à 1 est un tri par insertion. || Shell sort with a gap of 1 is insertion sort.
+[ ] Le tri fusion travaille sur place, sans autre tableau. || Merge sort works in place, without another array.
+[ ] Pour n = 50, les pas du tri Shell sont 40, 13, 4 et 1. || For n = 50, the Shell sort gaps are 40, 13, 4 and 1.
+[ ] Le cas d'arrêt du tri fusion est un tableau d'un seul élément. || The base case of merge sort is an array with one element.
+..4
+#ex 3 5 : Jeu de la vie || Game of Life
+Une matrice M de l lignes et c colonnes (3 ≤ l, c ≤ 50) contient des 1 (cellule vivante) et des 0 (cellule morte). Les **voisines** d'une cellule sont les cellules qui la touchent, y compris en diagonale : 8 au plus. || A matrix M with l rows and c columns (3 ≤ l, c ≤ 50) holds 1s (live cell) and 0s (dead cell). A cell's **neighbours** are the cells touching it, diagonals included: 8 at most.
+À la génération suivante : || In the next generation:
+- une cellule vivante reste vivante si elle a 2 ou 3 voisines vivantes, sinon elle meurt ; || a live cell stays alive if it has 2 or 3 live neighbours; otherwise it dies;
+- une cellule morte devient vivante si elle a exactement 3 voisines vivantes. || a dead cell becomes alive if it has exactly 3 live neighbours.
+1) Donner la génération qui suit cette matrice. (1 pt) || Give the generation that follows this matrix. (1 mark)
+~~~table nohead
+0|1|0
+0|1|0
+0|1|0
+~~~
+..3
+2) Écrire une fonction `Voisines(M, l, c, i, j)` qui rend le nombre de voisines vivantes de la case (i, j). Attention aux bords. (2 pts) || Write a function `Voisines(M, l, c, i, j)` that returns the number of live neighbours of cell (i, j). Be careful at the edges. (2 marks)
+3) Écrire une procédure `Generation(M, l, c, S)` qui range la génération suivante dans S. Pourquoi ne peut-on pas modifier M directement ? (2 pts) || Write a procedure `Generation(M, l, c, S)` that stores the next generation in S. Why can M not be changed directly? (2 marks)
+..18
+#ex 4 8 : Tour cycliste || Cycling tour
+Une course compte 3 étapes. À chaque arrivée, une ligne `dossard;étape;secondes` est ajoutée au fichier texte `temps.txt`, par exemple `12;1;14520`. Un coureur qui abandonne n'a pas de ligne pour les étapes suivantes. Il y a au plus 150 coureurs, et au moins un termine la course. || A race has 3 stages. At each finish, a line `dossard;étape;secondes` (rider number; stage; seconds) is added to the text file `temps.txt`, for example `12;1;14520`. A rider who gives up has no line for the following stages. There are at most 150 riders, and at least one completes the race.
+On veut : || The goal is to:
+- calculer dans un tableau T d'enregistrements (dos, nb, total) le nombre d'étapes terminées et le temps total de chaque coureur ; || compute, in an array T of records (dos, nb, total), each rider's number of completed stages and total time;
+- garder seulement les coureurs qui ont terminé les 3 étapes ; || keep only the riders who completed all 3 stages;
+- les trier par temps total croissant avec le **tri fusion** ; || sort them by increasing total time with **merge sort**;
+- enregistrer le classement dans le fichier binaire `general.dat`, puis afficher chaque coureur avec son **écart** en secondes avec le premier. || save the ranking in the binary file `general.dat`, then display each rider with the **gap** in seconds to the winner.
+1) Écrire le programme principal modulaire avec TDNT et TDOG. (2 pts) || Write the modular main program with TDNT and TDOG. (2 marks)
+2) Écrire l'algorithme de chaque module. (6 pts) || Write each module's algorithm. (6 marks)
+..28
+@corr
+#ex 1 4
+1) **111221** (« un 1, un 2, deux 1 »), puis **312211**. || **111221** ("one 1, one 2, two 1s"), then **312211**.
+2) et 3) || and 3)
+~~~algo
+Fonction Suivant(ch : Chaîne) : Chaîne
+Début
+  r <- ""
+  i <- 0
+  Tant que i < Long(ch) Faire
+    nb <- 1
+    Tant que (i + nb < Long(ch)) ET (ch[i + nb] = ch[i]) Faire
+      nb <- nb + 1
+    Fin Tant que
+    r <- r + Convch(nb) + ch[i]
+    i <- i + nb
+  Fin Tant que
+  Retourner r
+Fin
+---
+=TDOL
+r|Chaîne
+i, nb|Entier
+~~~
+~~~algo
+Fonction Conway(n : Entier) : Chaîne
+Début
+  Si n = 1 Alors
+    Retourner "1"
+  Sinon
+    Retourner Suivant(Conway(n - 1))
+  Fin Si
+Fin
+---
+=TDOL
+Suivant|Fonction
+~~~
+~~~py
+%test print(conway(4), conway(5), conway(6), conway(7))
+%out 1211 111221 312211 13112221
+def suivant(ch):
+    r = ""
+    i = 0
+    while i < len(ch):
+        nb = 1
+        while i + nb < len(ch) and ch[i + nb] == ch[i]:
+            nb = nb + 1
+        r = r + str(nb) + ch[i]
+        i = i + nb
+    return r
+
+def conway(n):
+    if n == 1:
+        return "1"
+    else:
+        return suivant(conway(n - 1))
+~~~
+#ex 2 3
+1) **V**.
+2) **F** : la fusion a besoin de tableaux supplémentaires pour les deux moitiés. || **F**: merging needs extra arrays for the two halves.
+3) **V** : 40 < 50 et 121 ≥ 50. || **V**: 40 < 50 and 121 ≥ 50.
+4) **V** : un tableau d'un élément est déjà trié. || **V**: an array with one element is already sorted.
+#ex 3 5
+1) La barre verticale devient horizontale : || The vertical bar becomes horizontal:
+~~~table nohead
+0|0|0
+1|1|1
+0|0|0
+~~~
+2) On parcourt les 9 cases autour de (i, j), en évitant la case elle-même et celles qui sortent de la matrice : || Scan the 9 cells around (i, j), skipping the cell itself and any outside the matrix:
+~~~algo
+Fonction Voisines(M : Mat, l, c, i, j : Entier) : Entier
+Début
+  nb <- 0
+  Pour a de i - 1 à i + 1 Faire
+    Pour b de j - 1 à j + 1 Faire
+      Si (a >= 0) ET (a < l) ET (b >= 0) ET (b < c) Alors
+        Si (a != i) OU (b != j) Alors
+          nb <- nb + M[a, b]
+        Fin Si
+      Fin Si
+    Fin Pour
+  Fin Pour
+  Retourner nb
+Fin
+---
+=TDOL
+nb, a, b|Entier
+~~~
+3) En modifiant M, on compterait des voisines **déjà changées** pour les cases suivantes. || Changing M would mean counting neighbours that have **already changed** for the following cells.
+~~~algo
+Procédure Generation(M : Mat, l, c : Entier, @ S : Mat)
+Début
+  Pour i de 0 à l - 1 Faire
+    Pour j de 0 à c - 1 Faire
+      v <- Voisines(M, l, c, i, j)
+      Si (v = 3) OU ((M[i, j] = 1) ET (v = 2)) Alors
+        S[i, j] <- 1
+      Sinon
+        S[i, j] <- 0
+      Fin Si
+    Fin Pour
+  Fin Pour
+Fin
+---
+=TDOL
+i, j, v|Entier
+Voisines|Fonction
+~~~
+~~~py
+%test M = array([[0, 1, 0]] * 3); S = array([[0] * 3] * 3); generation(M, 3, 3, S); print(S.tolist()); generation(S, 3, 3, M); print(M.tolist())
+%out [[0, 0, 0], [1, 1, 1], [0, 0, 0]]|[[0, 1, 0], [0, 1, 0], [0, 1, 0]]
+from numpy import array
+
+def voisines(M, l, c, i, j):
+    nb = 0
+    for a in range(i - 1, i + 2):
+        for b in range(j - 1, j + 2):
+            if 0 <= a < l and 0 <= b < c:
+                if a != i or b != j:
+                    nb = nb + M[a, b]
+    return nb
+
+def generation(M, l, c, S):
+    for i in range(l):
+        for j in range(c):
+            v = voisines(M, l, c, i, j)
+            if v == 3 or (M[i, j] == 1 and v == 2):
+                S[i, j] = 1
+            else:
+                S[i, j] = 0
+~~~
+#ex 4 8
+~~~algo
+Algorithme Tour
+Début
+  Charger(T, n)
+  Garder(T, n)
+  Tri_Fusion(T, n)
+  Sauver(T, n)
+  Afficher
+Fin
+---
+=TDNT
+Coureur = Enregistrement
+dos, nb, total : Entier
+Fin
+Tab = Tableau de 150 Coureur
+FCour = Fichier de Coureur
+=TDOG
+T|Tab
+n|Entier
+Charger, Garder|Procédure
+Tri_Fusion|Procédure
+Sauver, Afficher|Procédure
+~~~
+~~~algo
+Procédure Charger(@ T : Tab, @ n : Entier)
+Début
+  Ouvrir("temps.txt", F, "r")
+  n <- 0
+  Tant que NON(Fin_fichier(F)) Faire
+    Lire_ligne(F, ch)
+    p <- Pos(";", ch)
+    d <- Valeur(Sous_chaîne(ch, 0, p))
+    ch <- Effacer(ch, 0, p + 1)
+    p <- Pos(";", ch)
+    s <- Valeur(Sous_chaîne(ch, p + 1, Long(ch)))
+    i <- 0
+    Tant que (i < n) ET (T[i].dos != d) Faire
+      i <- i + 1
+    Fin Tant que
+    Si i = n Alors          // nouveau coureur
+      T[n].dos <- d
+      T[n].nb <- 0
+      T[n].total <- 0
+      n <- n + 1
+    Fin Si
+    T[i].nb <- T[i].nb + 1
+    T[i].total <- T[i].total + s
+  Fin Tant que
+  Fermer(F)
+Fin
+---
+=TDOL
+F|Fichier texte
+ch|Chaîne
+p, d, s, i|Entier
+~~~
+~~~algo
+Procédure Garder(@ T : Tab, @ n : Entier)
+Début
+  k <- 0
+  Pour i de 0 à n - 1 Faire
+    Si T[i].nb = 3 Alors
+      T[k] <- T[i]
+      k <- k + 1
+    Fin Si
+  Fin Pour
+  n <- k
+Fin
+---
+=TDOL
+i, k|Entier
+~~~
+Le tri fusion est celui du cours. Dans `Fusion`, la comparaison devient `A[i].total <= B[j].total`. || The merge sort is the one from the course. In `Fusion`, the comparison becomes `A[i].total <= B[j].total`.
+~~~algo
+Procédure Sauver(T : Tab, n : Entier)
+Début
+  Ouvrir("general.dat", G, "wb")
+  Pour i de 0 à n - 1 Faire
+    Écrire(G, T[i])
+  Fin Pour
+  Fermer(G)
+Fin
+---
+=TDOL
+G|FCour
+i|Entier
+~~~
+~~~algo
+Procédure Afficher
+Début
+  Ouvrir("general.dat", G, "rb")
+  Lire(G, E)
+  best <- E.total
+  Écrire(E.dos, " : ", best, " s")
+  Tant que NON(Fin_fichier(G)) Faire
+    Lire(G, E)
+    Écrire(E.dos, " : + ", E.total - best, " s")
+  Fin Tant que
+  Fermer(G)
+Fin
+---
+=TDOL
+G|FCour
+E|Coureur
+best|Entier
+~~~
+~~~py
+%pre f = open("temps.txt", "w"); f.write("12;1;14520\n7;1;14500\n31;1;15000\n7;2;10100\n12;2;10000\n12;3;9000\n7;3;9050\n5;1;9000\n5;2;9000\n5;3;30000\n"); f.close()
+%out 12 : 33520 s|7 : + 130 s|5 : + 14480 s
+from pickle import dump, load
+
+def charger(T):
+    F = open("temps.txt", "r")
+    n = 0
+    ch = F.readline()
+    while ch != "":
+        ch = ch.replace("\n", "")
+        p = ch.find(";")
+        d = int(ch[:p])
+        ch = ch[p + 1:]
+        p = ch.find(";")
+        s = int(ch[p + 1:])
+        i = 0
+        while i < n and T[i]["dos"] != d:
+            i = i + 1
+        if i == n:                      # nouveau coureur
+            T[n] = dict(dos=d, nb=0, total=0)
+            n = n + 1
+        T[i]["nb"] = T[i]["nb"] + 1
+        T[i]["total"] = T[i]["total"] + s
+        ch = F.readline()
+    F.close()
+    return n
+
+def garder(T, n):
+    k = 0
+    for i in range(n):
+        if T[i]["nb"] == 3:
+            T[k] = T[i]
+            k = k + 1
+    return k
+
+def fusion(A, na, B, nb, C):
+    i = 0
+    j = 0
+    for k in range(na + nb):
+        if j == nb or (i < na and A[i]["total"] <= B[j]["total"]):
+            C[k] = A[i]
+            i = i + 1
+        else:
+            C[k] = B[j]
+            j = j + 1
+
+def tri_fusion(T, n):
+    if n > 1:
+        m = n // 2
+        A = [None] * m
+        B = [None] * (n - m)
+        for i in range(m):
+            A[i] = T[i]
+        for i in range(m, n):
+            B[i - m] = T[i]
+        tri_fusion(A, m)
+        tri_fusion(B, n - m)
+        fusion(A, m, B, n - m, T)
+
+def sauver(T, n):
+    G = open("general.dat", "wb")
+    for i in range(n):
+        dump(T[i], G)
+    G.close()
+
+def afficher():
+    G = open("general.dat", "rb")
+    E = load(G)
+    best = E["total"]
+    print(E["dos"], ":", best, "s")
+    fin = False
+    while not fin:
+        try:
+            E = load(G)
+            print(E["dos"], ": +", E["total"] - best, "s")
+        except EOFError:
+            fin = True
+    G.close()
+
+T = [None] * 150
+n = charger(T)
+n = garder(T, n)
+tri_fusion(T, n)
+sauver(T, n)
+afficher()
+~~~
+**Barème de la question 2** : Charger 2,25, Garder 0,75, Tri_Fusion 1,5, Sauver 0,5, Afficher 1. || **Marks for question 2**: Charger 2.25, Garder 0.75, Tri_Fusion 1.5, Sauver 0.5, Afficher 1.
+
+@id 4si-algo-dc3
+@kind exam
+@no DC3
+@term 3
+@min 60
+@title Devoir de contrôle n°3 || Test 3
+@sum Somme infinie, aire sous une courbe, deux façons d'approcher π. || Infinite sum, area under a curve, two ways to approximate π.
+#ex 1 4
+~~~algo
+Fonction F(eps : Réel) : Réel
+Début
+  s <- 0
+  k <- 1
+  signe <- 1
+  Répéter
+    t <- 1 / k
+    s <- s + signe * t
+    signe <- -signe
+    k <- k + 1
+  Jusqu'à t <= eps
+  Retourner s
+Fin
+~~~
+1) Compléter la trace de F(0.25), avec 3 décimales. (2 pts) || Complete the trace of F(0.25), to 3 decimals. (2 marks)
+~~~table
+Tour|1|2|3|4 || Pass|1|2|3|4
+t||||
+s||||
+~~~
+2) Écrire la somme infinie dont F rend une valeur approchée. (1 pt) || Write the infinite sum that F approximates. (1 mark)
+..1
+3) Combien de tours fait F(0.001) ? (1 pt) || How many passes does F(0.001) make? (1 mark)
+..1
+#ex 2 6 : Rectangles || Rectangles
+On approche l'aire sous la courbe de f(x) = x² entre 0 et 3 par la méthode des **rectangles à gauche**. || Approximate the area under f(x) = x² from 0 to 3 with the **left rectangle** method.
+1) Calculer à la main le résultat avec n = 3 rectangles. Est-il plus petit ou plus grand que la valeur exacte, 9 ? (1,5 pt) || Work out by hand the result with n = 3 rectangles. Is it smaller or larger than the exact value, 9? (1.5 marks)
+..3
+2) Écrire une fonction `Rectangles(a, b, n)`. La fonction f est supposée écrite. (2 pts) || Write a function `Rectangles(a, b, n)`. Assume the function f is already written. (2 marks)
+3) Écrire une fonction `Aire(a, b, eps)` qui part de n = 10 et **double** n jusqu'à ce que deux résultats successifs soient proches à eps près. (2,5 pts) || Write a function `Aire(a, b, eps)` that starts with n = 10 and **doubles** n until two successive results are within eps of each other. (2.5 marks)
+..14
+#ex 3 10 : Le nombre π || The number π
+**Méthode 1 (Wallis).** π est la limite de P = 2 × (2×2)/(1×3) × (4×4)/(3×5) × (6×6)/(5×7) × … On s'arrête quand l'écart entre deux valeurs successives de P est inférieur ou égal à eps. || **Method 1 (Wallis).** π is the limit of P = 2 × (2×2)/(1×3) × (4×4)/(3×5) × (6×6)/(5×7) × … Stop when the difference between two successive values of P is at most eps.
+**Méthode 2 (Monte-Carlo).** On tire au hasard n points (x, y), avec x et y entre 0 et 1. Un point est dans le quart de disque si x² + y² ≤ 1. La proportion de ces points est proche de π / 4. || **Method 2 (Monte Carlo).** Draw n random points (x, y), with x and y from 0 to 1. A point is in the quarter disc if x² + y² ≤ 1. The proportion of such points is close to π / 4.
+1) Calculer les deux premières valeurs de P après 2, avec 3 décimales. (1 pt) || Work out the first two values of P after 2, to 3 decimals. (1 mark)
+..2
+2) Écrire la fonction `Wallis(eps)`. (3,5 pts) || Write the function `Wallis(eps)`. (3.5 marks)
+3) Écrire la fonction `MonteCarlo(n)`. On obtient un réel entre 0 et 1 avec `Aléa(0, 10000) / 10000`. (3 pts) || Write the function `MonteCarlo(n)`. A real from 0 to 1 is obtained with `Aléa(0, 10000) / 10000`. (3 marks)
+4) Écrire le programme principal : il saisit eps (0 < eps ≤ 0,01) et n (1000 ≤ n ≤ 1000000), affiche les deux résultats et indique la méthode la plus proche de 3,14159265. (2,5 pts) || Write the main program: it reads eps (0 < eps ≤ 0.01) and n (1000 ≤ n ≤ 1000000), displays both results and says which method is closer to 3.14159265. (2.5 marks)
+..24
+@corr
+#ex 1 4
+1) Trace : || Trace:
+~~~table
+Tour|1|2|3|4 || Pass|1|2|3|4
+t|1|0,5|0,333|0,25 || t|1|0.5|0.333|0.25
+s|1|0,5|0,833|0,583 || s|1|0.5|0.833|0.583
+~~~
+2) 1 - 1/2 + 1/3 - 1/4 + 1/5 - … (cette somme vaut ln 2 ≈ 0,693). || 1 - 1/2 + 1/3 - 1/4 + 1/5 - … (this sum equals ln 2 ≈ 0.693).
+3) On s'arrête quand 1/k ≤ 0,001, donc pour k = 1000 : **1000 tours**. || Stop when 1/k ≤ 0.001, so at k = 1000: **1000 passes**.
+#ex 2 6
+1) h = 1 : 1 × (f(0) + f(1) + f(2)) = 0 + 1 + 4 = **5**. Le résultat est plus petit, car f est croissante : chaque rectangle reste sous la courbe. || h = 1: 1 × (f(0) + f(1) + f(2)) = 0 + 1 + 4 = **5**. The result is smaller because f is increasing: each rectangle stays under the curve.
+2) et 3) || and 3)
+~~~algo
+Fonction Rectangles(a, b : Réel, n : Entier) : Réel
+Début
+  h <- (b - a) / n
+  s <- 0
+  Pour i de 0 à n - 1 Faire
+    s <- s + F(a + i * h)
+  Fin Pour
+  Retourner s * h
+Fin
+---
+=TDOL
+h, s|Réel
+i|Entier
+F|Fonction
+~~~
+~~~algo
+Fonction Aire(a, b, eps : Réel) : Réel
+Début
+  n <- 10
+  u <- Rectangles(a, b, n)
+  Répéter
+    v <- u
+    n <- n * 2
+    u <- Rectangles(a, b, n)
+  Jusqu'à Abs(u - v) <= eps
+  Retourner u
+Fin
+---
+=TDOL
+n|Entier
+u, v|Réel
+Rectangles|Fonction
+~~~
+~~~py
+%test print(rectangles(0, 3, 3), round(aire(0, 3, 0.001), 2))
+%out 5.0 9.0
+def f(x):
+    return x * x
+
+def rectangles(a, b, n):
+    h = (b - a) / n
+    s = 0
+    for i in range(n):
+        s = s + f(a + i * h)
+    return s * h
+
+def aire(a, b, eps):
+    n = 10
+    u = rectangles(a, b, n)
+    while True:
+        v = u
+        n = n * 2
+        u = rectangles(a, b, n)
+        if abs(u - v) <= eps:
+            break
+    return u
+~~~
+#ex 3 10
+1) 2 × 4/3 = **2,667**, puis 2,667 × 16/15 = **2,844**. || 2 × 4/3 = **2.667**, then 2.667 × 16/15 = **2.844**.
+2) Le k^{e} facteur est (2k)² / ((2k - 1)(2k + 1)) : || Factor number k is (2k)² / ((2k - 1)(2k + 1)):
+~~~algo
+Fonction Wallis(eps : Réel) : Réel
+Début
+  p <- 2
+  k <- 0
+  Répéter
+    v <- p
+    k <- k + 2
+    p <- p * k * k / ((k - 1) * (k + 1))
+  Jusqu'à Abs(p - v) <= eps
+  Retourner p
+Fin
+---
+=TDOL
+p, v|Réel
+k|Entier
+~~~
+3) Fonction MonteCarlo : || MonteCarlo function:
+~~~algo
+Fonction MonteCarlo(n : Entier) : Réel
+Début
+  nb <- 0
+  Pour i de 1 à n Faire
+    x <- Aléa(0, 10000) / 10000
+    y <- Aléa(0, 10000) / 10000
+    Si x * x + y * y <= 1 Alors
+      nb <- nb + 1
+    Fin Si
+  Fin Pour
+  Retourner 4 * nb / n
+Fin
+---
+=TDOL
+nb, i|Entier
+x, y|Réel
+~~~
+4) Programme principal : || Main program:
+~~~algo
+Algorithme NombrePi
+Début
+  Répéter
+    Lire(eps)
+  Jusqu'à (eps > 0) ET (eps <= 0.01)
+  Répéter
+    Lire(n)
+  Jusqu'à (n >= 1000) ET (n <= 1000000)
+  a <- Wallis(eps)
+  b <- MonteCarlo(n)
+  Écrire("Wallis : ", a)
+  Écrire("Monte-Carlo : ", b)
+  Si Abs(a - 3.14159265) <= Abs(b - 3.14159265) Alors
+    Écrire("Wallis est plus proche")
+  Sinon
+    Écrire("Monte-Carlo est plus proche")
+  Fin Si
+Fin
+---
+=TDOG
+eps, a, b|Réel
+n|Entier
+Wallis|Fonction
+MonteCarlo|Fonction
+~~~
+~~~py
+%in 0.5|0.000001|10|20000
+%out Wallis : 3.14|Monte-Carlo : 3.|est plus proche
+%test print(round(wallis(1), 3), round(2 * 4 / 3 * 16 / 15, 3), abs(b - 3.14159) < 0.1, abs(a - 3.14159) < 0.002)
+%out 2.667 2.844 True True
+from random import randint
+
+def wallis(eps):
+    p = 2
+    k = 0
+    while True:
+        v = p
+        k = k + 2
+        p = p * k * k / ((k - 1) * (k + 1))
+        if abs(p - v) <= eps:
+            break
+    return p
+
+def monte_carlo(n):
+    nb = 0
+    for i in range(n):
+        x = randint(0, 10000) / 10000
+        y = randint(0, 10000) / 10000
+        if x * x + y * y <= 1:
+            nb = nb + 1
+    return 4 * nb / n
+
+while True:
+    eps = float(input("eps : "))
+    if 0 < eps <= 0.01:
+        break
+while True:
+    n = int(input("n : "))
+    if 1000 <= n <= 1000000:
+        break
+a = wallis(eps)
+b = monte_carlo(n)
+print("Wallis :", a)
+print("Monte-Carlo :", b)
+if abs(a - 3.14159265) <= abs(b - 3.14159265):
+    print("Wallis est plus proche")
+else:
+    print("Monte-Carlo est plus proche")
+~~~
+
+@id 4si-algo-ds3
+@kind exam
+@no DS3
+@term 3
+@min 180
+@title Devoir de synthèse n°3 || End-of-term exam 3
+@sum Révision de l'année : récursivité, sinus, sudoku, journal d'un serveur web. || Year review: recursion, sine, sudoku, a web server log.
+#ex 1 3
+~~~algo
+Fonction F(n : Entier) : Entier
+Début
+  Si n < 10 Alors
+    Retourner n
+  Sinon
+    m <- F(n DIV 10)
+    Si m > n MOD 10 Alors
+      Retourner m
+    Sinon
+      Retourner n MOD 10
+    Fin Si
+  Fin Si
+Fin
+~~~
+1) Donner la trace de F(4729). (1 pt) || Trace F(4729). (1 mark)
+..3
+2) Quel est le rôle de F ? (0,5 pt) || What does F do? (0.5 mark)
+..1
+3) Écrire une fonction **récursive** `Croissant(n)` qui vérifie si les chiffres de n sont en ordre croissant (au sens large) de gauche à droite. **Exemple** : 1337 : Vrai ; 1374 : Faux. (1,5 pt) || Write a **recursive** function `Croissant(n)` that checks whether the digits of n never decrease from left to right. **Example**: 1337: Vrai; 1374: Faux. (1.5 marks)
+..7
+#ex 2 4 : Sinus || Sine
+Pour un réel x en radians, sin(x) = x - x³/3! + x⁵/5! - x⁷/7! + … || For a real x in radians, sin(x) = x - x³/3! + x⁵/5! - x⁷/7! + …
+1) Par quelle expression faut-il multiplier le terme x³/3! pour obtenir x⁵/5! ? (1 pt) || By what expression must the term x³/3! be multiplied to obtain x⁵/5!? (1 mark)
+..1
+2) Écrire une fonction `Sinus(x, eps)` qui s'arrête quand la valeur absolue du terme ajouté est inférieure ou égale à eps. On n'utilisera ni factorielle ni puissance. (3 pts) || Write a function `Sinus(x, eps)` that stops when the absolute value of the added term is at most eps. Do not use a factorial or a power. (3 marks)
+..9
+#ex 3 5 : Vérifier un sudoku || Checking a sudoku
+Une grille de sudoku remplie est une matrice M de 9 lignes et 9 colonnes d'entiers entre 1 et 9. Elle est correcte si chaque **ligne**, chaque **colonne** et chacun des neuf **blocs** de 3 × 3 cases contient les neuf chiffres une seule fois. || A completed sudoku grid is a matrix M with 9 rows and 9 columns of integers from 1 to 9. It is correct if every **row**, every **column** and each of the nine 3 × 3 **blocks** contains all nine digits exactly once.
+1) Écrire une fonction `Zone(M, l1, c1, l2, c2)` qui vérifie que le rectangle allant de la case (l1, c1) à la case (l2, c2), formé de 9 cases, contient 9 valeurs différentes. (2,5 pts) || Write a function `Zone(M, l1, c1, l2, c2)` that checks that the rectangle from cell (l1, c1) to cell (l2, c2), made of 9 cells, contains 9 different values. (2.5 marks)
+2) En utilisant Zone, écrire la fonction `Sudoku(M)`, qui s'arrête à la première erreur. (2,5 pts) || Using Zone, write the function `Sudoku(M)`, which stops at the first error. (2.5 marks)
+..18
+#ex 4 8 : Journal d'un serveur || Server log
+Un serveur web écrit une ligne par demande dans le fichier texte `acces.txt`, sous la forme `adresse page code`, avec un espace entre les données. Le code 200 signifie que la page a été envoyée ; tout autre code est une **erreur**. || A web server writes one line per request to the text file `acces.txt`, in the form `adresse page code` (address, page, code), with a space between items. Code 200 means the page was sent; any other code is an **error**.
+~~~text
+10.0.0.5 /index.html 200
+10.0.0.9 /cours.html 200
+10.0.0.5 /photo.png 404
+~~~
+On veut : || The goal is to:
+- former un tableau T d'enregistrements (page, nb, err) : nb est le nombre de demandes et err le nombre d'erreurs (au plus 500 pages différentes) ; || build an array T of records (page, nb, err): nb is the number of requests and err the number of errors (at most 500 different pages);
+- trier T par nombre de demandes décroissant, puis par nom de page croissant ; || sort T by decreasing number of requests, then by increasing page name;
+- enregistrer T dans le fichier binaire `stats.dat` ; || save T in the binary file `stats.dat`;
+- à partir de `stats.dat`, afficher les pages dont **toutes** les demandes sont en erreur, puis le pourcentage d'erreurs de l'ensemble. || from `stats.dat`, display the pages for which **all** requests are errors, then the overall percentage of errors.
+On suppose que `acces.txt` contient au moins une ligne. || Assume `acces.txt` has at least one line.
+1) Écrire le programme principal modulaire avec TDNT et TDOG. (2 pts) || Write the modular main program with TDNT and TDOG. (2 marks)
+2) Écrire l'algorithme de chaque module. (6 pts) || Write each module's algorithm. (6 marks)
+..28
+@corr
+#ex 1 3
+1) F(4729) appelle F(472), F(47), puis F(4) = 4. On remonte : F(47) = 7, F(472) = 7, F(4729) = **9**. || F(4729) calls F(472), F(47), then F(4) = 4. Coming back up: F(47) = 7, F(472) = 7, F(4729) = **9**.
+2) Elle rend le **plus grand chiffre** de n. || It returns the **largest digit** of n.
+3) On compare les deux derniers chiffres, puis on recommence sans le dernier : || Compare the last two digits, then repeat without the last one:
+~~~algo
+Fonction Croissant(n : Entier) : Booléen
+Début
+  Si n < 10 Alors
+    Retourner Vrai
+  Sinon Si n MOD 10 < (n DIV 10) MOD 10 Alors
+    Retourner Faux
+  Sinon
+    Retourner Croissant(n DIV 10)
+  Fin Si
+Fin
+~~~
+~~~py
+%test print(f(4729), croissant(1337), croissant(1374), croissant(5), croissant(3122))
+%out 9 True False True False
+def f(n):
+    if n < 10:
+        return n
+    m = f(n // 10)
+    if m > n % 10:
+        return m
+    else:
+        return n % 10
+
+def croissant(n):
+    if n < 10:
+        return True
+    elif n % 10 < (n // 10) % 10:
+        return False
+    else:
+        return croissant(n // 10)
+~~~
+#ex 2 4
+1) Par **x² / (4 × 5)**, sans compter le changement de signe. || By **x² / (4 × 5)**, not counting the change of sign.
+2) Chaque terme se déduit du précédent : on multiplie par -x² / (k (k + 1)), avec k = 2, 4, 6… || Each term comes from the previous one: multiply by -x² / (k (k + 1)), with k = 2, 4, 6…
+~~~algo
+Fonction Sinus(x, eps : Réel) : Réel
+Début
+  t <- x
+  s <- x
+  k <- 2
+  Répéter
+    t <- -t * x * x / (k * (k + 1))
+    s <- s + t
+    k <- k + 2
+  Jusqu'à Abs(t) <= eps
+  Retourner s
+Fin
+---
+=TDOL
+t, s|Réel
+k|Entier
+~~~
+~~~py
+%test print(round(sinus(1, 0.000001), 5), round(sinus(3.14159265, 0.000001), 4), sinus(0, 0.1))
+%out 0.84147 0.0 0
+def sinus(x, eps):
+    t = x
+    s = x
+    k = 2
+    while True:
+        t = -t * x * x / (k * (k + 1))
+        s = s + t
+        k = k + 2
+        if abs(t) <= eps:
+            break
+    return s
+~~~
+#ex 3 5
+1) Un tableau V de booléens retient les chiffres déjà vus : || A Boolean array V remembers the digits already seen:
+~~~algo
+Fonction Zone(M : Mat, l1, c1, l2, c2 : Entier) : Booléen
+Début
+  Pour k de 1 à 9 Faire
+    V[k] <- Faux
+  Fin Pour
+  Pour i de l1 à l2 Faire
+    Pour j de c1 à c2 Faire
+      Si V[M[i, j]] Alors
+        Retourner Faux
+      Fin Si
+      V[M[i, j]] <- Vrai
+    Fin Pour
+  Fin Pour
+  Retourner Vrai
+Fin
+---
+=TDOL
+V|Tableau de 10 booléens
+i, j, k|Entier
+~~~
+2) Le bloc numéro k commence à la ligne 3 × (k DIV 3) et à la colonne 3 × (k MOD 3) : || Block number k starts at row 3 × (k DIV 3) and column 3 × (k MOD 3):
+~~~algo
+Fonction Sudoku(M : Mat) : Booléen
+Début
+  ok <- Vrai
+  k <- 0
+  Tant que ok ET (k < 9) Faire
+    l <- 3 * (k DIV 3)
+    c <- 3 * (k MOD 3)
+    ok <- Zone(M, k, 0, k, 8) ET Zone(M, 0, k, 8, k) ET Zone(M, l, c, l + 2, c + 2)
+    k <- k + 1
+  Fin Tant que
+  Retourner ok
+Fin
+---
+=TDOL
+ok|Booléen
+k, l, c|Entier
+~~~
+~~~py
+%test M = array([[(3 * (i % 3) + i // 3 + j) % 9 + 1 for j in range(9)] for i in range(9)]); print(sudoku(M)); M[0, 0], M[0, 1] = M[0, 1], M[0, 0]; print(sudoku(M)); print(sudoku(array([[(i + j) % 9 + 1 for j in range(9)] for i in range(9)])))
+%out True|False
+from numpy import array
+
+def zone(M, l1, c1, l2, c2):
+    V = array([False] * 10)
+    for i in range(l1, l2 + 1):
+        for j in range(c1, c2 + 1):
+            if V[M[i, j]]:
+                return False
+            V[M[i, j]] = True
+    return True
+
+def sudoku(M):
+    ok = True
+    k = 0
+    while ok and k < 9:
+        l = 3 * (k // 3)
+        c = 3 * (k % 3)
+        ok = zone(M, k, 0, k, 8) and zone(M, 0, k, 8, k) and zone(M, l, c, l + 2, c + 2)
+        k = k + 1
+    return ok
+~~~
+#ex 4 8
+~~~algo
+Algorithme Journal
+Début
+  Charger(T, n)
+  Trier(T, n)
+  Sauver(T, n)
+  Bilan
+Fin
+---
+=TDNT
+Stat = Enregistrement
+page : Chaîne
+nb, err : Entier
+Fin
+Tab = Tableau de 500 Stat
+FStat = Fichier de Stat
+=TDOG
+T|Tab
+n|Entier
+Charger, Trier|Procédure
+Sauver, Bilan|Procédure
+~~~
+~~~algo
+Procédure Charger(@ T : Tab, @ n : Entier)
+Début
+  Ouvrir("acces.txt", F, "r")
+  n <- 0
+  Tant que NON(Fin_fichier(F)) Faire
+    Lire_ligne(F, ch)
+    ch <- Effacer(ch, 0, Pos(" ", ch) + 1)
+    p <- Pos(" ", ch)
+    page <- Sous_chaîne(ch, 0, p)
+    code <- Sous_chaîne(ch, p + 1, Long(ch))
+    i <- 0
+    Tant que (i < n) ET (T[i].page != page) Faire
+      i <- i + 1
+    Fin Tant que
+    Si i = n Alors
+      T[n].page <- page
+      T[n].nb <- 0
+      T[n].err <- 0
+      n <- n + 1
+    Fin Si
+    T[i].nb <- T[i].nb + 1
+    Si code != "200" Alors
+      T[i].err <- T[i].err + 1
+    Fin Si
+  Fin Tant que
+  Fermer(F)
+Fin
+---
+=TDOL
+F|Fichier texte
+ch, page, code|Chaîne
+i, p|Entier
+~~~
+~~~algo
+Fonction Avant(a, b : Stat) : Booléen
+Début
+  Retourner (a.nb > b.nb) OU ((a.nb = b.nb) ET (a.page < b.page))
+Fin
+~~~
+~~~algo
+Procédure Trier(@ T : Tab, n : Entier)
+Début
+  p <- 1
+  Tant que 3 * p + 1 < n Faire
+    p <- 3 * p + 1
+  Fin Tant que
+  Tant que p >= 1 Faire
+    Pour i de p à n - 1 Faire
+      x <- T[i]
+      j <- i
+      Tant que (j >= p) ET Avant(x, T[j - p]) Faire
+        T[j] <- T[j - p]
+        j <- j - p
+      Fin Tant que
+      T[j] <- x
+    Fin Pour
+    p <- p DIV 3
+  Fin Tant que
+Fin
+---
+=TDOL
+i, j, p|Entier
+x|Stat
+Avant|Fonction
+~~~
+`Sauver` ouvre `stats.dat` en "wb" et écrit les n enregistrements. || `Sauver` opens `stats.dat` in "wb" and writes the n records.
+~~~algo
+Procédure Bilan
+Début
+  Ouvrir("stats.dat", G, "rb")
+  d <- 0
+  e <- 0
+  Tant que NON(Fin_fichier(G)) Faire
+    Lire(G, S)
+    Si S.err = S.nb Alors
+      Écrire(S.page)
+    Fin Si
+    d <- d + S.nb
+    e <- e + S.err
+  Fin Tant que
+  Fermer(G)
+  Écrire("Erreurs : ", 100 * e / d, " %")
+Fin
+---
+=TDOL
+G|FStat
+S|Stat
+d, e|Entier
+~~~
+~~~py
+%pre f = open("acces.txt", "w"); f.write("10.0.0.5 /index.html 200\n10.0.0.9 /cours.html 200\n10.0.0.5 /photo.png 404\n1 /index.html 500\n1 /cours.html 200\n1 /a.html 404\n1 /index.html 200\n1 /b.html 200"); f.close()
+%test print([T[i]["page"] for i in range(n)])
+%out /a.html|/photo.png|Erreurs : 37.5 %|['/index.html', '/cours.html', '/a.html', '/b.html', '/photo.png']
+from pickle import dump, load
+
+def charger(T):
+    F = open("acces.txt", "r")
+    n = 0
+    ch = F.readline()
+    while ch != "":
+        ch = ch.replace("\n", "")
+        ch = ch[ch.find(" ") + 1:]
+        p = ch.find(" ")
+        page = ch[:p]
+        code = ch[p + 1:]
+        i = 0
+        while i < n and T[i]["page"] != page:
+            i = i + 1
+        if i == n:
+            T[n] = dict(page=page, nb=0, err=0)
+            n = n + 1
+        T[i]["nb"] = T[i]["nb"] + 1
+        if code != "200":
+            T[i]["err"] = T[i]["err"] + 1
+        ch = F.readline()
+    F.close()
+    return n
+
+def avant(a, b):
+    return a["nb"] > b["nb"] or (a["nb"] == b["nb"] and a["page"] < b["page"])
+
+def trier(T, n):
+    p = 1
+    while 3 * p + 1 < n:
+        p = 3 * p + 1
+    while p >= 1:
+        for i in range(p, n):
+            x = T[i]
+            j = i
+            while j >= p and avant(x, T[j - p]):
+                T[j] = T[j - p]
+                j = j - p
+            T[j] = x
+        p = p // 3
+
+def sauver(T, n):
+    G = open("stats.dat", "wb")
+    for i in range(n):
+        dump(T[i], G)
+    G.close()
+
+def bilan():
+    G = open("stats.dat", "rb")
+    d = 0
+    e = 0
+    fin = False
+    while not fin:
+        try:
+            S = load(G)
+            if S["err"] == S["nb"]:
+                print(S["page"])
+            d = d + S["nb"]
+            e = e + S["err"]
+        except EOFError:
+            fin = True
+    G.close()
+    print("Erreurs :", 100 * e / d, "%")
+
+T = [None] * 500
+n = charger(T)
+trier(T, n)
+sauver(T, n)
+bilan()
+~~~
+**Barème de la question 2** : Charger 2,25, tri 1,75, Sauver 0,5, Bilan 1,5. || **Marks for question 2**: Charger 2.25, sort 1.75, Sauver 0.5, Bilan 1.5.

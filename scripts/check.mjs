@@ -29,8 +29,29 @@ for (const d of loadDocs()) for (const [part, lines] of [['body', d.body], ['cor
         return null;
       });
     }
-    if (b.lang === 'php' && b.lines.join('').includes('<?php')) jobs.push(async () => { const f = path.join(tmp, k + '.php'); fs.writeFileSync(f, b.lines.join('\n')); const r = await run('php', ['-l', f]); return r.ok ? null : `${id}: ${r.o}${r.s}`; });
-    if (b.lang === 'js') jobs.push(async () => { const f = path.join(tmp, k + '.cjs'); fs.writeFileSync(f, b.lines.join('\n')); const r = await run('node', ['--check', f]); return r.ok ? null : `${id}: ${r.s.slice(0, 400)}`; });
+    const get = t => b.lines.filter(x => x.startsWith('%' + t + ' ')).map(x => x.slice(t.length + 2));
+    const code = b.lines.filter(x => !x.startsWith('%')).join('\n');
+    const expect = (r, name) => { if (!r.ok) return `${id}: ${(r.o + r.s).slice(-600)}`; for (const o of get('out').flatMap(x => x.split('|'))) if (!r.o.includes(o)) return `${id} (${name}): expected "${o}" in:\n${r.o.slice(0, 900)}`; return null; };
+    // PHP: linted, and executed on SQLite when the block has a %db or %test line (see scripts/shims).
+    if (b.lang === 'php' && code.includes('<?php')) jobs.push(async () => {
+      const f = path.join(tmp, k + '.php'); fs.writeFileSync(f, code);
+      const r = await run('php', ['-l', f]); if (!r.ok) return `${id}: ${r.o}${r.s}`;
+      if (!get('db').length && !get('test').length) return null;
+      let bad = null;
+      // Each %test sets the request, then the page runs on the same database.
+      for (const [i, t] of get('test').entries()) {
+        fs.writeFileSync(f, `<?php namespace T; $DBFILE = '${f}.db'; ${i ? '' : '@unlink($DBFILE);'} require '${path.resolve('scripts/shims/mysqli.php')}'; ${i ? '' : `setup(<<<'SQL'\n${get('db').join('\n')}\nSQL);`} ${t.split(' ==> ')[0]} ?>` + code);
+        const o = await run('php', ['-d', 'display_errors=1', f]);
+        if (!o.ok || /Warning|Fatal|Notice/.test(o.o)) return `${id}: ${o.o}${o.s}`.slice(0, 900);
+        for (const w of (t.split(' ==> ')[1] || '').split('|')) if (!o.o.includes(w)) bad ??= `${id}: test ${i + 1} expected "${w}" in:\n${o.o.slice(0, 700)}`;
+      }
+      return bad;
+    });
+    // JavaScript: syntax check, and executed with a tiny fake DOM when the block has a %test line.
+    if (b.lang === 'js') jobs.push(async () => { const f = path.join(tmp, k + '.cjs'); fs.writeFileSync(f, code); const r = await run('node', ['--check', f]); if (!r.ok) return `${id}: ${r.s.slice(0, 400)}`;
+      if (!get('test').length) return null;
+      fs.writeFileSync(f, fs.readFileSync('scripts/shims/dom.js', 'utf8') + code + '\n' + get('test').join('\n')); return expect(await run('node', [f]), 'js'); });
+    if (b.lang === 'sql' && get('db').length) jobs.push(async () => { const f = path.join(tmp, k + '.json'); fs.writeFileSync(f, JSON.stringify([get('db').join('\n'), code])); return expect(await run('python3', ['scripts/shims/sql.py', f]), 'sql'); });
   }
 }
 const errs = []; let done = 0; const total = jobs.length;

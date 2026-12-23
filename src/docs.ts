@@ -13,7 +13,9 @@ export const typo = (s: string, l: Lang) => {
   return l === 'fr' ? c.replace(/ ([:;?!»])/g, '\u00a0$1').replace(/« /g, '«\u00a0') : c;
 };
 const both = (o: Record<Lang, string>) => ({ fr: typo(o.fr, 'fr'), en: typo(o.en, 'en') });
-export const DOCS = (raw as unknown as Doc[]).map(d => ({ ...d, title: both(d.title), sum: both(d.sum) }));
+// Exams in the order of the school year: DC then DS in each term, mock Bac last.
+const rank = (d: Doc) => (d.kind === 'exam' ? d.term! * 10 + ['DC', 'DS', 'BB'].indexOf(d.no!.slice(0, 2)) : 0);
+export const DOCS = (raw as unknown as Doc[]).map(d => ({ ...d, title: both(d.title), sum: both(d.sum) })).sort((a, b) => rank(a) - rank(b));
 export const byId = (id: string) => DOCS.find(d => d.id === id);
 export const pdfUrl = (d: Doc, l: Lang, corr: boolean) => `./pdf/${l}/${d.id}${corr ? '-corr' : ''}.pdf`;
 export const LEVELS: Record<LevelId, { code: string; name: Record<Lang, string>; topics: Record<Lang, string>; subjects: Doc['subject'][] }> = {

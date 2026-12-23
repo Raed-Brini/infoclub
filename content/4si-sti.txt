@@ -88,7 +88,7 @@ JavaScript|Résultat || JavaScript|Result
 Traduire une question en une requête SQL correcte. || Turn a question into a correct SQL query.
 ~~~
 Tout le cours utilise cette base : || The whole lesson uses this database:
-~~~ex
+~~~db
 CLUB (**idClub**, nomClub, ville)
 JOUEUR (**idJ**, nomJ, dateNais, idClub#)
 MATCHS (**idM**, dateM, lieu)
@@ -379,7 +379,7 @@ function lancer() {
 ~~~goal
 Passer d'une question à une requête, en repérant les tables et les jointures utiles. || Go from a question to a query, spotting the tables and joins needed.
 ~~~
-~~~ex
+~~~db
 MEDECIN (**codeMed**, nomMed, specialite)
 PATIENT (**idPat**, nomPat, dateNais, ville)
 VISITE (**numV**, dateV, prix, codeMed#, idPat#)
@@ -469,7 +469,7 @@ WHERE dateV >= '2026-09-01'
 ~~~goal
 Enchaîner réception, requête, test et affichage dans une page PHP. || Chain receiving, querying, testing and displaying in a PHP page.
 ~~~
-~~~ex
+~~~db
 SPECTACLE (**idS**, titre, dateS, places, prix)
 CLIENT (**mail**, nomC, mdp)
 RESERVATION (**idS#, mail#**, nbPlaces)
@@ -697,7 +697,7 @@ Cocher la bonne réponse. || Tick the correct answer.
 [ ] vaut 0 dans `$_POST` || is 0 in `$_POST`
 [ ] n'apparaît pas dans `$_POST` || does not appear in `$_POST`
 #ex 2 6 : SQL
-~~~ex
+~~~db
 PRODUCTEUR (**idP**, nomP, region)
 HUILE (**idH**, nomH, prixLitre, stock, idP#)
 COMMANDE (**numC**, dateC, tel, idH#, litres)

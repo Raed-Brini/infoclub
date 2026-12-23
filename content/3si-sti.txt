@@ -217,13 +217,13 @@ Lire et concevoir le schéma d'une petite base, puis la créer et l'interroger e
 - **Clé étrangère** : colonne qui reprend la clé primaire d'une autre table. Elle crée le lien. || **Foreign key**: a column that reuses another table's primary key. It creates the link.
 # 2. Le schéma textuel || 2. The textual schema
 On **souligne** la clé primaire et on fait suivre la clé étrangère de `#`. Ici, la clé primaire est écrite en gras. || The primary key is **underlined** and a foreign key is followed by `#`. Here the primary key is in bold.
-~~~ex
+~~~db
 AUTEUR (**idAut**, nomAut, pays)
 LIVRE (**isbn**, titre, annee, idAut#)
 ~~~
 Un auteur écrit plusieurs livres ; un livre a un seul auteur. La relation est de type **1 – n** : la clé étrangère va du côté « plusieurs ». || One author writes many books; a book has one author. The relationship is **1 – n**: the foreign key goes on the "many" side.
 Quand un adhérent emprunte plusieurs livres et qu'un livre est emprunté par plusieurs adhérents, la relation est **n – n** : on crée une **table d'association**. || When a member borrows many books and a book is borrowed by many members, the relationship is **n – n**: create a **junction table**.
-~~~ex
+~~~db
 ADHERENT (**idAdh**, nomAdh, tel)
 EMPRUNT (**idAdh#, isbn#, dateEmp**, dateRet)
 ~~~
@@ -493,7 +493,7 @@ numAdh|nom|tel|activite|prixMois
 Une agence loue des appartements. Un appartement (code, adresse, nombre de pièces, loyer) appartient à un seul propriétaire (CIN, nom, téléphone). Un propriétaire peut avoir plusieurs appartements. Un locataire (CIN, nom) peut louer plusieurs appartements au fil du temps ; un appartement peut avoir plusieurs locataires successifs. On garde les dates de début et de fin de chaque location. || An agency rents flats. A flat (code, address, number of rooms, rent) belongs to one owner (ID, name, phone). An owner may have several flats. A tenant (ID, name) may rent several flats over time; a flat may have several successive tenants. The start and end dates of each rental are kept.
 Donner le schéma textuel de la base. || Give the textual schema of the database.
 #ex 3 : SQL
-~~~ex
+~~~db
 FILM (**idFilm**, titre, duree, genre)
 SEANCE (**idSeance**, idFilm#, dateS, heure, salle, prix)
 ~~~
@@ -548,11 +548,11 @@ Dans une chaîne SQL, l'apostrophe se double : `'L''olivier'`. || Inside an SQL 
 Compléter le tableau. || Complete the table.
 ~~~table
 Besoin|Balise, attribut ou propriété || Need|Tag, attribute or property
-Zone contenant les liens du menu|| || Area containing the menu links|
-Légende d'une image|| || Caption of an image|
-Arrondir les coins d'un bloc|| || Round the corners of a block|
-Relier une étiquette à un champ|| || Link a label to a field|
-Répéter sans fin une animation|| || Repeat an animation forever|
+Zone contenant les liens du menu| || Area containing the menu links|
+Légende d'une image| || Caption of an image|
+Arrondir les coins d'un bloc| || Round the corners of a block|
+Relier une étiquette à un champ| || Link a label to a field|
+Répéter sans fin une animation| || Repeat an animation forever|
 ~~~
 #ex 2 6
 Soit le code suivant : || Consider the following code:
@@ -699,7 +699,7 @@ Un centre de plongée de Tabarka organise des sorties (numéro, date, lieu, nomb
 3) Donner le schéma textuel complet. (2,5 pts) || Give the full textual schema. (2.5 marks)
 ..8
 #ex 3 10 : Requêtes || Queries
-~~~ex
+~~~db
 PRODUIT (**ref**, nomP, prix, stock)
 CLIENT (**numC**, nomC, ville)
 ACHAT (**ref#, numC#, dateA**, qte)

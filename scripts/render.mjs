@@ -5,7 +5,7 @@ const esc = s => s.replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&
 export function inline(s) {
   const codes = [];
   s = s.replace(/`([^`]+)`/g, (_, c) => { codes.push(c); return `\u0001${codes.length - 1}\u0001`; });
-  s = s.replace(/ ([:;?!»])/g, '\u00a0$1').replace(/« /g, '«\u00a0');
+  s = s.replace(/ ([:;?!»])/g, '\u00a0$1').replace(/« /g, '«\u00a0').replace(/\(([\d.,]+) (pts?|marks?)\)/g, '($1\u00a0$2)');
   s = esc(s).replace(/\*\*(.+?)\*\*/g, '<b>$1</b>')
     .replace(/\^\{([^}]+)\}/g, '<sup>$1</sup>').replace(/_\{([^}]+)\}/g, '<sub>$1</sub>')
     .replace(/&lt;-/g, '←').replace(/-&gt;/g, '→').replace(/&lt;=/g, '≤').replace(/&gt;=/g, '≥').replace(/!=/g, '≠');
@@ -37,7 +37,7 @@ function algo(b) {
 }
 const LABEL = { py: 'Python', html: 'HTML', css: 'CSS', js: 'JavaScript', sql: 'SQL', php: 'PHP', text: '' };
 const HL = { py: 'python', html: 'xml', css: 'css', js: 'javascript', sql: 'sql', php: 'php' };
-const BOX = { note: ['À retenir', 'Key points'], warn: ['Attention', 'Watch out'], ex: ['Exemple', 'Example'], goal: ['Objectif', 'Goal'] };
+const BOX = { note: ['À retenir', 'Key points'], warn: ['Attention', 'Watch out'], ex: ['Exemple', 'Example'], goal: ['Objectif', 'Goal'], db: ['Base de données', 'Database'], out: ['Résultat attendu', 'Expected result'] };
 
 function lineHtml(text, l) {
   let m;

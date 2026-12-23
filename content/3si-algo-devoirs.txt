@@ -1,0 +1,710 @@
+@id 3si-algo-dc2
+@kind exam
+@no DC2
+@term 2
+@min 60
+@title Devoir de contrôle n°2 || Test 2
+@sum Fonction inconnue, recherche dichotomique, nombres de Smith. || Unknown function, binary search, Smith numbers.
+#ex 1 5
+~~~algo
+Fonction F(a, b : Entier) : Entier
+Début
+  m <- a
+  Tant que m MOD b != 0 Faire
+    m <- m + a
+  Fin Tant que
+  Retourner m
+Fin
+~~~
+1) Donner les valeurs prises par m pour F(12, 18), puis pour F(5, 7). (2 pts) || Give the values taken by m for F(12, 18), then for F(5, 7). (2 marks)
+..3
+2) Quel est le rôle de F ? (1 pt) || What does F do? (1 mark)
+..1
+3) On sait que PGCD(a, b) × PPCM(a, b) = a × b. Écrire une fonction qui rend le même résultat que F en utilisant l'algorithme d'Euclide. (2 pts) || We know that GCD(a, b) × LCM(a, b) = a × b. Write a function that returns the same result as F using Euclid's algorithm. (2 marks)
+..7
+#ex 2 5
+On cherche une valeur dans T = 3, 8, 12, 17, 25, 31, 40, 52, 60 (n = 9) avec la recherche dichotomique du cours. || We look for a value in T = 3, 8, 12, 17, 25, 31, 40, 52, 60 (n = 9) with the binary search from the course.
+1) Compléter la trace pour x = 31, puis pour x = 10. (3 pts) || Complete the trace for x = 31, then for x = 10. (3 marks)
+~~~table
+x|g|d|m|T[m]
+31|0|8||
+||||
+||||
+10|0|8||
+||||
+||||
+~~~
+2) Combien de comparaisons fait-on **au plus** pour n = 1000 ? Et avec une recherche séquentielle ? (1 pt) || How many comparisons are made **at most** for n = 1000? And with a linear search? (1 mark)
+..2
+3) Pourquoi cette méthode échoue-t-elle sur T = 9, 2, 7, 4 ? (1 pt) || Why does this method fail on T = 9, 2, 7, 4? (1 mark)
+..2
+#ex 3 10 : Nombres de Smith || Smith numbers
+Un entier **non premier** est un nombre de Smith si la somme de ses chiffres est égale à la somme des chiffres de tous ses facteurs premiers. || A **non-prime** integer is a Smith number if the sum of its digits equals the sum of the digits of all its prime factors.
+**Exemple** : 58 = 2 × 29. On a 5 + 8 = 13 et 2 + (2 + 9) = 13, donc 58 est un nombre de Smith. || **Example**: 58 = 2 × 29. We have 5 + 8 = 13 and 2 + (2 + 9) = 13, so 58 is a Smith number.
+1) 85 et 60 sont-ils des nombres de Smith ? (1 pt) || Are 85 and 60 Smith numbers? (1 mark)
+..2
+2) Écrire l'algorithme du programme qui saisit deux entiers a et b (4 ≤ a < b ≤ 10000), affiche les nombres de Smith compris entre a et b, puis leur nombre. La solution est décomposée en modules. (9 pts) || Write the algorithm of the program that reads two integers a and b (4 ≤ a < b ≤ 10000), displays the Smith numbers from a to b, then how many there are. The solution is split into modules. (9 marks)
+..18
+@corr
+#ex 1 5
+1) F(12, 18) : m = 12, 24, **36**. F(5, 7) : m = 5, 10, 15, 20, 25, 30, **35**. || F(12, 18): m = 12, 24, **36**. F(5, 7): m = 5, 10, 15, 20, 25, 30, **35**.
+2) Elle rend le **PPCM** (plus petit commun multiple) de a et b. || It returns the **LCM** (least common multiple) of a and b.
+3) On garde le produit avant de modifier a et b : || Save the product before changing a and b:
+~~~algo
+Fonction PPCM(a, b : Entier) : Entier
+Début
+  p <- a * b
+  Tant que b != 0 Faire
+    r <- a MOD b
+    a <- b
+    b <- r
+  Fin Tant que
+  Retourner p DIV a
+Fin
+---
+=TDOL
+p, r|Entier
+~~~
+~~~py
+%test print(f(12, 18), f(5, 7), ppcm(12, 18), ppcm(5, 7), ppcm(6, 6))
+%out 36 35 36 35 6
+def f(a, b):
+    m = a
+    while m % b != 0:
+        m = m + a
+    return m
+
+def ppcm(a, b):
+    p = a * b
+    while b != 0:
+        r = a % b
+        a = b
+        b = r
+    return p // a
+~~~
+#ex 2 5
+1) Traces : || Traces:
+~~~table
+x|g|d|m|T[m]
+31|0|8|4|25
+|5|8|6|40
+|5|5|5|31 : trouvé || |5|5|5|31: found
+10|0|8|4|25
+|0|3|1|8
+|2|3|2|12
+~~~
+Pour x = 10, on a ensuite g = 2 et d = 1 : g > d, donc x est **absent**. || For x = 10 we then have g = 2 and d = 1: g > d, so x is **absent**.
+2) Au plus **10** tours, car 2^{9} = 512 < 1000 ≤ 2^{10} = 1024. En séquentiel : **1000**. || At most **10** passes, because 2^{9} = 512 < 1000 ≤ 2^{10} = 1024. With linear search: **1000**.
+3) T n'est pas trié : on peut éliminer la moitié qui contient x. || T is not sorted: the half that contains x may be ruled out.
+#ex 3 10
+1) 85 = 5 × 17 : 8 + 5 = 13 et 5 + 1 + 7 = 13, **oui**. 60 = 2 × 2 × 3 × 5 : 6 + 0 = 6 et 2 + 2 + 3 + 5 = 12, **non**. || 85 = 5 × 17: 8 + 5 = 13 and 5 + 1 + 7 = 13, **yes**. 60 = 2 × 2 × 3 × 5: 6 + 0 = 6 and 2 + 2 + 3 + 5 = 12, **no**.
+2) Un seul parcours donne à la fois la somme des chiffres des facteurs et le test « non premier » : si n est premier, son seul facteur est n lui-même. || A single scan gives both the digit sum of the factors and the "not prime" test: if n is prime, its only factor is n itself.
+~~~algo
+Algorithme Smith
+Début
+  Saisir(a, b)
+  nb <- 0
+  Pour i de a à b Faire
+    Si Est_Smith(i) Alors
+      Écrire(i)
+      nb <- nb + 1
+    Fin Si
+  Fin Pour
+  Écrire("Nombre : ", nb)
+Fin
+---
+=TDOG
+a, b, i, nb|Entier
+Saisir|Procédure
+Est_Smith|Fonction
+~~~
+~~~algo
+Procédure Saisir(@ a, b : Entier)
+Début
+  Répéter
+    Lire(a, b)
+  Jusqu'à (4 <= a) ET (a < b) ET (b <= 10000)
+Fin
+~~~
+~~~algo
+Fonction SomChiffres(n : Entier) : Entier
+Début
+  s <- 0
+  Tant que n != 0 Faire
+    s <- s + n MOD 10
+    n <- n DIV 10
+  Fin Tant que
+  Retourner s
+Fin
+---
+=TDOL
+s|Entier
+~~~
+~~~algo
+Fonction Est_Smith(n : Entier) : Booléen
+Début
+  x <- n
+  s <- 0
+  nf <- 0
+  d <- 2
+  Tant que x > 1 Faire
+    Si x MOD d = 0 Alors
+      s <- s + SomChiffres(d)
+      nf <- nf + 1
+      x <- x DIV d
+    Sinon
+      d <- d + 1
+    Fin Si
+  Fin Tant que
+  Retourner (nf > 1) ET (s = SomChiffres(n))
+Fin
+---
+=TDOL
+x, s, nf, d|Entier
+SomChiffres|Fonction
+~~~
+~~~py
+%in 4|3|4|100
+%out 4|22|27|58|85|94|Nombre : 6
+def saisir():
+    while True:
+        a = int(input("a = "))
+        b = int(input("b = "))
+        if 4 <= a < b <= 10000:
+            return a, b
+
+def som_chiffres(n):
+    s = 0
+    while n != 0:
+        s = s + n % 10
+        n = n // 10
+    return s
+
+def est_smith(n):
+    x = n
+    s = 0
+    nf = 0
+    d = 2
+    while x > 1:
+        if x % d == 0:
+            s = s + som_chiffres(d)
+            nf = nf + 1
+            x = x // d
+        else:
+            d = d + 1
+    return nf > 1 and s == som_chiffres(n)
+
+a, b = saisir()
+nb = 0
+for i in range(a, b + 1):
+    if est_smith(i):
+        print(i)
+        nb = nb + 1
+print("Nombre :", nb)
+~~~
+**Barème de la question 2** : programme principal 2, Saisir 1, SomChiffres 1,5, Est_Smith 4,5. || **Marks for question 2**: main program 2, Saisir 1, SomChiffres 1.5, Est_Smith 4.5.
+
+@id 3si-algo-dc3
+@kind exam
+@no DC3
+@term 3
+@min 60
+@title Devoir de contrôle n°3 || Test 3
+@sum Conversions, combinaisons, validation et conversion d'une adresse IP. || Conversions, combinations, checking and converting an IP address.
+#ex 1 5
+1) Compléter le tableau, en détaillant les calculs dessous. (3 pts) || Complete the table, showing the working below. (3 marks)
+~~~table
+Base 10|Base 2|Base 16
+93||
+|10110110|
+||3C
+~~~
+..5
+2) Un entier n s'écrit avec k chiffres en base 2. Entre quelles valeurs est-il compris pour k = 5 ? (1 pt) || An integer n is written with k digits in base 2. Between which values does it lie for k = 5? (1 mark)
+..1
+3) Comment savoir, sans conversion, si un nombre écrit en base 2 est pair ? (1 pt) || How can you tell, without converting, whether a number written in base 2 is even? (1 mark)
+..1
+#ex 2 5 : Combinaisons || Combinations
+Le nombre de façons de choisir p élèves parmi n est C(n, p) = n! / (p! × (n - p)!). || The number of ways to choose p students out of n is C(n, p) = n! / (p! × (n - p)!).
+1) Calculer C(6, 2) à la main. (1 pt) || Work out C(6, 2) by hand. (1 mark)
+..2
+2) Écrire une fonction `Comb(n, p)` qui utilise une fonction `Fact`. (2 pts) || Write a function `Comb(n, p)` that uses a function `Fact`. (2 marks)
+3) On remarque que C(n, p) = n/1 × (n-1)/2 × (n-2)/3 × … avec p facteurs. Écrire une deuxième version **sans factorielle**, avec une seule boucle. (2 pts) || Notice that C(n, p) = n/1 × (n-1)/2 × (n-2)/3 × … with p factors. Write a second version **without factorials**, using a single loop. (2 marks)
+..10
+#ex 3 10 : Adresses IP || IP addresses
+Une adresse IPv4 est une chaîne formée de **quatre entiers** entre 0 et 255, séparés par des points. **Exemple** : `"192.168.1.20"`. || An IPv4 address is a string made of **four integers** from 0 to 255, separated by dots. **Example**: `"192.168.1.20"`.
+Un ordinateur la garde sous la forme de 32 bits : chaque entier est converti en base 2 sur 8 bits. || A computer stores it as 32 bits: each integer is converted to base 2 on 8 bits.
+**Exemple** : `"192.168.1.20"` donne `11000000101010000000000100010100`. || **Example**: `"192.168.1.20"` gives `11000000101010000000000100010100`.
+1) Donner les 8 premiers bits de `"10.0.0.7"`, puis les 8 derniers. (1 pt) || Give the first 8 bits of `"10.0.0.7"`, then the last 8. (1 mark)
+..1
+2) Écrire une procédure `Decouper(ip, T, ok)` qui range les quatre entiers dans T. Le paramètre ok indique si l'adresse est valide. (4 pts) || Write a procedure `Decouper(ip, T, ok)` that stores the four integers in T. The parameter ok says whether the address is valid. (4 marks)
+3) Écrire une fonction `Bin8(n)` qui rend l'écriture de n sur 8 bits. (2,5 pts) || Write a function `Bin8(n)` that returns n written on 8 bits. (2.5 marks)
+4) Écrire le programme principal : il lit une adresse jusqu'à ce qu'elle soit valide, puis affiche ses 32 bits. (2,5 pts) || Write the main program: it reads an address until it is valid, then displays its 32 bits. (2.5 marks)
+..18
+@corr
+#ex 1 5
+1) Tableau complété : || Completed table:
+~~~table
+Base 10|Base 2|Base 16
+93|1011101|5D
+182|10110110|B6
+60|111100|3C
+~~~
+93 : les restes des divisions par 2 sont 1, 0, 1, 1, 1, 0, 1, lus de bas en haut. 1011 0110 : 1011 = B et 0110 = 6 ; 11 × 16 + 6 = 182. 3C : 3 × 16 + 12 = 60. || 93: the remainders of divisions by 2 are 1, 0, 1, 1, 1, 0, 1, read from bottom to top. 1011 0110: 1011 = B and 0110 = 6; 11 × 16 + 6 = 182. 3C: 3 × 16 + 12 = 60.
+2) Entre 10000_{2} = **16** et 11111_{2} = **31**. || Between 10000_{2} = **16** and 11111_{2} = **31**.
+3) Il est pair si son **dernier chiffre est 0**. || It is even if its **last digit is 0**.
+#ex 2 5
+1) C(6, 2) = 720 / (2 × 24) = **15**.
+2) et 3) || and 3)
+~~~algo
+Fonction Fact(n : Entier) : Entier
+Début
+  f <- 1
+  Pour i de 2 à n Faire
+    f <- f * i
+  Fin Pour
+  Retourner f
+Fin
+---
+=TDOL
+f, i|Entier
+~~~
+~~~algo
+Fonction Comb(n, p : Entier) : Entier
+Début
+  Retourner Fact(n) DIV (Fact(p) * Fact(n - p))
+Fin
+---
+=TDOL
+Fact|Fonction
+~~~
+~~~algo
+Fonction Comb2(n, p : Entier) : Entier
+Début
+  c <- 1
+  Pour i de 1 à p Faire
+    c <- c * (n - i + 1) DIV i
+  Fin Pour
+  Retourner c
+Fin
+---
+=TDOL
+c, i|Entier
+~~~
+On multiplie **avant** de diviser : c × (n - i + 1) est toujours un multiple de i. || Multiply **before** dividing: c × (n - i + 1) is always a multiple of i.
+~~~py
+%test print(comb(6, 2), comb2(6, 2), comb(25, 3), comb2(25, 3), comb2(5, 0), all(comb(n, p) == comb2(n, p) for n in range(15) for p in range(n + 1)))
+%out 15 15 2300 2300 1 True
+def fact(n):
+    f = 1
+    for i in range(2, n + 1):
+        f = f * i
+    return f
+
+def comb(n, p):
+    return fact(n) // (fact(p) * fact(n - p))
+
+def comb2(n, p):
+    c = 1
+    for i in range(1, p + 1):
+        c = c * (n - i + 1) // i
+    return c
+~~~
+#ex 3 10
+1) 10 donne **00001010**, 7 donne **00000111**. || 10 gives **00001010**, 7 gives **00000111**.
+2) On ajoute un point à la fin : chaque entier est alors suivi d'un point, et une seule boucle suffit. || Add a dot at the end: every integer is then followed by a dot, and a single loop is enough.
+~~~algo
+Procédure Decouper(ip : Chaîne, @ T : Tab, @ ok : Booléen)
+Début
+  ip <- ip + "."
+  k <- 0
+  ok <- Vrai
+  Tant que ok ET (ip != "") Faire
+    p <- Pos(".", ip)
+    ch <- Sous_chaîne(ip, 0, p)
+    ip <- Effacer(ip, 0, p + 1)
+    Si (k = 4) OU NON(Estnum(ch)) Alors
+      ok <- Faux
+    Sinon Si (Valeur(ch) < 0) OU (Valeur(ch) > 255) Alors
+      ok <- Faux
+    Sinon
+      T[k] <- Valeur(ch)
+      k <- k + 1
+    Fin Si
+  Fin Tant que
+  ok <- ok ET (k = 4)
+Fin
+---
+=TDNT
+Tab = Tableau de 4 entiers
+=TDOL
+k, p|Entier
+ch|Chaîne
+~~~
+3) On fait toujours 8 divisions, ce qui ajoute les zéros à gauche : || Always make 8 divisions, which adds the zeros on the left:
+~~~algo
+Fonction Bin8(n : Entier) : Chaîne
+Début
+  ch <- ""
+  Pour i de 1 à 8 Faire
+    ch <- Convch(n MOD 2) + ch
+    n <- n DIV 2
+  Fin Pour
+  Retourner ch
+Fin
+---
+=TDOL
+i|Entier
+ch|Chaîne
+~~~
+4) Programme principal : || Main program:
+~~~algo
+Algorithme Adresse
+Début
+  Répéter
+    Écrire("Adresse : ")
+    Lire(ip)
+    Decouper(ip, T, ok)
+  Jusqu'à ok
+  r <- ""
+  Pour i de 0 à 3 Faire
+    r <- r + Bin8(T[i])
+  Fin Pour
+  Écrire(r)
+Fin
+---
+=TDOG
+ip, r|Chaîne
+T|Tab
+ok|Booléen
+i|Entier
+Decouper|Procédure
+Bin8|Fonction
+~~~
+~~~py
+%in 192.168.1|1.2.3.4.5|1.2.3.256|1..2.3|a.b.c.d|192.168.1.20
+%out 11000000101010000000000100010100
+%test print(bin8(10), bin8(7), bin8(255))
+%out 00001010 00000111 11111111
+from numpy import array
+
+def decouper(ip, T):
+    ip = ip + "."
+    k = 0
+    ok = True
+    while ok and ip != "":
+        p = ip.find(".")
+        ch = ip[:p]
+        ip = ip[p + 1:]
+        if k == 4 or not ch.isdecimal():
+            ok = False
+        elif int(ch) > 255:
+            ok = False
+        else:
+            T[k] = int(ch)
+            k = k + 1
+    return ok and k == 4
+
+def bin8(n):
+    ch = ""
+    for i in range(8):
+        ch = str(n % 2) + ch
+        n = n // 2
+    return ch
+
+T = array([int] * 4)
+while True:
+    ip = input("Adresse : ")
+    if decouper(ip, T):
+        break
+r = ""
+for i in range(4):
+    r = r + bin8(T[i])
+print(r)
+~~~
+**Barème de la question 2** : découpage 2, contrôle de chaque entier 1, contrôle du nombre d'entiers 1. || **Marks for question 2**: splitting 2, checking each integer 1, checking the number of integers 1.
+
+@id 3si-algo-ds3
+@kind exam
+@no DS3
+@term 3
+@min 120
+@title Devoir de synthèse n°3 || End-of-term exam 3
+@sum Révision de l'année : arithmétique, tri à deux critères, catalogue ISBN. || Year review: arithmetic, a two-criteria sort, an ISBN catalogue.
+#ex 1 4
+~~~algo
+Fonction F(n : Entier) : Entier
+Début
+  Tant que n > 9 Faire
+    s <- 0
+    Tant que n > 0 Faire
+      s <- s + n MOD 10
+      n <- n DIV 10
+    Fin Tant que
+    n <- s
+  Fin Tant que
+  Retourner n
+Fin
+~~~
+1) Donner les valeurs successives de n à la fin de chaque tour de la boucle extérieure, pour F(9875) puis F(2026). (2 pts) || Give the successive values of n at the end of each pass of the outer loop, for F(9875) then F(2026). (2 marks)
+..3
+2) Comparer F(n) et n MOD 9 pour ces deux nombres et pour n = 27. (1 pt) || Compare F(n) and n MOD 9 for these two numbers and for n = 27. (1 mark)
+..2
+3) En déduire une version de F sans boucle, pour n > 0. (1 pt) || Deduce a version of F without a loop, for n > 0. (1 mark)
+..3
+#ex 2 6 : Tri à deux critères || A two-criteria sort
+On trie un tableau T de n mots par **longueur** croissante ; deux mots de même longueur sont rangés par ordre **alphabétique**. || An array T of n words is sorted by increasing **length**; two words of the same length are placed in **alphabetical** order.
+1) Donner le tableau trié pour "web", "sql", "html", "css", "python", "js". (1 pt) || Give the sorted array for "web", "sql", "html", "css", "python", "js". (1 mark)
+..2
+2) Écrire une fonction booléenne `Avant(a, b)` qui dit si le mot a doit se trouver avant le mot b. (1,5 pt) || Write a Boolean function `Avant(a, b)` that says whether word a must come before word b. (1.5 marks)
+3) Écrire la procédure de **tri par sélection** qui utilise cette fonction. (3,5 pts) || Write the **selection sort** procedure that uses this function. (3.5 marks)
+..14
+#ex 3 10 : Catalogue de livres || Book catalogue
+Un ISBN-13 est formé de 13 chiffres. Le dernier est une **clé** calculée à partir des 12 premiers : || An ISBN-13 has 13 digits. The last one is a **check digit** computed from the first 12:
+- on calcule S en multipliant les chiffres d'indice pair par 1 et ceux d'indice impair par 3 ; || compute S by multiplying digits at even indices by 1 and those at odd indices by 3;
+- la clé est (10 - S MOD 10) MOD 10. || the check digit is (10 - S MOD 10) MOD 10.
+**Exemple** : pour 978012345678, S = 9 + 21 + 8 + 0 + 1 + 6 + 3 + 12 + 5 + 18 + 7 + 24 = 114. La clé est 6 : l'ISBN est 9780123456786. || **Example**: for 978012345678, S = 9 + 21 + 8 + 0 + 1 + 6 + 3 + 12 + 5 + 18 + 7 + 24 = 114. The check digit is 6: the ISBN is 9780123456786.
+Un club gère n livres (2 ≤ n ≤ 100) dans deux tableaux parallèles : ISBN et TITRE. On veut remplir les tableaux avec des ISBN valides et des titres non vides, les trier par titre, puis chercher un titre donné et afficher son ISBN ou « Introuvable ». || A club manages n books (2 ≤ n ≤ 100) in two parallel arrays: ISBN and TITRE. Fill the arrays with valid ISBNs and non-empty titles, sort them by title, then look up a given title and display its ISBN or "Introuvable".
+1) Calculer la clé de 978316148410. (1 pt) || Compute the check digit of 978316148410. (1 mark)
+..2
+2) Écrire la fonction `Valide(ch)` qui vérifie un ISBN. (3 pts) || Write the function `Valide(ch)` that checks an ISBN. (3 marks)
+3) Écrire le module de tri des deux tableaux. (2,5 pts) || Write the module that sorts both arrays. (2.5 marks)
+4) Écrire le module de recherche du titre, par dichotomie. Il rend l'indice du livre ou -1. (2 pts) || Write the module that looks up the title with binary search. It returns the book's index or -1. (2 marks)
+5) Écrire le programme principal avec TDNT et TDOG. On ne demande pas les modules de saisie. (1,5 pt) || Write the main program with TDNT and TDOG. The input modules are not required. (1.5 marks)
+..24
+@corr
+#ex 1 4
+1) F(9875) : 29, 11, **2**. F(2026) : 10, **1**.
+2) 9875 MOD 9 = 2 et 2026 MOD 9 = 1 : même résultat. Pour 27, F(27) = 9 mais 27 MOD 9 = 0. || 9875 MOD 9 = 2 and 2026 MOD 9 = 1: same result. For 27, F(27) = 9 but 27 MOD 9 = 0.
+3) F(n) = n MOD 9, sauf pour les multiples de 9, où le résultat est 9. On peut aussi écrire **1 + (n - 1) MOD 9**. || F(n) = n MOD 9, except for multiples of 9, where the result is 9. You can also write **1 + (n - 1) MOD 9**.
+~~~py
+%test print(f(9875), f(2026), f(27), all(f(n) == f2(n) for n in range(1, 3000)))
+%out 2 1 9 True
+def f(n):
+    while n > 9:
+        s = 0
+        while n > 0:
+            s = s + n % 10
+            n = n // 10
+        n = s
+    return n
+
+def f2(n):
+    if n % 9 == 0:
+        return 9
+    else:
+        return n % 9
+~~~
+#ex 2 6
+1) "js", "css", "sql", "web", "html", "python".
+2) et 3) || and 3)
+~~~algo
+Fonction Avant(a, b : Chaîne) : Booléen
+Début
+  Retourner (Long(a) < Long(b)) OU ((Long(a) = Long(b)) ET (a < b))
+Fin
+~~~
+~~~algo
+Procédure Tri(@ T : Tab, n : Entier)
+Début
+  Pour i de 0 à n - 2 Faire
+    pm <- i
+    Pour j de i + 1 à n - 1 Faire
+      Si Avant(T[j], T[pm]) Alors
+        pm <- j
+      Fin Si
+    Fin Pour
+    Si pm != i Alors
+      aux <- T[i]
+      T[i] <- T[pm]
+      T[pm] <- aux
+    Fin Si
+  Fin Pour
+Fin
+---
+=TDOL
+i, j, pm|Entier
+aux|Chaîne
+Avant|Fonction
+~~~
+~~~py
+%test T = ["web", "sql", "html", "css", "python", "js"]; tri(T, 6); print(T)
+%out ['js', 'css', 'sql', 'web', 'html', 'python']
+def avant(a, b):
+    return len(a) < len(b) or (len(a) == len(b) and a < b)
+
+def tri(T, n):
+    for i in range(n - 1):
+        pm = i
+        for j in range(i + 1, n):
+            if avant(T[j], T[pm]):
+                pm = j
+        if pm != i:
+            aux = T[i]
+            T[i] = T[pm]
+            T[pm] = aux
+~~~
+#ex 3 10
+1) S = 9 + 21 + 8 + 9 + 1 + 18 + 1 + 12 + 8 + 12 + 1 + 0 = 100, donc la clé est (10 - 0) MOD 10 = **0**. || S = 9 + 21 + 8 + 9 + 1 + 18 + 1 + 12 + 8 + 12 + 1 + 0 = 100, so the check digit is (10 - 0) MOD 10 = **0**.
+2) Fonction Valide : || Valide function:
+~~~algo
+Fonction Valide(ch : Chaîne) : Booléen
+Début
+  Si (Long(ch) != 13) OU NON(Estnum(ch)) Alors
+    Retourner Faux
+  Fin Si
+  s <- 0
+  Pour i de 0 à 11 Faire
+    Si i MOD 2 = 0 Alors
+      s <- s + Valeur(ch[i])
+    Sinon
+      s <- s + 3 * Valeur(ch[i])
+    Fin Si
+  Fin Pour
+  Retourner Valeur(ch[12]) = (10 - s MOD 10) MOD 10
+Fin
+---
+=TDOL
+s, i|Entier
+~~~
+3) Tri par insertion. Les deux tableaux sont décalés **ensemble** : || Insertion sort. Both arrays are shifted **together**:
+~~~algo
+Procédure Trier(@ ISBN, TITRE : Tab, n : Entier)
+Début
+  Pour i de 1 à n - 1 Faire
+    x <- TITRE[i]
+    y <- ISBN[i]
+    j <- i
+    Tant que (j > 0) ET (TITRE[j - 1] > x) Faire
+      TITRE[j] <- TITRE[j - 1]
+      ISBN[j] <- ISBN[j - 1]
+      j <- j - 1
+    Fin Tant que
+    TITRE[j] <- x
+    ISBN[j] <- y
+  Fin Pour
+Fin
+---
+=TDOL
+i, j|Entier
+x, y|Chaîne
+~~~
+4) Recherche : || Search:
+~~~algo
+Fonction Chercher(TITRE : Tab, n : Entier, x : Chaîne) : Entier
+Début
+  g <- 0
+  d <- n - 1
+  Tant que g <= d Faire
+    m <- (g + d) DIV 2
+    Si TITRE[m] = x Alors
+      Retourner m
+    Sinon Si TITRE[m] < x Alors
+      g <- m + 1
+    Sinon
+      d <- m - 1
+    Fin Si
+  Fin Tant que
+  Retourner -1
+Fin
+---
+=TDOL
+g, d, m|Entier
+~~~
+5) Programme principal : || Main program:
+~~~algo
+Algorithme Catalogue
+Début
+  Saisir(n)
+  Remplir(ISBN, TITRE, n)
+  Trier(ISBN, TITRE, n)
+  Lire(x)
+  k <- Chercher(TITRE, n, x)
+  Si k = -1 Alors
+    Écrire("Introuvable")
+  Sinon
+    Écrire(ISBN[k])
+  Fin Si
+Fin
+---
+=TDNT
+Tab = Tableau de 100 chaînes
+=TDOG
+n, k|Entier
+ISBN, TITRE|Tab
+x|Chaîne
+Saisir, Remplir, Trier|Procédure
+Chercher|Fonction
+~~~
+~~~py
+%in 3|9780123456786|Python|9783161484101|9783161484100|Algorithmes|9780306406157|Web|Web
+%out 9780306406157
+%test print(valide("9783161484100"), valide("9780123456787"), chercher(TITRE, n, "Java"), TITRE[0], ISBN[0])
+%out True False -1 Algorithmes 9783161484100
+from numpy import array
+
+def saisir():
+    while True:
+        n = int(input("n (2..100) : "))
+        if 2 <= n <= 100:
+            return n
+
+def valide(ch):
+    if len(ch) != 13 or not ch.isdecimal():
+        return False
+    s = 0
+    for i in range(12):
+        if i % 2 == 0:
+            s = s + int(ch[i])
+        else:
+            s = s + 3 * int(ch[i])
+    return int(ch[12]) == (10 - s % 10) % 10
+
+def remplir(ISBN, TITRE, n):
+    for i in range(n):
+        while True:
+            ISBN[i] = input("ISBN : ")
+            if valide(ISBN[i]):
+                break
+        while True:
+            TITRE[i] = input("Titre : ")
+            if TITRE[i] != "":
+                break
+
+def trier(ISBN, TITRE, n):
+    for i in range(1, n):
+        x = TITRE[i]
+        y = ISBN[i]
+        j = i
+        while j > 0 and TITRE[j - 1] > x:
+            TITRE[j] = TITRE[j - 1]
+            ISBN[j] = ISBN[j - 1]
+            j = j - 1
+        TITRE[j] = x
+        ISBN[j] = y
+
+def chercher(TITRE, n, x):
+    g = 0
+    d = n - 1
+    while g <= d:
+        m = (g + d) // 2
+        if TITRE[m] == x:
+            return m
+        elif TITRE[m] < x:
+            g = m + 1
+        else:
+            d = m - 1
+    return -1
+
+n = saisir()
+ISBN = array([str] * n)
+TITRE = array([str] * n)
+remplir(ISBN, TITRE, n)
+trier(ISBN, TITRE, n)
+x = input("Titre cherché : ")
+k = chercher(TITRE, n, x)
+if k == -1:
+    print("Introuvable")
+else:
+    print(ISBN[k])
+~~~

@@ -1,0 +1,696 @@
+@id 4si-sti-dc1
+@kind exam
+@no DC1
+@term 1
+@min 60
+@title Devoir de contrôle n°1 : STI || Test 1: STI
+@sum Expressions, modification de la page, contrôle d'un formulaire avec une date. || Expressions, updating the page, checking a form with a date.
+#ex 1 4
+Compléter le tableau. || Complete the table.
+~~~table
+Expression JavaScript|Valeur || JavaScript expression|Value
+`"3" + 4 * 2`|
+`"9" - 4`|
+`Math.floor(17 / 5)`|
+`Math.round(2.5) + Math.sqrt(49)`|
+`"Kairouan".substring(4).toUpperCase()`|
+`"a@b.tn".indexOf("@") > 0`|
+`isNaN("")`|
+`new Date("2026-03-15").getMonth()`|
+~~~
+#ex 2 6 : Lire la suite || Read more
+Une page contient un paragraphe `texte`, caché au départ, un bouton `b` qui affiche « Lire la suite » et un paragraphe `compte`. || A page contains a paragraph `texte`, hidden at first, a button `b` labelled "Lire la suite" and a paragraph `compte`.
+~~~html
+<button id="b" onclick="basculer()">Lire la suite</button>
+<p id="texte" style="display: none">Tozeur compte des milliers de palmiers.</p>
+<p id="compte"></p>
+~~~
+1) Écrire `basculer()` : un clic affiche le paragraphe et le bouton devient « Réduire » ; le clic suivant fait l'inverse. (3 pts) || Write `basculer()`: a click shows the paragraph and the button becomes "Réduire"; the next click does the reverse. (3 marks)
+..8
+2) Écrire `mots()`, appelée au chargement de la page, qui affiche dans `compte` le nombre de mots du paragraphe `texte`. Les mots sont séparés par un seul espace. (2,5 pts) || Write `mots()`, called when the page loads, which displays in `compte` the number of words in the paragraph `texte`. Words are separated by a single space. (2.5 marks)
+..8
+3) Comment appeler `mots()` au chargement ? (0,5 pt) || How is `mots()` called on loading? (0.5 mark)
+..1
+#ex 3 10 : Club de plongée || Diving club
+Le formulaire d'inscription d'un club contient : || A club's registration form contains:
+~~~table
+Élément|id ou name|Contrainte || Element|id or name|Constraint
+Nom complet|id `nom`|lettres et espaces, au moins deux mots || Full name|id `nom`|letters and spaces, at least two words
+Licence|id `lic`|deux lettres majuscules, un tiret, trois chiffres : `TN-204` || Licence|id `lic`|two capital letters, a hyphen, three digits: `TN-204`
+Date de naissance|id `nais`|le plongeur a au moins 14 ans **aujourd'hui** || Date of birth|id `nais`|the diver is at least 14 **today**
+Niveau (4 boutons radio)|name `niv`|un bouton est coché || Level (4 radio buttons)|name `niv`|one button is selected
+~~~
+1) Écrire la fonction `licence(ch)` qui rend `true` si la licence est correcte. (2,5 pts) || Write the function `licence(ch)` that returns `true` if the licence is correct. (2.5 marks)
+2) Écrire la fonction `age(d)` qui rend l'âge, en années entières, d'une personne née à la date d. (3 pts) || Write the function `age(d)` that returns the age, in whole years, of a person born on date d. (3 marks)
+3) Écrire la fonction `verif()`. On dispose de la fonction `alpha(ch)` du cours, qui rend `true` si ch contient seulement des lettres et des espaces. (4,5 pts) || Write the function `verif()`. The function `alpha(ch)` from the course is available; it returns `true` if ch contains only letters and spaces. (4.5 marks)
+..24
+@corr
+#ex 1 4
+~~~table
+Expression JavaScript|Valeur || JavaScript expression|Value
+`"3" + 4 * 2`|"38"
+`"9" - 4`|5
+`Math.floor(17 / 5)`|3
+`Math.round(2.5) + Math.sqrt(49)`|10
+`"Kairouan".substring(4).toUpperCase()`|"OUAN"
+`"a@b.tn".indexOf("@") > 0`|true
+`isNaN("")`|false
+`new Date("2026-03-15").getMonth()`|2
+~~~
+Les mois sont numérotés de 0 à 11 : mars porte le numéro 2. || Months are numbered from 0 to 11: March is number 2.
+#ex 2 6
+~~~js
+%test console.log(["3" + 4 * 2, "9" - 4, Math.floor(17 / 5), Math.round(2.5) + Math.sqrt(49), "Kairouan".substring(4).toUpperCase(), "a@b.tn".indexOf("@") > 0, isNaN(""), new Date("2026-03-15").getMonth()].join());
+%test E("b", {innerHTML: "Lire la suite"}); E("texte", {innerHTML: "Tozeur compte des milliers de palmiers.", style: {display: "none"}}); E("compte");
+%test basculer(); console.log(els.texte.style.display, els.b.innerHTML); basculer(); console.log(els.texte.style.display, els.b.innerHTML); mots(); console.log(els.compte.innerHTML);
+%out 38,5,3,10,OUAN,true,false,2|block Réduire|none Lire la suite|6 mots
+function basculer() {
+  let p = document.getElementById("texte");
+  let b = document.getElementById("b");
+  if (p.style.display == "none") {
+    p.style.display = "block";
+    b.innerHTML = "Réduire";
+  } else {
+    p.style.display = "none";
+    b.innerHTML = "Lire la suite";
+  }
+}
+
+function mots() {
+  let ch = document.getElementById("texte").innerHTML;
+  let nb = 1;
+  for (let i = 0; i < ch.length; i++) {
+    if (ch.charAt(i) == " ") {
+      nb++;
+    }
+  }
+  document.getElementById("compte").innerHTML = nb + " mots";
+}
+~~~
+3) Avec `<body onload="mots()">`. || With `<body onload="mots()">`.
+#ex 3 10
+~~~js
+%test function alpha(ch) { return /^[a-z ]+$/i.test(ch); }
+%test console.log([licence("TN-204"), licence("TN-20"), licence("tN-204"), licence("TN2204"), licence("TN-2a4"), licence("")].join());
+%test const y = new Date().getFullYear(), m = new Date().getMonth(), j = new Date().getDate(); console.log(age(new Date(y - 14, m, j)) == 14, age(new Date(y - 14, m, j + 1)) == 13, age(new Date(y - 20, 0, 1)) == 20);
+%test E("nom", {value: "Amira Ben Ali"}); E("lic", {value: "TN-204"}); E("nais", {value: "2000-05-01"}); const r = E("n1", {name: "niv"}); E("n2", {name: "niv"});
+%test console.log(verif()); r.checked = true; console.log("fin", verif()); els.nom.value = "Amira"; console.log(verif()); els.nom.value = "Amira Ali"; els.nais.value = ""; console.log(verif());
+%out true,false,false,false,false,false|true true true|ALERT Choisir un niveau|fin true|ALERT Le nom complet|ALERT Il faut avoir au moins 14 ans
+function licence(ch) {
+  if (ch.length != 6 || ch.charAt(2) != "-") {
+    return false;
+  }
+  for (let i = 0; i < 2; i++) {
+    if (ch.charAt(i) < "A" || ch.charAt(i) > "Z") {
+      return false;
+    }
+  }
+  for (let i = 3; i < 6; i++) {
+    if (ch.charAt(i) < "0" || ch.charAt(i) > "9") {
+      return false;
+    }
+  }
+  return true;
+}
+
+function age(d) {
+  let auj = new Date();
+  let a = auj.getFullYear() - d.getFullYear();
+  if (auj.getMonth() < d.getMonth() ||
+      (auj.getMonth() == d.getMonth() && auj.getDate() < d.getDate())) {
+    a = a - 1;                      // l'anniversaire n'est pas encore passé
+  }
+  return a;
+}
+
+function verif() {
+  let nom = document.getElementById("nom").value;
+  let p = nom.indexOf(" ");
+  if (!alpha(nom) || p < 1 || p == nom.length - 1) {
+    alert("Le nom complet contient au moins deux mots");
+    return false;
+  }
+  if (!licence(document.getElementById("lic").value)) {
+    alert("Licence incorrecte, exemple : TN-204");
+    return false;
+  }
+  let nais = document.getElementById("nais").value;
+  if (nais == "" || age(new Date(nais)) < 14) {
+    alert("Il faut avoir au moins 14 ans");
+    return false;
+  }
+  let niv = document.getElementsByName("niv");
+  let choisi = false;
+  for (let i = 0; i < niv.length; i++) {
+    if (niv[i].checked) {
+      choisi = true;
+    }
+  }
+  if (!choisi) {
+    alert("Choisir un niveau");
+    return false;
+  }
+  return true;
+}
+~~~
+La simple différence des années ne suffit pas : une personne née en décembre 2012 n'a pas encore 14 ans en mars 2026. || The difference between the years is not enough: a person born in December 2012 is not yet 14 in March 2026.
+
+@id 4si-sti-dc2
+@kind exam
+@no DC2
+@term 2
+@min 60
+@title Devoir de contrôle n°2 : STI || Test 2: STI
+@sum Regroupements, sous-requêtes et contraintes sur une base de location. || Grouping, subqueries and constraints on a car-rental database.
+Une agence loue des voitures : || An agency rents out cars:
+~~~db
+VOITURE (**mat**, marque, modele, prixJour, km)
+CLIENT (**cin**, nomC, ville)
+LOCATION (**mat#, dateD**, cin#, nbJours)
+~~~
+#ex 1 5
+La table LOCATION contient : || The LOCATION table contains:
+~~~table
+mat|dateD|cin|nbJours
+A1|2026-03-01|111|3
+A1|2026-03-10|222|5
+B2|2026-03-02|111|2
+B2|2026-04-01|333|10
+C3|2026-04-05|111|1
+~~~
+Donner le résultat de chaque requête. || Give the result of each query.
+~~~sql
+-- a
+SELECT COUNT(DISTINCT cin) FROM LOCATION WHERE MONTH(dateD) = 3;
+-- b
+SELECT mat, SUM(nbJours) AS total FROM LOCATION GROUP BY mat ORDER BY total DESC;
+-- c
+SELECT cin FROM LOCATION GROUP BY cin HAVING COUNT(*) > 1;
+-- d
+SELECT mat FROM LOCATION WHERE nbJours > (SELECT AVG(nbJours) FROM LOCATION);
+~~~
+..8
+#ex 2 11 : Requêtes || Queries
+Écrire les requêtes qui permettent d'afficher : || Write the queries that display:
+1) les marques, sans répétition, par ordre alphabétique ; (1 pt) || the makes, without repetition, alphabetically; (1 mark)
+2) le nom des clients de Bizerte qui ont loué une voiture de marque Kia ; (2 pts) || the names of clients from Bizerte who rented a Kia; (2 marks)
+3) pour chaque location, le nom du client, le modèle, le montant à payer et la date de retour prévue ; (2 pts) || for each rental, the client's name, the model, the amount to pay and the planned return date; (2 marks)
+4) le chiffre d'affaires de chaque voiture en 2026, pour celles qui ont rapporté plus de 1000 DT ; (2,5 pts) || each car's revenue in 2026, for cars that earned more than 1000 DT; (2.5 marks)
+5) les voitures jamais louées ; (1,5 pt) || cars that were never rented; (1.5 marks)
+6) le nom du ou des clients qui ont fait la location la plus longue. (2 pts) || the name of the client or clients with the longest rental. (2 marks)
+..18
+#ex 3 4 : Structure
+Écrire les commandes qui permettent de : || Write the commands that:
+1) interdire un nombre de jours négatif ou nul ; (1 pt) || forbid a number of days that is negative or zero; (1 mark)
+2) ajouter à VOITURE une colonne etat, qui vaut « disponible » par défaut ; (1 pt) || add to VOITURE a column etat, "disponible" by default; (1 mark)
+3) mettre à « révision » l'état des voitures de plus de 150000 km ; (1 pt) || set to "révision" the state of cars with more than 150000 km; (1 mark)
+4) supprimer les clients qui n'ont aucune location. (1 pt) || delete clients who have no rental. (1 mark)
+..8
+@corr
+#ex 1 5
+a) **2** (clients 111 et 222). || **2** (clients 111 and 222).
+b) B2 : 12 ; A1 : 8 ; C3 : 1. || B2: 12; A1: 8; C3: 1.
+c) **111**, le seul client avec plusieurs lignes. || **111**, the only client with several rows.
+d) La moyenne est 21 / 5 = 4,2. On garde **A1** (5 jours) et **B2** (10 jours). || The average is 21 / 5 = 4.2. Keep **A1** (5 days) and **B2** (10 days).
+#ex 2 11
+~~~sql
+%db create table VOITURE(mat primary key, marque, modele, prixJour, km); create table CLIENT(cin primary key, nomC, ville); create table LOCATION(mat, dateD, cin, nbJours);
+%db insert into VOITURE values('A1','Kia','Rio',150,90000),('B2','Fiat','Tipo',90,160000),('C3','Kia','Picanto',80,20000),('D4','Audi','A3',300,10); insert into CLIENT values('111','Sami','Bizerte'),('222','Ines','Bizerte'),('333','Omar','Sfax'),('444','Nour','Sfax');
+%db insert into LOCATION values('A1','2026-03-01','111',3),('A1','2026-03-10','222',5),('B2','2026-03-02','111',2),('B2','2026-04-01','333',10),('C3','2026-04-05','111',1);
+%out Audi|Fiat|Sami|Ines|A1,1200|B2,1080|D4,Audi,A3,300,10|Omar
+-- 1
+SELECT DISTINCT marque FROM VOITURE ORDER BY marque;
+-- 2
+SELECT DISTINCT C.nomC
+FROM CLIENT C, LOCATION L, VOITURE V
+WHERE C.cin = L.cin AND L.mat = V.mat
+  AND C.ville = 'Bizerte' AND V.marque = 'Kia';
+-- 3
+SELECT C.nomC, V.modele, L.nbJours * V.prixJour AS montant,
+       DATE_ADD(L.dateD, INTERVAL L.nbJours DAY) AS retour
+FROM CLIENT C, LOCATION L, VOITURE V
+WHERE C.cin = L.cin AND L.mat = V.mat;
+-- 4
+SELECT V.mat, SUM(L.nbJours * V.prixJour) AS ca
+FROM VOITURE V, LOCATION L
+WHERE V.mat = L.mat AND YEAR(L.dateD) = 2026
+GROUP BY V.mat
+HAVING SUM(L.nbJours * V.prixJour) > 1000;
+-- 5
+SELECT * FROM VOITURE
+WHERE mat NOT IN (SELECT mat FROM LOCATION);
+-- 6
+SELECT DISTINCT C.nomC
+FROM CLIENT C, LOCATION L
+WHERE C.cin = L.cin
+  AND L.nbJours = (SELECT MAX(nbJours) FROM LOCATION);
+~~~
+Pour la question 3, `L.dateD + INTERVAL L.nbJours DAY` est aussi accepté. || For question 3, `L.dateD + INTERVAL L.nbJours DAY` is also accepted.
+#ex 3 4
+~~~sql
+%db create table VOITURE(mat primary key, marque, modele, prixJour, km); create table CLIENT(cin primary key, nomC, ville); create table LOCATION(mat, dateD, cin, nbJours); insert into VOITURE values('B2','Fiat','Tipo',90,160000);
+%out SKIPPED ALTER TABLE LOCATION
+-- 1
+ALTER TABLE LOCATION ADD CONSTRAINT ck_jours CHECK (nbJours > 0);
+-- 2
+ALTER TABLE VOITURE ADD COLUMN etat VARCHAR(20) DEFAULT 'disponible';
+-- 3
+UPDATE VOITURE SET etat = 'révision' WHERE km > 150000;
+-- 4
+DELETE FROM CLIENT WHERE cin NOT IN (SELECT cin FROM LOCATION);
+~~~
+
+@id 4si-sti-ds2
+@kind exam
+@no DS2
+@term 2
+@min 120
+@title Devoir de synthèse n°2 : STI || End-of-term exam 2: STI
+@sum Notions de PHP, requêtes SQL et application de don de sang. || PHP basics, SQL queries and a blood-donation application.
+#ex 1 4
+Cocher la bonne réponse. || Tick the correct answer.
+1) `echo 'Total : $t';` avec `$t = 5` affiche : || `echo 'Total : $t';` with `$t = 5` displays:
+[ ] Total : 5
+[ ] Total : $t
+[ ] une erreur || an error
+2) Un formulaire envoie `<input type="text" id="a" name="b">` en post. On lit la saisie avec : || A form sends `<input type="text" id="a" name="b">` by post. Read the input with:
+[ ] `$_POST["a"]`
+[ ] `$_POST["b"]`
+[ ] `$_GET["b"]`
+3) `mysqli_fetch_array($res)` rend, quand il n'y a plus de ligne : || When there are no more rows, `mysqli_fetch_array($res)` returns:
+[ ] une valeur considérée comme fausse || a value treated as false
+[ ] la première ligne || the first row
+[ ] un tableau de zéros || an array of zeros
+4) Le visiteur qui affiche le code source de `page.php` dans son navigateur voit : || A visitor who views the source of `page.php` in a browser sees:
+[ ] le code PHP || the PHP code
+[ ] le HTML produit par le PHP || the HTML produced by the PHP
+[ ] une page vide || an empty page
+~~~db
+DONNEUR (**cin**, nomD, groupe, dateNais, tel)
+CENTRE (**idC**, nomC, ville)
+DON (**cin#, dateDon**, idC#, volume)
+~~~
+Cette base, nommée `sang`, sert aux deux exercices suivants. Le volume est en millilitres. || This database, named `sang`, is used in the next two exercises. The volume is in millilitres.
+#ex 2 6 : SQL
+Écrire les requêtes qui permettent d'afficher : || Write the queries that display:
+1) le nom et le téléphone des donneurs du groupe O- ; (1 pt) || the name and phone number of donors in group O-; (1 mark)
+2) le volume total recueilli par groupe sanguin ; (1,5 pt) || the total volume collected per blood group; (1.5 marks)
+3) les centres qui ont reçu plus de 100 dons en 2026 ; (2 pts) || the centres that received more than 100 donations in 2026; (2 marks)
+4) les donneurs dont le dernier don date de plus de 90 jours. (1,5 pt) || donors whose last donation was more than 90 days ago. (1.5 marks)
+..12
+#ex 3 10 : Enregistrer un don || Recording a donation
+1) Le formulaire de `don.html` contient un champ `cin`, une liste `centre` et un champ `volume`. Écrire la fonction JavaScript `verif()` : la CIN compte 8 chiffres et le volume est compris entre 200 et 500. (2,5 pts) || The form in `don.html` contains a field `cin`, a list `centre` and a field `volume`. Write the JavaScript function `verif()`: the ID number has 8 digits and the volume is from 200 to 500. (2.5 marks)
+2) `don.php` reçoit ce formulaire en post : || `don.php` receives this form by post:
+- si la CIN n'existe pas dans DONNEUR, elle affiche « Donneur inconnu » ; || if the ID number is not in DONNEUR, it displays "Donneur inconnu";
+- si le dernier don date de moins de 90 jours, elle affiche « Trop tôt » ; || if the last donation was less than 90 days ago, it displays "Trop tôt";
+- sinon, elle ajoute le don à la date du jour et affiche « Merci » suivi du nom. || otherwise it adds the donation with today's date and displays "Merci" followed by the name.
+Écrire cette page. (4,5 pts) || Write this page. (4.5 marks)
+3) `liste.php` reçoit `groupe` par la méthode get et affiche dans un tableau HTML le nom et le téléphone des donneurs de ce groupe, ou « Aucun donneur ». (3 pts) || `liste.php` receives `groupe` by the get method and displays in an HTML table the name and phone number of donors in that group, or "Aucun donneur". (3 marks)
+..26
+@corr
+#ex 1 4
+1) **Total : $t** : entre apostrophes, la variable n'est pas remplacée. || **Total : $t**: in single quotes the variable is not replaced.
+2) **`$_POST["b"]`** : la clé est l'attribut `name`. || **`$_POST["b"]`**: the key is the `name` attribute.
+3) **Une valeur considérée comme fausse**, ce qui arrête la boucle `while`. || **A value treated as false**, which ends the `while` loop.
+4) **Le HTML produit** : le PHP est exécuté sur le serveur. || **The HTML produced**: PHP runs on the server.
+#ex 2 6
+~~~sql
+%db create table DONNEUR(cin primary key, nomD, groupe, dateNais, tel); create table CENTRE(idC, nomC, ville); create table DON(cin, dateDon, idC, volume);
+%db insert into DONNEUR values('1','Ali','O-','1990-01-01','20'),('2','Mia','A+','1990-01-01','21'); insert into CENTRE values(1,'Nord','Tunis'),(2,'Sud','Gabès'); insert into DON values('1','2026-12-01',1,400),('2','2026-03-01',1,300),('2','2026-05-01',1,350);
+%db with recursive n(i) as (select 1 union all select i+1 from n where i<100) insert into DON select 'x'||i, '2026-01-01', 1, 0 from n;
+%out Ali,20|A+,650|O-,400|1,Nord,103|2,Mia
+-- 1
+SELECT nomD, tel FROM DONNEUR WHERE groupe = 'O-';
+-- 2
+SELECT D.groupe, SUM(N.volume) AS total
+FROM DONNEUR D, DON N
+WHERE D.cin = N.cin
+GROUP BY D.groupe;
+-- 3
+SELECT C.idC, C.nomC, COUNT(*) AS nb
+FROM CENTRE C, DON N
+WHERE C.idC = N.idC AND YEAR(N.dateDon) = 2026
+GROUP BY C.idC, C.nomC
+HAVING COUNT(*) > 100;
+-- 4
+SELECT D.cin, D.nomD
+FROM DONNEUR D, DON N
+WHERE D.cin = N.cin
+GROUP BY D.cin, D.nomD
+HAVING DATEDIFF(CURDATE(), MAX(N.dateDon)) > 90;
+~~~
+#ex 3 10
+1) `verif()` :
+~~~js
+%test E("cin", {value: "01234567"}); E("volume", {value: "450"}); console.log("a", verif()); els.cin.value = "0123456a"; console.log(verif()); els.cin.value = "01234567"; els.volume.value = "600"; console.log(verif()); els.volume.value = ""; console.log("b", verif());
+%out a true|ALERT La CIN doit contenir 8 chiffres|ALERT Le volume est compris entre 200 et 500|b false
+function verif() {
+  let cin = document.getElementById("cin").value;
+  let v = Number(document.getElementById("volume").value);
+  let ok = cin.length == 8;
+  for (let i = 0; i < cin.length; i++) {
+    if (cin.charAt(i) < "0" || cin.charAt(i) > "9") {
+      ok = false;
+    }
+  }
+  if (!ok) {
+    alert("La CIN doit contenir 8 chiffres");
+    return false;
+  }
+  if (isNaN(v) || v < 200 || v > 500) {
+    alert("Le volume est compris entre 200 et 500");
+    return false;
+  }
+  return true;
+}
+~~~
+2) `don.php`. La requête du dernier don compte les dons **trop récents** : s'il y en a un, c'est trop tôt. || `don.php`. The second query looks for donations that are **too recent**: if there is one, it is too early.
+~~~php
+%db create table DONNEUR(cin primary key, nomD, groupe, dateNais, tel); create table DON(cin, dateDon, idC, volume); insert into DONNEUR values('11111111','Ali','O-','1990-01-01','20'),('22222222','Mia','A+','1990-01-01','21'); insert into DON values('22222222','2026-12-01',1,400),('11111111','2026-01-01',1,400);
+%test $_POST = ["cin" => "99999999", "centre" => 1, "volume" => 300]; ==> Donneur inconnu
+%test $_POST = ["cin" => "22222222", "centre" => 1, "volume" => 300]; ==> Trop tôt
+%test $_POST = ["cin" => "11111111", "centre" => 1, "volume" => 300]; ==> Merci Ali
+%test $_POST = ["cin" => "11111111", "centre" => 1, "volume" => 300]; ==> Trop tôt
+<?php
+$cnx = mysqli_connect("localhost", "root", "", "sang") or die("Connexion impossible");
+$cin = $_POST["cin"];
+$idC = $_POST["centre"];
+$vol = $_POST["volume"];
+
+$res = mysqli_query($cnx, "SELECT nomD FROM DONNEUR WHERE cin = '$cin'");
+if (mysqli_num_rows($res) == 0) {
+    echo "Donneur inconnu";
+} else {
+    $t = mysqli_fetch_array($res);
+    $res2 = mysqli_query($cnx, "SELECT * FROM DON WHERE cin = '$cin' AND DATEDIFF(CURDATE(), dateDon) < 90");
+    if (mysqli_num_rows($res2) > 0) {
+        echo "Trop tôt";
+    } else {
+        mysqli_query($cnx, "INSERT INTO DON (cin, dateDon, idC, volume) VALUES ('$cin', CURDATE(), $idC, $vol)");
+        if (mysqli_affected_rows($cnx) > 0) {
+            echo "Merci " . $t["nomD"];
+        } else {
+            echo "Échec de l'enregistrement";
+        }
+    }
+}
+mysqli_close($cnx);
+?>
+~~~
+3) `liste.php` :
+~~~php
+%db create table DONNEUR(cin primary key, nomD, groupe, dateNais, tel); insert into DONNEUR values('1','Ali','O-','1990-01-01','20');
+%test $_GET = ["groupe" => "O-"]; ==> <td>Ali</td><td>20</td>
+%test $_GET = ["groupe" => "B+"]; ==> Aucun donneur
+<?php
+$cnx = mysqli_connect("localhost", "root", "", "sang") or die("Connexion impossible");
+$g = $_GET["groupe"];
+$res = mysqli_query($cnx, "SELECT nomD, tel FROM DONNEUR WHERE groupe = '$g' ORDER BY nomD");
+if (mysqli_num_rows($res) == 0) {
+    echo "Aucun donneur";
+} else {
+    echo "<table border='1'><tr><th>Nom</th><th>Téléphone</th></tr>";
+    while ($t = mysqli_fetch_array($res)) {
+        echo "<tr><td>" . $t["nomD"] . "</td><td>" . $t["tel"] . "</td></tr>";
+    }
+    echo "</table>";
+}
+mysqli_close($cnx);
+?>
+~~~
+**Barème de la question 2** : connexion et récupération 1, donneur inconnu 1, délai de 90 jours 1, ajout et message 1,5. || **Marks for question 2**: connection and form data 1, unknown donor 1, 90-day rule 1, insertion and message 1.5.
+
+@id 4si-sti-dc3
+@kind exam
+@no DC3
+@term 3
+@min 60
+@title Devoir de contrôle n°3 : STI || Test 3: STI
+@sum Script PHP à compléter, puis application de vote en ligne. || A PHP script to complete, then an online voting application.
+#ex 1 6
+Le script suivant affiche les livres d'un auteur, reçu en post dans `auteur`, puis leur nombre. Compléter les pointillés. || The script below displays the books by an author, received by post in `auteur`, then how many there are. Fill in the dotted parts.
+~~~text
+<?php
+$cnx = .......................("localhost", "root", "", "biblio") or die("Erreur");
+$a = ..............................;
+$req = "SELECT titre, annee FROM LIVRE WHERE auteur = ..................";
+$res = .......................(........, ........);
+while (.......................................................) {
+    echo "<p>" . ................... . " (" . $t["annee"] . ")</p>";
+}
+echo "Nombre : " . .......................................;
+mysqli_close(........);
+?>
+~~~
+#ex 2 14 : Vote en ligne || Online voting
+Les élèves d'un lycée choisissent la destination de leur voyage. Chaque élève vote **une seule fois**. La base `voyage` contient : || The students of a school choose their trip destination. Each student votes **only once**. The database `voyage` contains:
+~~~db
+DESTINATION (**idD**, nomD, prix)
+ELEVE (**num**, nomE, code)
+VOTE (**num#**, idD#, dateV)
+~~~
+1) Pourquoi num suffit-il comme clé primaire de VOTE ? (1 pt) || Why is num enough as the primary key of VOTE? (1 mark)
+..2
+2) `vote.php` affiche un formulaire avec le numéro de l'élève, son code secret et **un bouton radio par destination**, lu dans la base. Écrire la partie PHP qui produit les boutons radio (nom affiché, idD comme valeur). (3,5 pts) || `vote.php` displays a form with the student's number, secret code and **one radio button per destination**, read from the database. Write the PHP part that produces the radio buttons (name displayed, idD as the value). (3.5 marks)
+3) `valider.php` reçoit `num`, `code` et `dest` en post. Elle affiche « Élève ou code incorrect », « Vous avez déjà voté », ou enregistre le vote et affiche « Vote enregistré ». Écrire cette page. (5 pts) || `valider.php` receives `num`, `code` and `dest` by post. It displays "Élève ou code incorrect" or "Vous avez déjà voté", or records the vote and displays "Vote enregistré". Write this page. (5 marks)
+4) `resultats.php` affiche un tableau : destination, nombre de voix, de la plus choisie à la moins choisie. Les destinations sans voix ne sont pas demandées. (3,5 pts) || `resultats.php` displays a table: destination, number of votes, from most to least chosen. Destinations with no votes are not required. (3.5 marks)
+5) Dans `valider.php`, que risque-t-on en collant la saisie dans la requête ? Citer une solution. (1 pt) || In `valider.php`, what is the risk of pasting the input into the query? Name a solution. (1 mark)
+..28
+@corr
+#ex 1 6
+~~~php
+%db create table LIVRE(titre, annee, auteur); insert into LIVRE values('Le Pain',1990,'Chebbi'),('Le Sel',1995,'Chebbi'),('X',1,'Y');
+%test $_POST = ["auteur" => "Chebbi"]; ==> <p>Le Pain (1990)</p>|<p>Le Sel (1995)</p>|Nombre : 2
+<?php
+$cnx = mysqli_connect("localhost", "root", "", "biblio") or die("Erreur");
+$a = $_POST["auteur"];
+$req = "SELECT titre, annee FROM LIVRE WHERE auteur = '$a'";
+$res = mysqli_query($cnx, $req);
+while ($t = mysqli_fetch_array($res)) {
+    echo "<p>" . $t["titre"] . " (" . $t["annee"] . ")</p>";
+}
+echo "Nombre : " . mysqli_num_rows($res);
+mysqli_close($cnx);
+?>
+~~~
+#ex 2 14
+1) Un élève apparaît au plus une fois dans VOTE : son numéro identifie donc la ligne. La clé empêche aussi un second vote. || A student appears at most once in VOTE, so the number identifies the row. The key also prevents a second vote.
+2) `vote.php` :
+~~~php
+%db create table DESTINATION(idD integer primary key, nomD, prix); insert into DESTINATION values(1,'Tozeur',120),(2,'Djerba',150);
+%test  ==> <input type='radio' name='dest' value='1'> Tozeur|value='2'> Djerba
+<form action="valider.php" method="post">
+  Numéro : <input type="text" name="num" id="num"><br>
+  Code : <input type="password" name="code" id="code"><br>
+<?php
+$cnx = mysqli_connect("localhost", "root", "", "voyage") or die("Connexion impossible");
+$res = mysqli_query($cnx, "SELECT idD, nomD FROM DESTINATION");
+while ($t = mysqli_fetch_array($res)) {
+    echo "<input type='radio' name='dest' value='" . $t["idD"] . "'> " . $t["nomD"] . "<br>";
+}
+mysqli_close($cnx);
+?>
+  <input type="submit" value="Voter">
+</form>
+~~~
+3) `valider.php` :
+~~~php
+%db create table ELEVE(num integer primary key, nomE, code); create table VOTE(num integer primary key, idD, dateV); insert into ELEVE values(7,'Rim','abc');
+%test $_POST = ["num" => "7", "code" => "xyz", "dest" => "1"]; ==> Élève ou code incorrect
+%test $_POST = ["num" => "7", "code" => "abc", "dest" => "1"]; ==> Vote enregistré
+%test $_POST = ["num" => "7", "code" => "abc", "dest" => "2"]; ==> Vous avez déjà voté
+<?php
+$cnx = mysqli_connect("localhost", "root", "", "voyage") or die("Connexion impossible");
+$num = $_POST["num"];
+$code = $_POST["code"];
+$dest = $_POST["dest"];
+
+$res = mysqli_query($cnx, "SELECT * FROM ELEVE WHERE num = '$num' AND code = '$code'");
+if (mysqli_num_rows($res) == 0) {
+    echo "Élève ou code incorrect";
+} else {
+    $res = mysqli_query($cnx, "SELECT * FROM VOTE WHERE num = '$num'");
+    if (mysqli_num_rows($res) > 0) {
+        echo "Vous avez déjà voté";
+    } else {
+        mysqli_query($cnx, "INSERT INTO VOTE (num, idD, dateV) VALUES ('$num', '$dest', CURDATE())");
+        if (mysqli_affected_rows($cnx) > 0) {
+            echo "Vote enregistré";
+        } else {
+            echo "Échec du vote";
+        }
+    }
+}
+mysqli_close($cnx);
+?>
+~~~
+4) `resultats.php` :
+~~~php
+%db create table DESTINATION(idD integer primary key, nomD, prix); create table VOTE(num integer primary key, idD, dateV); insert into DESTINATION values(1,'Tozeur',120),(2,'Djerba',150); insert into VOTE values(1,1,'2026-04-01'),(2,2,'2026-04-01'),(3,2,'2026-04-01');
+%test  ==> <tr><td>Djerba</td><td>2</td></tr><tr><td>Tozeur</td><td>1</td></tr>
+<?php
+$cnx = mysqli_connect("localhost", "root", "", "voyage") or die("Connexion impossible");
+$req = "SELECT D.nomD, COUNT(*) AS nb FROM DESTINATION D, VOTE V
+        WHERE D.idD = V.idD GROUP BY D.idD, D.nomD ORDER BY nb DESC";
+$res = mysqli_query($cnx, $req);
+echo "<table border='1'><tr><th>Destination</th><th>Voix</th></tr>";
+while ($t = mysqli_fetch_array($res)) {
+    echo "<tr><td>" . $t["nomD"] . "</td><td>" . $t["nb"] . "</td></tr>";
+}
+echo "</table>";
+mysqli_close($cnx);
+?>
+~~~
+5) Une **injection SQL** : en tapant `' OR '1'='1` comme code, on pourrait se faire passer pour un autre. Solution : une **requête préparée** (`mysqli_prepare`). || An **SQL injection**: typing `' OR '1'='1` as the code could let someone pass for another student. Solution: a **prepared statement** (`mysqli_prepare`).
+
+@id 4si-sti-ds3
+@kind exam
+@no DS3
+@term 3
+@min 180
+@title Devoir de synthèse n°3 : STI || End-of-term exam 3: STI
+@sum Révision de l'année : JavaScript, conception, SQL et application de covoiturage. || Year review: JavaScript, database design, SQL and a car-sharing application.
+#ex 1 4 : Mot mystère || Mystery word
+La page contient un champ `lettre`, un paragraphe `mot` et un bouton qui appelle `essai()`. Le mot à deviner est dans la variable globale `secret`, en majuscules, et le mot affiché dans la variable globale `vu`, formée au départ de tirets. || The page contains a field `lettre`, a paragraph `mot` and a button that calls `essai()`. The word to guess is in the global variable `secret`, in capitals, and the displayed word in the global variable `vu`, made of hyphens at first.
+~~~js
+let secret = "MATMATA";
+let vu = "-------";
+~~~
+1) Écrire `essai()` : elle remplace dans `vu` les tirets par la lettre proposée, à chaque place où elle se trouve dans `secret`, et affiche `vu`. **Exemple** : avec « t », on obtient `--T--T-`. Elle affiche « Gagné ! » quand le mot est complet. (3,5 pts) || Write `essai()`: in `vu`, it replaces the hyphens with the proposed letter wherever it appears in `secret`, and displays `vu`. **Example**: with "t" the result is `--T--T-`. It displays "Gagné !" when the word is complete. (3.5 marks)
+2) Pourquoi `vu` doit-elle être déclarée en dehors de la fonction ? (0,5 pt) || Why must `vu` be declared outside the function? (0.5 mark)
+..10
+#ex 2 7 : Base de covoiturage || Car-sharing database
+Un site met en relation des conducteurs et des passagers. Un **membre** (mail, nom, téléphone) publie des **trajets** (numéro automatique, ville de départ, ville d'arrivée, date, heure, nombre de places, prix). Un membre peut **réserver** une ou plusieurs places dans les trajets des autres. || A site connects drivers and passengers. A **member** (email, name, phone) publishes **trips** (automatic number, departure city, arrival city, date, time, number of seats, price). A member may **book** one or more seats in other people's trips.
+1) Donner le schéma textuel de la base. (1,5 pt) || Give the textual schema of the database. (1.5 marks)
+2) Écrire la commande qui crée la table des trajets. (1,5 pt) || Write the command that creates the trips table. (1.5 marks)
+3) Écrire les requêtes qui permettent d'afficher : || Write the queries that display:
+a) les trajets de Sfax à Tunis à partir d'aujourd'hui, du moins cher au plus cher ; (1 pt) || trips from Sfax to Tunis from today on, cheapest first; (1 mark)
+b) pour chaque trajet réservé, le nombre total de places réservées ; (1 pt) || for each booked trip, the total number of seats booked; (1 mark)
+c) le nom du ou des membres qui ont publié le plus de trajets. (2 pts) || the name of the member or members who published the most trips. (2 marks)
+..18
+#ex 3 9 : Les pages du site || The site's pages
+1) **recherche.php** reçoit `dep` et `arr` par get. Elle affiche dans un tableau la date, l'heure et le prix des trajets à venir, avec dans la dernière colonne un lien « Réserver » vers `reserver.php?num=…`. S'il n'y en a pas, elle affiche « Aucun trajet ». (4 pts) || **recherche.php** receives `dep` and `arr` by get. It displays in a table the date, time and price of upcoming trips, with a "Réserver" link to `reserver.php?num=…` in the last column. If there are none, it displays "Aucun trajet". (4 marks)
+2) **annuler.php** reçoit `mail` et `num` en post. Si la réservation existe, elle la supprime, rend les places au trajet et affiche « Réservation annulée » ; sinon, elle affiche « Réservation introuvable ». La colonne places de TRAJET contient le nombre de places **encore libres**. (5 pts) || **annuler.php** receives `mail` and `num` by post. If the booking exists, it deletes it, gives the seats back to the trip and displays "Réservation annulée"; otherwise it displays "Réservation introuvable". The places column of TRAJET holds the number of seats **still free**. (5 marks)
+..26
+@corr
+#ex 1 4
+~~~js
+%test E("lettre", {value: "t"}); E("mot"); essai(); console.log(els.mot.innerHTML); els.lettre.value = "z"; essai(); console.log(els.mot.innerHTML);
+%test els.lettre.value = "A"; essai(); console.log(els.mot.innerHTML); els.lettre.value = "m"; essai(); console.log(els.mot.innerHTML);
+%out --T--T-|-AT-ATA|MATMATA Gagné !
+let secret = "MATMATA";
+let vu = "-------";
+
+function essai() {
+  let c = document.getElementById("lettre").value.toUpperCase();
+  let r = "";
+  for (let i = 0; i < secret.length; i++) {
+    if (secret.charAt(i) == c) {
+      r = r + c;
+    } else {
+      r = r + vu.charAt(i);
+    }
+  }
+  vu = r;
+  if (vu == secret) {
+    document.getElementById("mot").innerHTML = vu + " Gagné !";
+  } else {
+    document.getElementById("mot").innerHTML = vu;
+  }
+}
+~~~
+2) Une variable locale serait recréée à chaque appel : les lettres déjà trouvées seraient perdues. || A local variable would be created again at each call: the letters already found would be lost.
+#ex 2 7
+1) Schéma : || Schema:
+- MEMBRE (**mail**, nom, tel)
+- TRAJET (**num**, dep, arr, dateT, heure, places, prix, mail#)
+- RESERVATION (**num#, mail#**, nb)
+2) et 3) || and 3)
+~~~sql
+%db create table MEMBRE(mail primary key, nom, tel);
+%out -
+CREATE TABLE TRAJET (
+  num INT AUTO_INCREMENT PRIMARY KEY,
+  dep VARCHAR(30) NOT NULL,
+  arr VARCHAR(30) NOT NULL,
+  dateT DATE,
+  heure TIME,
+  places INT CHECK (places >= 0),
+  prix DECIMAL(6,3) CHECK (prix > 0),
+  mail VARCHAR(50),
+  FOREIGN KEY (mail) REFERENCES MEMBRE(mail)
+);
+~~~
+~~~sql
+%db create table MEMBRE(mail primary key, nom, tel); create table TRAJET(num integer primary key, dep, arr, dateT, heure, places, prix, mail); create table RESERVATION(num, mail, nb);
+%db insert into MEMBRE values('a','Ali','1'),('b','Bilel','2'),('c','Chiraz','3'); insert into TRAJET values(1,'Sfax','Tunis','2027-01-02','08:00',3,25,'a'),(2,'Sfax','Tunis','2027-01-03','09:00',2,20,'b'),(3,'Sfax','Tunis','2026-01-01','09:00',2,10,'b'),(4,'Sousse','Tunis','2027-01-01','07:00',1,9,'a'); insert into RESERVATION values(1,'b',2),(1,'c',1);
+%out 2,Sfax,Tunis|1,3|Ali|Bilel
+-- a
+SELECT * FROM TRAJET
+WHERE dep = 'Sfax' AND arr = 'Tunis' AND dateT >= CURDATE()
+ORDER BY prix;
+-- b
+SELECT num, SUM(nb) AS total FROM RESERVATION GROUP BY num;
+-- c
+SELECT M.nom
+FROM MEMBRE M, TRAJET T
+WHERE M.mail = T.mail
+GROUP BY M.mail, M.nom
+HAVING COUNT(*) >= (SELECT MAX(nbT)
+                    FROM (SELECT COUNT(*) AS nbT FROM TRAJET GROUP BY mail) X);
+~~~
+Pour c), `HAVING COUNT(*) >= ALL (SELECT COUNT(*) FROM TRAJET GROUP BY mail)` est aussi accepté. `LIMIT 1` ne convient pas : il cache les ex æquo. || For c), `HAVING COUNT(*) >= ALL (SELECT COUNT(*) FROM TRAJET GROUP BY mail)` is also accepted. `LIMIT 1` is not suitable: it hides ties.
+#ex 3 9
+1) `recherche.php` :
+~~~php
+%db create table TRAJET(num integer primary key, dep, arr, dateT, heure, places, prix, mail); insert into TRAJET values(1,'Sfax','Tunis','2027-01-02','08:00',3,25,'a'),(3,'Sfax','Tunis','2026-01-01','09:00',2,10,'b');
+%test $_GET = ["dep" => "Sfax", "arr" => "Tunis"]; ==> <td>2027-01-02</td><td>08:00</td><td>25</td>|<a href='reserver.php?num=1'>Réserver</a>
+%test $_GET = ["dep" => "Gafsa", "arr" => "Tunis"]; ==> Aucun trajet
+<?php
+$cnx = mysqli_connect("localhost", "root", "", "covoiturage") or die("Connexion impossible");
+$dep = $_GET["dep"];
+$arr = $_GET["arr"];
+$req = "SELECT * FROM TRAJET WHERE dep = '$dep' AND arr = '$arr'
+        AND dateT >= CURDATE() ORDER BY dateT, heure";
+$res = mysqli_query($cnx, $req);
+if (mysqli_num_rows($res) == 0) {
+    echo "Aucun trajet";
+} else {
+    echo "<table border='1'><tr><th>Date</th><th>Heure</th><th>Prix</th><th></th></tr>";
+    while ($t = mysqli_fetch_array($res)) {
+        echo "<tr><td>" . $t["dateT"] . "</td><td>" . $t["heure"] . "</td><td>" . $t["prix"] . "</td>";
+        echo "<td><a href='reserver.php?num=" . $t["num"] . "'>Réserver</a></td></tr>";
+    }
+    echo "</table>";
+}
+mysqli_close($cnx);
+?>
+~~~
+2) `annuler.php`. On lit le nombre de places **avant** de supprimer la ligne : || `annuler.php`. Read the number of seats **before** deleting the row:
+~~~php
+%db create table TRAJET(num integer primary key, places); create table RESERVATION(num, mail, nb); insert into TRAJET values(1,3); insert into RESERVATION values(1,'b',2);
+%test $_POST = ["mail" => "z", "num" => "1"]; ==> Réservation introuvable
+%test $_POST = ["mail" => "b", "num" => "1"]; register_shutdown_function(function () { echo " places=", db()->query("select places from TRAJET")->fetchColumn(); }); ==> Réservation annulée|places=5
+%test $_POST = ["mail" => "b", "num" => "1"]; ==> Réservation introuvable
+<?php
+$cnx = mysqli_connect("localhost", "root", "", "covoiturage") or die("Connexion impossible");
+$mail = $_POST["mail"];
+$num = $_POST["num"];
+$res = mysqli_query($cnx, "SELECT nb FROM RESERVATION WHERE num = $num AND mail = '$mail'");
+if (mysqli_num_rows($res) == 0) {
+    echo "Réservation introuvable";
+} else {
+    $t = mysqli_fetch_array($res);
+    $nb = $t["nb"];
+    mysqli_query($cnx, "DELETE FROM RESERVATION WHERE num = $num AND mail = '$mail'");
+    if (mysqli_affected_rows($cnx) > 0) {
+        mysqli_query($cnx, "UPDATE TRAJET SET places = places + $nb WHERE num = $num");
+        echo "Réservation annulée";
+    } else {
+        echo "Échec de l'annulation";
+    }
+}
+mysqli_close($cnx);
+?>
+~~~
+**Barème de la question 2** : connexion et récupération 1, recherche de la réservation 1,5, suppression 1, places rendues 1, messages 0,5. || **Marks for question 2**: connection and form data 1, finding the booking 1.5, deletion 1, seats given back 1, messages 0.5.

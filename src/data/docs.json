@@ -1,5 +1,77 @@
 [
  {
+  "id": "2ti-info-dc2",
+  "level": "2ti",
+  "subject": "info",
+  "kind": "exam",
+  "no": "DC2",
+  "term": 2,
+  "min": 60,
+  "title": {
+   "fr": "Devoir de contrôle n°2",
+   "en": "Test 2"
+  },
+  "sum": {
+   "fr": "Boucles, tableaux, fonctions, problème de compteur de pas.",
+   "en": "Loops, arrays, functions, a step-counter problem."
+  },
+  "corr": true,
+  "pages": {
+   "fr-corr": 4,
+   "en-corr": 4,
+   "fr": 2,
+   "en": 2
+  }
+ },
+ {
+  "id": "2ti-info-dc3",
+  "level": "2ti",
+  "subject": "info",
+  "kind": "exam",
+  "no": "DC3",
+  "term": 3,
+  "min": 60,
+  "title": {
+   "fr": "Devoir de contrôle n°3",
+   "en": "Test 3"
+  },
+  "sum": {
+   "fr": "Lire un code HTML et CSS, puis créer une page complète.",
+   "en": "Reading HTML and CSS, then building a complete page."
+  },
+  "corr": true,
+  "pages": {
+   "fr-corr": 2,
+   "en-corr": 2,
+   "fr": 2,
+   "en": 2
+  }
+ },
+ {
+  "id": "2ti-info-ds3",
+  "level": "2ti",
+  "subject": "info",
+  "kind": "exam",
+  "no": "DS3",
+  "term": 3,
+  "min": 120,
+  "title": {
+   "fr": "Devoir de synthèse n°3",
+   "en": "End-of-term exam 3"
+  },
+  "sum": {
+   "fr": "Révision de l'année : web, chaînes, tableaux, élection de délégué.",
+   "en": "Year review: web, strings, arrays, a class election."
+  },
+  "corr": true,
+  "pages": {
+   "fr-corr": 4,
+   "fr": 3,
+   "en": 3,
+   "en-corr": 4
+  }
+ },
+ {
   "id": "2ti-info-c1",
   "level": "2ti",
   "subject": "info",
@@ -16,8 +88,8 @@
   },
   "corr": false,
   "pages": {
-   "en": 3,
-   "fr": 3
+   "fr": 3,
+   "en": 3
   }
  },
  {
@@ -37,8 +109,8 @@
   },
   "corr": false,
   "pages": {
-   "en": 3,
-   "fr": 3
+   "fr": 3,
+   "en": 3
   }
  },
  {
@@ -145,8 +217,8 @@
   "corr": true,
   "pages": {
    "fr": 1,
-   "fr-corr": 3,
    "en": 1,
+   "fr-corr": 3,
    "en-corr": 3
   }
  },
@@ -237,9 +309,9 @@
   },
   "corr": true,
   "pages": {
+   "fr-corr": 2,
    "fr": 3,
    "en-corr": 2,
-   "fr-corr": 2,
    "en": 3
   }
  },
@@ -261,10 +333,10 @@
   },
   "corr": true,
   "pages": {
-   "en": 2,
-   "fr": 2,
    "fr-corr": 2,
-   "en-corr": 2
+   "fr": 2,
+   "en-corr": 2,
+   "en": 2
   }
  },
  {
@@ -285,10 +357,82 @@
   },
   "corr": true,
   "pages": {
-   "fr": 3,
-   "en": 3,
    "fr-corr": 4,
-   "en-corr": 4
+   "en-corr": 4,
+   "fr": 3,
+   "en": 3
+  }
+ },
+ {
+  "id": "3si-algo-dc2",
+  "level": "3si",
+  "subject": "algo",
+  "kind": "exam",
+  "no": "DC2",
+  "term": 2,
+  "min": 60,
+  "title": {
+   "fr": "Devoir de contrôle n°2",
+   "en": "Test 2"
+  },
+  "sum": {
+   "fr": "Fonction inconnue, recherche dichotomique, nombres de Smith.",
+   "en": "Unknown function, binary search, Smith numbers."
+  },
+  "corr": true,
+  "pages": {
+   "fr-corr": 4,
+   "en-corr": 4,
+   "en": 2,
+   "fr": 2
+  }
+ },
+ {
+  "id": "3si-algo-dc3",
+  "level": "3si",
+  "subject": "algo",
+  "kind": "exam",
+  "no": "DC3",
+  "term": 3,
+  "min": 60,
+  "title": {
+   "fr": "Devoir de contrôle n°3",
+   "en": "Test 3"
+  },
+  "sum": {
+   "fr": "Conversions, combinaisons, validation et conversion d'une adresse IP.",
+   "en": "Conversions, combinations, checking and converting an IP address."
+  },
+  "corr": true,
+  "pages": {
+   "fr-corr": 3,
+   "fr": 2,
+   "en": 2,
+   "en-corr": 3
+  }
+ },
+ {
+  "id": "3si-algo-ds3",
+  "level": "3si",
+  "subject": "algo",
+  "kind": "exam",
+  "no": "DS3",
+  "term": 3,
+  "min": 120,
+  "title": {
+   "fr": "Devoir de synthèse n°3",
+   "en": "End-of-term exam 3"
+  },
+  "sum": {
+   "fr": "Révision de l'année : arithmétique, tri à deux critères, catalogue ISBN.",
+   "en": "Year review: arithmetic, a two-criteria sort, an ISBN catalogue."
+  },
+  "corr": true,
+  "pages": {
+   "fr": 3,
+   "fr-corr": 5,
+   "en": 3,
+   "en-corr": 5
   }
  },
  {
@@ -329,8 +473,8 @@
   },
   "corr": false,
   "pages": {
-   "en": 3,
-   "fr": 3
+   "fr": 3,
+   "en": 3
   }
  },
  {
@@ -371,8 +515,8 @@
   },
   "corr": false,
   "pages": {
-   "fr": 2,
-   "en": 2
+   "en": 2,
+   "fr": 2
   }
  },
  {
@@ -392,8 +536,8 @@
   },
   "corr": false,
   "pages": {
-   "en": 4,
-   "fr": 4
+   "fr": 4,
+   "en": 4
   }
  },
  {
@@ -413,9 +557,9 @@
   },
   "corr": true,
   "pages": {
-   "fr-corr": 3,
    "fr": 1,
    "en": 1,
+   "fr-corr": 3,
    "en-corr": 3
   }
  },
@@ -436,9 +580,9 @@
   },
   "corr": true,
   "pages": {
-   "en": 1,
-   "fr-corr": 3,
    "fr": 1,
+   "fr-corr": 3,
+   "en": 1,
    "en-corr": 3
   }
  },
@@ -459,8 +603,8 @@
   },
   "corr": true,
   "pages": {
-   "en": 1,
    "fr": 1,
+   "en": 1,
    "fr-corr": 3,
    "en-corr": 3
   }
@@ -482,8 +626,8 @@
   },
   "corr": true,
   "pages": {
-   "fr": 1,
    "en": 1,
+   "fr": 1,
    "fr-corr": 2,
    "en-corr": 2
   }
@@ -505,9 +649,9 @@
   },
   "corr": true,
   "pages": {
+   "fr": 1,
    "en": 1,
    "fr-corr": 2,
-   "fr": 1,
    "en-corr": 2
   }
  },
@@ -530,9 +674,9 @@
   "corr": true,
   "pages": {
    "fr-corr": 3,
-   "en": 2,
    "fr": 2,
-   "en-corr": 3
+   "en-corr": 3,
+   "en": 2
   }
  },
  {
@@ -577,10 +721,106 @@
   },
   "corr": true,
   "pages": {
-   "fr": 2,
    "fr-corr": 4,
+   "fr": 2,
+   "en-corr": 4,
+   "en": 2
+  }
+ },
+ {
+  "id": "3si-sti-dc1",
+  "level": "3si",
+  "subject": "sti",
+  "kind": "exam",
+  "no": "DC1",
+  "term": 1,
+  "min": 60,
+  "title": {
+   "fr": "Devoir de contrôle n°1 : STI",
+   "en": "Test 1: STI"
+  },
+  "sum": {
+   "fr": "Balises HTML5, modèle de boîte, priorité des règles, formulaire.",
+   "en": "HTML5 tags, box model, rule priority, a form."
+  },
+  "corr": true,
+  "pages": {
+   "fr-corr": 2,
+   "en-corr": 2,
+   "fr": 2,
+   "en": 2
+  }
+ },
+ {
+  "id": "3si-sti-dc2",
+  "level": "3si",
+  "subject": "sti",
+  "kind": "exam",
+  "no": "DC2",
+  "term": 2,
+  "min": 60,
+  "title": {
+   "fr": "Devoir de contrôle n°2 : STI",
+   "en": "Test 2: STI"
+  },
+  "sum": {
+   "fr": "Expressions JavaScript, calcul dans une page, première base de données.",
+   "en": "JavaScript expressions, a calculation page, a first database."
+  },
+  "corr": true,
+  "pages": {
+   "fr-corr": 2,
+   "fr": 2,
    "en": 2,
-   "en-corr": 4
+   "en-corr": 2
+  }
+ },
+ {
+  "id": "3si-sti-dc3",
+  "level": "3si",
+  "subject": "sti",
+  "kind": "exam",
+  "no": "DC3",
+  "term": 3,
+  "min": 60,
+  "title": {
+   "fr": "Devoir de contrôle n°3 : STI",
+   "en": "Test 3: STI"
+  },
+  "sum": {
+   "fr": "Corriger des commandes SQL, prévoir un résultat, écrire des requêtes.",
+   "en": "Fixing SQL commands, predicting results, writing queries."
+  },
+  "corr": true,
+  "pages": {
+   "fr-corr": 1,
+   "en-corr": 1,
+   "fr": 2,
+   "en": 2
+  }
+ },
+ {
+  "id": "3si-sti-ds3",
+  "level": "3si",
+  "subject": "sti",
+  "kind": "exam",
+  "no": "DS3",
+  "term": 3,
+  "min": 120,
+  "title": {
+   "fr": "Devoir de synthèse n°3 : STI",
+   "en": "End-of-term exam 3: STI"
+  },
+  "sum": {
+   "fr": "Révision de l'année : web, formulaire contrôlé en JavaScript, base de données.",
+   "en": "Year review: web, a form checked in JavaScript, a database."
+  },
+  "corr": true,
+  "pages": {
+   "fr-corr": 2,
+   "en-corr": 2,
+   "en": 2,
+   "fr": 2
   }
  },
  {
@@ -642,8 +882,8 @@
   },
   "corr": false,
   "pages": {
-   "en": 2,
-   "fr": 3
+   "fr": 3,
+   "en": 3
   }
  },
  {
@@ -663,9 +903,9 @@
   },
   "corr": true,
   "pages": {
-   "fr-corr": 1,
-   "en": 1,
    "fr": 1,
+   "en": 1,
+   "fr-corr": 1,
    "en-corr": 1
   }
  },
@@ -687,8 +927,8 @@
   "corr": true,
   "pages": {
    "fr": 1,
-   "fr-corr": 2,
    "en": 1,
+   "fr-corr": 2,
    "en-corr": 2
   }
  },
@@ -710,9 +950,9 @@
   "corr": true,
   "pages": {
    "fr": 1,
+   "fr-corr": 1,
    "en-corr": 1,
-   "en": 1,
-   "fr-corr": 1
+   "en": 1
   }
  },
  {
@@ -733,10 +973,10 @@
   },
   "corr": true,
   "pages": {
+   "en-corr": 2,
    "fr-corr": 2,
    "fr": 2,
-   "en": 2,
-   "en-corr": 2
+   "en": 2
   }
  },
  {
@@ -757,10 +997,130 @@
   },
   "corr": true,
   "pages": {
-   "fr": 2,
    "fr-corr": 2,
+   "fr": 2,
+   "en-corr": 2,
+   "en": 2
+  }
+ },
+ {
+  "id": "4si-algo-dc1",
+  "level": "4si",
+  "subject": "algo",
+  "kind": "exam",
+  "no": "DC1",
+  "term": 1,
+  "min": 60,
+  "title": {
+   "fr": "Devoir de contrôle n°1",
+   "en": "Test 1"
+  },
+  "sum": {
+   "fr": "Modes d'ouverture, rotation d'une matrice, fichier de vélos.",
+   "en": "Opening modes, rotating a matrix, a file of bikes."
+  },
+  "corr": true,
+  "pages": {
+   "en-corr": 4,
+   "fr-corr": 4,
    "en": 2,
-   "en-corr": 2
+   "fr": 2
+  }
+ },
+ {
+  "id": "4si-algo-dc2",
+  "level": "4si",
+  "subject": "algo",
+  "kind": "exam",
+  "no": "DC2",
+  "term": 2,
+  "min": 60,
+  "title": {
+   "fr": "Devoir de contrôle n°2",
+   "en": "Test 2"
+  },
+  "sum": {
+   "fr": "Traces de tris, combinaisons récursives, fusion de deux fichiers.",
+   "en": "Sort traces, recursive combinations, merging two files."
+  },
+  "corr": true,
+  "pages": {
+   "fr-corr": 4,
+   "en-corr": 4,
+   "fr": 2,
+   "en": 2
+  }
+ },
+ {
+  "id": "4si-algo-ds2",
+  "level": "4si",
+  "subject": "algo",
+  "kind": "exam",
+  "no": "DS2",
+  "term": 2,
+  "min": 180,
+  "title": {
+   "fr": "Devoir de synthèse n°2",
+   "en": "End-of-term exam 2"
+  },
+  "sum": {
+   "fr": "Suite de Conway, tris, jeu de la vie, classement d'une course cycliste.",
+   "en": "Look-and-say sequence, sorts, the Game of Life, a cycling race ranking."
+  },
+  "corr": true,
+  "pages": {
+   "fr": 3,
+   "fr-corr": 6,
+   "en-corr": 6,
+   "en": 3
+  }
+ },
+ {
+  "id": "4si-algo-dc3",
+  "level": "4si",
+  "subject": "algo",
+  "kind": "exam",
+  "no": "DC3",
+  "term": 3,
+  "min": 60,
+  "title": {
+   "fr": "Devoir de contrôle n°3",
+   "en": "Test 3"
+  },
+  "sum": {
+   "fr": "Somme infinie, aire sous une courbe, deux façons d'approcher π.",
+   "en": "Infinite sum, area under a curve, two ways to approximate π."
+  },
+  "corr": true,
+  "pages": {
+   "fr": 3,
+   "fr-corr": 4,
+   "en": 3,
+   "en-corr": 4
+  }
+ },
+ {
+  "id": "4si-algo-ds3",
+  "level": "4si",
+  "subject": "algo",
+  "kind": "exam",
+  "no": "DS3",
+  "term": 3,
+  "min": 180,
+  "title": {
+   "fr": "Devoir de synthèse n°3",
+   "en": "End-of-term exam 3"
+  },
+  "sum": {
+   "fr": "Révision de l'année : récursivité, sinus, sudoku, journal d'un serveur web.",
+   "en": "Year review: recursion, sine, sudoku, a web server log."
+  },
+  "corr": true,
+  "pages": {
+   "fr-corr": 7,
+   "en-corr": 7,
+   "fr": 3,
+   "en": 3
   }
  },
  {
@@ -780,8 +1140,8 @@
   },
   "corr": false,
   "pages": {
-   "en": 3,
-   "fr": 3
+   "fr": 3,
+   "en": 3
   }
  },
  {
@@ -801,8 +1161,8 @@
   },
   "corr": false,
   "pages": {
-   "fr": 3,
-   "en": 3
+   "en": 3,
+   "fr": 3
   }
  },
  {
@@ -864,8 +1224,8 @@
   },
   "corr": false,
   "pages": {
-   "en": 3,
-   "fr": 3
+   "fr": 3,
+   "en": 3
   }
  },
  {
@@ -886,8 +1246,8 @@
   "corr": true,
   "pages": {
    "fr": 1,
-   "en": 1,
    "fr-corr": 4,
+   "en": 1,
    "en-corr": 4
   }
  },
@@ -978,9 +1338,9 @@
   "corr": true,
   "pages": {
    "fr": 1,
-   "en": 1,
    "fr-corr": 4,
-   "en-corr": 4
+   "en-corr": 4,
+   "en": 1
   }
  },
  {
@@ -1001,10 +1361,10 @@
   },
   "corr": true,
   "pages": {
-   "en": 3,
    "fr-corr": 6,
-   "fr": 3,
-   "en-corr": 6
+   "en-corr": 6,
+   "fr": 2,
+   "en": 2
   }
  },
  {
@@ -1032,6 +1392,126 @@
   }
  },
  {
+  "id": "4si-sti-dc1",
+  "level": "4si",
+  "subject": "sti",
+  "kind": "exam",
+  "no": "DC1",
+  "term": 1,
+  "min": 60,
+  "title": {
+   "fr": "Devoir de contrôle n°1 : STI",
+   "en": "Test 1: STI"
+  },
+  "sum": {
+   "fr": "Expressions, modification de la page, contrôle d'un formulaire avec une date.",
+   "en": "Expressions, updating the page, checking a form with a date."
+  },
+  "corr": true,
+  "pages": {
+   "fr-corr": 3,
+   "en-corr": 3,
+   "fr": 2,
+   "en": 2
+  }
+ },
+ {
+  "id": "4si-sti-dc2",
+  "level": "4si",
+  "subject": "sti",
+  "kind": "exam",
+  "no": "DC2",
+  "term": 2,
+  "min": 60,
+  "title": {
+   "fr": "Devoir de contrôle n°2 : STI",
+   "en": "Test 2: STI"
+  },
+  "sum": {
+   "fr": "Regroupements, sous-requêtes et contraintes sur une base de location.",
+   "en": "Grouping, subqueries and constraints on a car-rental database."
+  },
+  "corr": true,
+  "pages": {
+   "fr-corr": 2,
+   "en-corr": 2,
+   "fr": 2,
+   "en": 2
+  }
+ },
+ {
+  "id": "4si-sti-ds2",
+  "level": "4si",
+  "subject": "sti",
+  "kind": "exam",
+  "no": "DS2",
+  "term": 2,
+  "min": 120,
+  "title": {
+   "fr": "Devoir de synthèse n°2 : STI",
+   "en": "End-of-term exam 2: STI"
+  },
+  "sum": {
+   "fr": "Notions de PHP, requêtes SQL et application de don de sang.",
+   "en": "PHP basics, SQL queries and a blood-donation application."
+  },
+  "corr": true,
+  "pages": {
+   "fr-corr": 3,
+   "en-corr": 3,
+   "fr": 2,
+   "en": 2
+  }
+ },
+ {
+  "id": "4si-sti-dc3",
+  "level": "4si",
+  "subject": "sti",
+  "kind": "exam",
+  "no": "DC3",
+  "term": 3,
+  "min": 60,
+  "title": {
+   "fr": "Devoir de contrôle n°3 : STI",
+   "en": "Test 3: STI"
+  },
+  "sum": {
+   "fr": "Script PHP à compléter, puis application de vote en ligne.",
+   "en": "A PHP script to complete, then an online voting application."
+  },
+  "corr": true,
+  "pages": {
+   "fr": 2,
+   "fr-corr": 2,
+   "en": 2,
+   "en-corr": 2
+  }
+ },
+ {
+  "id": "4si-sti-ds3",
+  "level": "4si",
+  "subject": "sti",
+  "kind": "exam",
+  "no": "DS3",
+  "term": 3,
+  "min": 180,
+  "title": {
+   "fr": "Devoir de synthèse n°3 : STI",
+   "en": "End-of-term exam 3: STI"
+  },
+  "sum": {
+   "fr": "Révision de l'année : JavaScript, conception, SQL et application de covoiturage.",
+   "en": "Year review: JavaScript, database design, SQL and a car-sharing application."
+  },
+  "corr": true,
+  "pages": {
+   "fr-corr": 3,
+   "en-corr": 3,
+   "fr": 2,
+   "en": 2
+  }
+ },
+ {
   "id": "4si-sti-c1",
   "level": "4si",
   "subject": "sti",
@@ -1048,8 +1528,8 @@
   },
   "corr": false,
   "pages": {
-   "en": 2,
-   "fr": 2
+   "fr": 2,
+   "en": 2
   }
  },
  {
@@ -1090,8 +1570,8 @@
   },
   "corr": false,
   "pages": {
-   "fr": 3,
-   "en": 3
+   "en": 3,
+   "fr": 3
   }
  },
  {
@@ -1135,8 +1615,8 @@
   "corr": true,
   "pages": {
    "fr": 1,
-   "fr-corr": 2,
    "en": 1,
+   "fr-corr": 2,
    "en-corr": 2
   }
  },
@@ -1157,8 +1637,8 @@
   },
   "corr": true,
   "pages": {
-   "fr-corr": 2,
    "fr": 1,
+   "fr-corr": 2,
    "en": 1,
    "en-corr": 2
   }
@@ -1181,10 +1661,10 @@
   },
   "corr": true,
   "pages": {
-   "en": 2,
-   "fr": 2,
    "fr-corr": 2,
-   "en-corr": 2
+   "en-corr": 2,
+   "en": 2,
+   "fr": 2
   }
  },
  {
@@ -1206,9 +1686,9 @@
   "corr": true,
   "pages": {
    "fr": 2,
-   "en": 2,
    "fr-corr": 3,
-   "en-corr": 3
+   "en-corr": 3,
+   "en": 2
   }
  }
 ]
