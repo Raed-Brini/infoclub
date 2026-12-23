@@ -251,3 +251,5 @@ h1:focus,main:focus{outline:none}
 .btn.danger{background:#a3213d;border-color:#a3213d}@media(hover:hover){.btn.danger:not(:disabled):hover{background:var(--ink);border-color:var(--ink)}}
 .who{font-size:1.15rem;font-weight:680;overflow-wrap:anywhere}
 @media(max-width:800px){.acct{grid-template-columns:minmax(0,1fr)}}
+.rules{margin-top:.35rem;font-size:.95rem}.rules p{color:var(--soft)}.rules ul{display:grid;gap:.2rem;margin-top:.35rem}.rules li{display:flex;align-items:center;gap:.5rem;color:var(--soft)}.rules li.ok{color:var(--ok);font-weight:600}.rules svg{flex:none}
+.sr{position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%);white-space:nowrap}

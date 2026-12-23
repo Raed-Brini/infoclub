@@ -1,8 +1,9 @@
-import { Eye, EyeOff } from 'lucide-react';
+import { Check, Circle, Eye, EyeOff } from 'lucide-react';
 import { useEffect, useState, type FormEvent, type ReactNode } from 'react';
 import { account, start, useAccount } from './account';
 import { forgetCode, resetCode } from './emailLink';
 import { useT, type Key } from './i18n';
+import { checkPassword, strong } from './password';
 
 const ERR: Record<string, Key> = {
   'auth/invalid-credential': 'eCred', 'auth/wrong-password': 'eCred', 'auth/user-not-found': 'eCred', 'auth/user-mismatch': 'eCred', 'auth/email-already-in-use': 'eUsed', 'auth/invalid-email': 'eMail', 'auth/missing-email': 'eMail',
@@ -19,16 +20,22 @@ const GoogleLogo = () => (
   <svg width="18" height="18" viewBox="0 0 48 48" aria-hidden="true"><path fill="#EA4335" d="M24 9.5c3.54 0 6.71 1.22 9.21 3.6l6.85-6.85C35.9 2.38 30.47 0 24 0 14.62 0 6.51 5.38 2.56 13.22l7.98 6.19C12.43 13.72 17.74 9.5 24 9.5z" /><path fill="#4285F4" d="M46.98 24.55c0-1.57-.15-3.09-.38-4.55H24v9.02h12.94c-.58 2.96-2.26 5.48-4.78 7.18l7.73 6c4.51-4.18 7.09-10.36 7.09-17.65z" /><path fill="#FBBC05" d="M10.53 28.59c-.48-1.45-.76-2.99-.76-4.59s.27-3.14.76-4.59l-7.98-6.19C.92 16.46 0 20.12 0 24c0 3.88.92 7.54 2.56 10.78l7.97-6.19z" /><path fill="#34A853" d="M24 48c6.48 0 11.93-2.13 15.89-5.81l-7.73-6c-2.15 1.45-4.92 2.3-8.16 2.3-6.26 0-11.57-4.22-13.47-9.91l-7.98 6.19C6.51 42.62 14.62 48 24 48z" /></svg>
 );
 
-function Password({ id, label, value, set, auto, bad }: { id: string; label: string; value: string; set: (v: string) => void; auto: string; bad?: boolean }) {
+function Password({ id, label, value, set, auto, bad, rules }: { id: string; label: string; value: string; set: (v: string) => void; auto: string; bad?: boolean; rules?: boolean }) {
   const { t } = useT();
   const [show, setShow] = useState(false);
   return (
     <div className="field">
       <label htmlFor={id}>{label}</label>
       <div className="pwbox">
-        <input id={id} name="password" type={show ? 'text' : 'password'} autoComplete={auto} autoCapitalize="none" spellCheck={false} required aria-invalid={bad} value={value} onChange={e => set(e.target.value)} />
+        <input id={id} name="password" type={show ? 'text' : 'password'} autoComplete={auto} autoCapitalize="none" spellCheck={false} required aria-invalid={bad} aria-describedby={rules ? id + '-rules' : undefined} value={value} onChange={e => set(e.target.value)} />
         <button type="button" className="tool" aria-label={t('pwShow')} aria-pressed={show} onClick={() => setShow(!show)}>{show ? <EyeOff size={20} aria-hidden /> : <Eye size={20} aria-hidden />}</button>
       </div>
+      {rules && (
+        <div className="rules" id={id + '-rules'}>
+          <p>{t('ruleT')}</p>
+          <ul>{checkPassword(value).map(r => <li key={r.key} className={r.ok ? 'ok' : ''}>{r.ok ? <Check size={16} aria-hidden /> : <Circle size={16} aria-hidden />}{t(r.key)}<span className="sr"> ({t(r.ok ? 'ruleOk' : 'ruleNo')})</span></li>)}</ul>
+        </div>
+      )}
     </div>
   );
 }
@@ -50,8 +57,8 @@ export default function AccountPage({ mode }: { mode: 'in' | 'up' | 'reset' }) {
   const enter = async (f: () => Promise<unknown>) => { if (await act(f)) location.hash = '#/cahier'; };
   const submit = async (e: FormEvent) => {
     e.preventDefault();
-    if (mode === 'up' && pw.length < 8) { setErr('ePw'); return; }
-    if (mode === 'reset') { if (await act(async () => (await start()).sendReset(mail.trim()))) setNote('resetOk'); return; }
+    if (mode === 'up' && !strong(pw)) { setErr('ePw'); return; }
+    if (mode === 'reset') { if (await act(async () => (await start()).sendReset(mail.trim(), lang))) setNote('resetOk'); return; }
     void enter(async () => { const f = await start(); await (mode === 'up' ? f.signUp : f.signIn)(mail.trim(), pw); });
   };
   const status = <div role="status">{note && <p className="okmsg">{t(note)}</p>}</div>;
@@ -70,7 +77,7 @@ export default function AccountPage({ mode }: { mode: 'in' | 'up' | 'reset' }) {
             <label htmlFor="mail">{t('mail')}</label>
             <input id="mail" name="email" type="email" inputMode="email" autoComplete="email" autoCapitalize="none" spellCheck={false} required aria-invalid={err === 'eMail' || err === 'eUsed'} value={mail} onChange={e => setMail(e.target.value)} />
           </div>
-          {mode !== 'reset' && <Password id="pw" label={t(mode === 'up' ? 'pwNew' : 'pw')} value={pw} set={setPw} auto={mode === 'up' ? 'new-password' : 'current-password'} bad={err === 'ePw'} />}
+          {mode !== 'reset' && <Password id="pw" label={t('pw')} value={pw} set={setPw} auto={mode === 'up' ? 'new-password' : 'current-password'} bad={err === 'ePw'} rules={mode === 'up'} />}
           {alert}
           <button className="btn" disabled={busy}>{t(mode === 'up' ? 'signUp' : mode === 'reset' ? 'sendLink' : 'signIn')}</button>
         </form>
@@ -98,7 +105,7 @@ export function NewPassword() {
   }, [lang, tries]);
   const submit = async (e: FormEvent) => {
     e.preventDefault();
-    if (pw.length < 8) { setErr('ePw'); return; }
+    if (!strong(pw)) { setErr('ePw'); return; }
     setBusy(true); setErr(null);
     try { await (await start()).setPassword(resetCode!, mail!, pw); forgetCode(); location.hash = '#/cahier'; } catch (x) { fail(x); }
     setBusy(false);
@@ -111,7 +118,7 @@ export function NewPassword() {
             <form onSubmit={e => void submit(e)}>
               <div><p className="meta">{t('newFor')}{colon.trimEnd()}</p><p className="who">{mail}</p></div>
               <input type="email" name="email" autoComplete="username" value={mail} readOnly hidden />
-              <Password id="newpw" label={t('pwNew')} value={pw} set={setPw} auto="new-password" bad={err === 'ePw'} />
+              <Password id="newpw" label={t('pwNew')} value={pw} set={setPw} auto="new-password" bad={err === 'ePw'} rules />
               <div role="alert">{err && <p className="err">{t(err)}</p>}</div>
               <button className="btn" disabled={busy}>{t('savePw')}</button>
             </form>

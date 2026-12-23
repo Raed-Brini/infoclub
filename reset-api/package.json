@@ -1,0 +1,7 @@
+{
+  "name": "infoclub-reset",
+  "private": true,
+  "type": "module",
+  "engines": { "node": "22.x" },
+  "dependencies": { "firebase-admin": "^13.0.0" }
+}

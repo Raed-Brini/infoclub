@@ -34,7 +34,17 @@ const google = () => { const p = new GoogleAuthProvider(); p.setCustomParameters
 export const withGoogle = async () => { await signInWithPopup(auth, google()); };
 export const signIn = async (mail: string, pw: string) => { await signInWithEmailAndPassword(auth, mail, pw); };
 export const signUp = async (mail: string, pw: string) => { await createUserWithEmailAndPassword(auth, mail, pw); };
-export const sendReset = (mail: string) => sendPasswordResetEmail(auth, mail);
+// Our own designed email (see reset-api/). Until this address is filled in, or if it cannot be reached, Firebase sends its plain email.
+const RESET_API: string = import.meta.env.VITE_RESET_API ?? '';
+export const sendReset = async (mail: string, lang: string) => {
+  if (RESET_API) {
+    const r = await fetch(RESET_API, { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ email: mail, lang }), signal: AbortSignal.timeout(20000) }).catch(() => null);
+    if (r?.ok) return;
+    if (r?.status === 429) throw Object.assign(new Error('Too many reset emails'), { code: 'auth/too-many-requests' });
+    if (r?.status === 400) throw Object.assign(new Error('Bad address'), { code: 'auth/invalid-email' });
+  }
+  await sendPasswordResetEmail(auth, mail);
+};
 /** The address a reset link was sent to; fails if the link is too old or already used. */
 export const resetFor = (code: string) => verifyPasswordResetCode(auth, code);
 export const setPassword = async (code: string, mail: string, pw: string) => { await confirmPasswordReset(auth, code, pw); await signInWithEmailAndPassword(auth, mail, pw); };
