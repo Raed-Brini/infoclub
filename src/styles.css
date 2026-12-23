@@ -232,3 +232,7 @@ h1:focus,main:focus{outline:none}
   .lesson{margin-top:.4rem}
 }
 @media(max-width:640px){html{scroll-padding-top:104px}.lesson{margin-inline:-1rem;border-inline:0;padding:1.1rem 1rem}}
+.lesson .dots{border-bottom:2px dotted var(--line);height:1.9rem}.lesson .dots+:not(.dots){margin-top:1rem}
+.lesson .chk{display:flex;gap:.65rem;align-items:baseline;margin:0 0 .45rem 1.6rem}.lesson .chk span{min-width:0;overflow-wrap:anywhere}.lesson .chk i{flex:none;width:.85rem;height:.85rem;border:2px solid var(--ink);border-radius:2px;transform:translateY(.1rem)}.lesson .chk i.on{background:var(--pen)}
+.see-key{margin-top:1.25rem}
+@media(max-width:640px){.see-key{display:flex}}

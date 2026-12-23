@@ -2,7 +2,7 @@ import { useEffect, useRef, useState } from 'react';
 import type { Lang } from './docs';
 import { useT } from './i18n';
 
-/** The lesson as a normal web page: text reflows, only long code and wide tables scroll sideways. */
+/** A lesson, exercise set or answer key as a normal web page: text reflows, only long code and wide tables scroll sideways. */
 export default function LessonView({ id, lang: l }: { id: string; lang: Lang }) {
   const { t } = useT();
   const box = useRef<HTMLDivElement>(null);

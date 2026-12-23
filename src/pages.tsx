@@ -131,7 +131,7 @@ export function DocPage({ d, corr, startTimer }: { d: Doc; corr: boolean; startT
   const [pl, setPl] = useState<Lang>(lang);
   const [view, setV] = useState(firstView);
   const setView = (v: View) => { setV(v); try { localStorage.setItem('infoclub-view', v); } catch { /* storage blocked */ } };
-  const reading = d.kind === 'cours' && view === 'read';
+  const canRead = d.kind !== 'exam', reading = canRead && view === 'read';
   useEffect(() => setPl(lang), [lang]);
   useEffect(() => actions.opened(d.id), [d.id]);
   const same = DOCS.filter(x => x.level === d.level && x.subject === d.subject);
@@ -146,7 +146,7 @@ export function DocPage({ d, corr, startTimer }: { d: Doc; corr: boolean; startT
         <h1 tabIndex={-1}>{d.title[lang]}</h1>
         <p>{d.sum[lang]}</p>
         <p className="meta">{SUBJECTS[d.subject][lang]}. {t('time') + colon + dur(d.min)}{!reading && `, ${n} ${t(n > 1 ? 'pages' : 'page')}`}.</p>
-        {d.kind === 'cours' && (
+        {canRead && (
           <div className="seg" role="group" aria-label={t('view')}>
             {(['read', 'pdf'] as const).map(v => <button key={v} aria-pressed={view === v} onClick={() => setView(v)}>{v === 'read' ? t('read') : 'PDF'}</button>)}
           </div>
@@ -170,7 +170,8 @@ export function DocPage({ d, corr, startTimer }: { d: Doc; corr: boolean; startT
         </fieldset>
       </aside>
       <div className="doc-main">
-        {reading ? <LessonView id={d.id} lang={pl} /> : <PdfView key={url} url={url} title={d.title[lang]} pages={n} />}
+        {reading ? <LessonView id={d.id + (corr ? '-corr' : '')} lang={pl} /> : <PdfView key={url} url={url} title={d.title[lang]} pages={n} />}
+        {reading && d.corr && !corr && <a className="btn see-key" href={`#/doc/${d.id}/corr`}>{t('seeKey')}</a>}
         <nav className="pn" aria-label={t('chapters')}>
           {prev && <a href={`#/doc/${prev.id}`}><small><ChevronLeft size={16} aria-hidden />{t('prevDoc')}</small>{prev.title[lang]}</a>}
           {next && <a className="nx" href={`#/doc/${next.id}`}><small>{t('nextDoc')}<ChevronRight size={16} aria-hidden /></small>{next.title[lang]}</a>}
