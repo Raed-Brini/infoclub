@@ -39,7 +39,7 @@ Dans le dépôt GitHub : **Settings > Pages > Source : GitHub Actions**. Chaque 
 2. Tester le code des documents avec `npm run test:content` (demande Python avec numpy, PHP avec SQLite, et Node).
 3. Régénérer les PDF avec `npm run pdf` (demande Playwright et Chromium), puis valider les fichiers de `public/pdf`.
 
-Les cours, les séries et leurs corrections s'affichent aussi en version web adaptée au téléphone. Elle est refaite à partir de `content/` à chaque `npm run dev` ou `npm run build`.
+Tous les documents s'affichent aussi en version web adaptée au téléphone. Elle est refaite à partir de `content/` à chaque `npm run dev` ou `npm run build`.
 
 ## Organisation
 

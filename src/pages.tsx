@@ -131,7 +131,8 @@ export function DocPage({ d, corr, startTimer }: { d: Doc; corr: boolean; startT
   const [pl, setPl] = useState<Lang>(lang);
   const [view, setV] = useState(firstView);
   const setView = (v: View) => { setV(v); try { localStorage.setItem('infoclub-view', v); } catch { /* storage blocked */ } };
-  const canRead = d.kind !== 'exam', reading = canRead && view === 'read';
+  const reading = view === 'read';
+  const timerBtn = d.kind === 'exam' && !corr && <button className="btn ghost" onClick={() => startTimer(d)}><Timer size={18} aria-hidden />{t('startT')}</button>;
   useEffect(() => setPl(lang), [lang]);
   useEffect(() => actions.opened(d.id), [d.id]);
   const same = DOCS.filter(x => x.level === d.level && x.subject === d.subject);
@@ -146,21 +147,22 @@ export function DocPage({ d, corr, startTimer }: { d: Doc; corr: boolean; startT
         <h1 tabIndex={-1}>{d.title[lang]}</h1>
         <p>{d.sum[lang]}</p>
         <p className="meta">{SUBJECTS[d.subject][lang]}. {t('time') + colon + dur(d.min)}{!reading && `, ${n} ${t(n > 1 ? 'pages' : 'page')}`}.</p>
-        {canRead && (
-          <div className="seg" role="group" aria-label={t('view')}>
-            {(['read', 'pdf'] as const).map(v => <button key={v} aria-pressed={view === v} onClick={() => setView(v)}>{v === 'read' ? t('read') : 'PDF'}</button>)}
-          </div>
-        )}
+        {reading && timerBtn && <p className="meta">{t('onPaper')}</p>}
+        <div className="seg" role="group" aria-label={t('view')}>
+          {(['read', 'pdf'] as const).map(v => <button key={v} aria-pressed={view === v} onClick={() => setView(v)}>{v === 'read' ? t('read') : 'PDF'}</button>)}
+        </div>
         {d.corr && (
           <nav className="seg" aria-label={d.title[lang]}>
             <a href={`#/doc/${d.id}`} aria-current={!corr ? 'page' : undefined}>{t('paper')}</a>
             <a href={`#/doc/${d.id}/corr`} aria-current={corr ? 'page' : undefined}>{t('key')}</a>
           </nav>
         )}
+        {/* While reading on a phone the other buttons come after the text, but the timer is needed first. */}
+        {reading && timerBtn}
         <div className="acts">
           <a className="btn" href={url} download={`InfoClub-${d.id}${corr ? '-correction' : ''}-${pl}.pdf`}><Download size={18} aria-hidden />{t('download')}</a>
           {d.kind === 'cours' && <a className="btn ghost" href={`#/quiz/${d.id}`}><ListChecks size={18} aria-hidden />{t('quizCh')}</a>}
-          {d.kind === 'exam' && !corr && <button className="btn ghost" onClick={() => startTimer(d)}><Timer size={18} aria-hidden />{t('startT')}</button>}
+          {!reading && timerBtn}
           <button className="btn ghost" aria-pressed={done} onClick={() => actions.done(d.id)}><Check size={18} aria-hidden />{t(done ? 'isDone' : 'markDone')}</button>
           <button className="btn ghost" aria-pressed={fav} onClick={() => actions.fav(d.id)}><Bookmark size={18} aria-hidden fill={fav ? 'currentColor' : 'none'} />{t(fav ? 'saved' : 'save')}</button>
         </div>

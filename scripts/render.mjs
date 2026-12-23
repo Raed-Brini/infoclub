@@ -50,7 +50,7 @@ const LABEL = { py: 'Python', html: 'HTML', css: 'CSS', js: 'JavaScript', sql: '
 const HL = { py: 'python', html: 'xml', css: 'css', js: 'javascript', sql: 'sql', php: 'php' };
 const BOX = { note: ['À retenir', 'Key points'], warn: ['Attention', 'Watch out'], ex: ['Exemple', 'Example'], goal: ['Objectif', 'Goal'], db: ['Base de données', 'Database'], out: ['Résultat attendu', 'Expected result'] };
 
-function lineHtml(text, l) {
+function lineHtml(text, l, web) {
   let m;
   if ((m = text.match(/^#ex (\d+)(?: ([\d.,]+))?(?:\s*:\s*(.*))?$/))) {
     const pts = m[2] ? (l === 'en' ? ` <span>(${m[2].replace(',', '.')} marks)</span>` : ` <span>(${m[2].replace('.', ',')} points)</span>`) : '';
@@ -58,18 +58,18 @@ function lineHtml(text, l) {
   }
   if (text.startsWith('## ')) return `<h3>${inline(pick(text.slice(3), l))}</h3>`;
   if (text.startsWith('# ')) return `<h2>${inline(pick(text.slice(2), l))}</h2>`;
-  if ((m = text.match(/^\.\.(\d+)$/))) return '<div class="dots"></div>'.repeat(+m[1]);
+  if ((m = text.match(/^\.\.(\d+)$/))) return web ? '' : '<div class="dots"></div>'.repeat(+m[1]);
   if ((m = text.match(/^\s*\[( |x)\] (.*)$/))) return `<div class="chk"><i class="${m[1] === 'x' ? 'on' : ''}"></i><span>${inline(pick(m[2], l))}</span></div>`;
   if ((m = text.match(/^(\s*)(\d+\)|[a-h]\)|-) (.*)$/)))
     return `<div class="li${m[1] || /^[a-h]/.test(m[2]) ? ' sub' : ''}"><span>${m[2] === '-' ? '–' : m[2]}</span><div>${inline(pick(m[3], l))}</div></div>`;
   const t = pick(text, l);
   return `<p${/[::]\**$/.test(t) ? ' class="lead"' : ''}>${inline(t)}</p>`;
 }
-/** web: markup for the on-screen lesson (wrapping pseudo-code lines, scrollable tables and code) instead of the PDF. */
+/** web: markup for the on-screen lesson (wrapping pseudo-code lines, scrollable tables and code, no dotted answer lines) instead of the PDF. */
 export function renderBody(lines, l, web = false) {
   const scroll = web ? ' tabindex="0"' : '';
   return blocks(lines).map(b => {
-    if (b.t === 'line') return lineHtml(b.text, l);
+    if (b.t === 'line') return lineHtml(b.text, l, web);
     if (b.lang === 'algo') return algo(b, web);
     if (b.lang === 'table') {
       const rows = b.lines.filter(Boolean).map(r => pick(r, l).split('|').map(c => inline(c.trim())));
