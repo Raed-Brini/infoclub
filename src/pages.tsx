@@ -4,6 +4,7 @@ import { CHAPTER_QUIZ } from './data/chapterQuiz';
 import { QUIZ, type Q } from './data/quiz';
 import { byId, DOCS, LEVELS, levelIds, pdfUrl, SUBJECTS, type Doc, type Lang, type LevelId } from './docs';
 import { dur, useT } from './i18n';
+import LessonView from './LessonView';
 import PdfView from './PdfView';
 import Stepper from './Stepper';
 import { actions, useProgress } from './store';
@@ -117,10 +118,20 @@ export function Level({ level, sub }: { level: LevelId; sub?: string }) {
   );
 }
 
+type View = 'read' | 'pdf';
+/** The reader's own choice if there is one, otherwise the reading view on small screens. */
+const firstView = (): View => {
+  try { const v = localStorage.getItem('infoclub-view'); if (v === 'read' || v === 'pdf') return v; } catch { /* storage blocked */ }
+  return matchMedia('(max-width: 940px)').matches ? 'read' : 'pdf';
+};
+
 export function DocPage({ d, corr, startTimer }: { d: Doc; corr: boolean; startTimer: (d: Doc) => void }) {
   const { t, lang, colon } = useT();
   const p = useProgress();
   const [pl, setPl] = useState<Lang>(lang);
+  const [view, setV] = useState(firstView);
+  const setView = (v: View) => { setV(v); try { localStorage.setItem('infoclub-view', v); } catch { /* storage blocked */ } };
+  const reading = d.kind === 'cours' && view === 'read';
   useEffect(() => setPl(lang), [lang]);
   useEffect(() => actions.opened(d.id), [d.id]);
   const same = DOCS.filter(x => x.level === d.level && x.subject === d.subject);
@@ -129,12 +140,17 @@ export function DocPage({ d, corr, startTimer }: { d: Doc; corr: boolean; startT
   const at = order.indexOf(d), prev = order[at - 1], next = order[at + 1];
   const url = pdfUrl(d, pl, corr), n = d.pages[pl + (corr ? '-corr' : '')], done = p.done.includes(d.id), fav = p.fav.includes(d.id);
   return (
-    <div className="wrap page doc">
+    <div className={reading ? 'wrap page doc reading' : 'wrap page doc'}>
       <aside className="doc-side">
         <a className="back" href={`#/${d.level}/${d.subject}`}><ChevronLeft size={18} aria-hidden />{t('back')} {LEVELS[d.level].code}</a>
         <h1 tabIndex={-1}>{d.title[lang]}</h1>
         <p>{d.sum[lang]}</p>
-        <p className="meta">{SUBJECTS[d.subject][lang]}. {t('time') + colon + dur(d.min)}, {n} {t(n > 1 ? 'pages' : 'page')}.</p>
+        <p className="meta">{SUBJECTS[d.subject][lang]}. {t('time') + colon + dur(d.min)}{!reading && `, ${n} ${t(n > 1 ? 'pages' : 'page')}`}.</p>
+        {d.kind === 'cours' && (
+          <div className="seg" role="group" aria-label={t('view')}>
+            {(['read', 'pdf'] as const).map(v => <button key={v} aria-pressed={view === v} onClick={() => setView(v)}>{v === 'read' ? t('read') : 'PDF'}</button>)}
+          </div>
+        )}
         {d.corr && (
           <nav className="seg" aria-label={d.title[lang]}>
             <a href={`#/doc/${d.id}`} aria-current={!corr ? 'page' : undefined}>{t('paper')}</a>
@@ -154,7 +170,7 @@ export function DocPage({ d, corr, startTimer }: { d: Doc; corr: boolean; startT
         </fieldset>
       </aside>
       <div className="doc-main">
-        <PdfView key={url} url={url} title={d.title[lang]} pages={n} />
+        {reading ? <LessonView id={d.id} lang={pl} /> : <PdfView key={url} url={url} title={d.title[lang]} pages={n} />}
         <nav className="pn" aria-label={t('chapters')}>
           {prev && <a href={`#/doc/${prev.id}`}><small><ChevronLeft size={16} aria-hidden />{t('prevDoc')}</small>{prev.title[lang]}</a>}
           {next && <a className="nx" href={`#/doc/${next.id}`}><small>{t('nextDoc')}<ChevronRight size={16} aria-hidden /></small>{next.title[lang]}</a>}

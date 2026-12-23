@@ -18,7 +18,18 @@ function algoLine(l) {
   return parts.map(p => p.startsWith('"') ? esc(p) : p.startsWith('//') ? `<i>${esc(p)}</i>`
     : esc(p).replace(/&lt;-/g, '←').replace(/&lt;=/g, '≤').replace(/&gt;=/g, '≥').replace(/!=/g, '≠').replace(KW, '<b>$1</b>')).join('');
 }
-function algo(b) {
+/** One block per line, so that long lines wrap under their own indentation. */
+const webLines = (src, html) => src.map((l, i) => `<div style="--i:${l.search(/\S|$/)}">${html[i] || ' '}\n</div>`).join('');
+/** Cuts highlighted code into lines, closing and reopening the <span>s that run over several lines. */
+function splitHtml(h) {
+  const open = [];
+  return h.split('\n').map(l => {
+    const start = open.join('');
+    for (const m of l.matchAll(/<span[^>]*>|<\/span>/g)) if (m[0] === '</span>') open.pop(); else open.push(m[0]);
+    return start + l + '</span>'.repeat(open.length);
+  });
+}
+function algo(b, web) {
   const k = b.lines.indexOf('---');
   const code = k < 0 ? b.lines : b.lines.slice(0, k);
   let side = '';
@@ -33,7 +44,7 @@ function algo(b) {
     for (const l of b.lines.slice(k + 1)) { if (l.startsWith('=')) { flush(); head = l.slice(1); } else if (l.trim()) rows.push(l); }
     flush();
   }
-  return `<div class="algo"><pre>${code.map(algoLine).join('\n')}</pre>${side && `<div class="side">${side}</div>`}</div>`;
+  return `<div class="algo">${web ? `<div class="lines">${webLines(code, code.map(algoLine))}</div>` : `<pre>${code.map(algoLine).join('\n')}</pre>`}${side && `<div class="side">${side}</div>`}</div>`;
 }
 const LABEL = { py: 'Python', html: 'HTML', css: 'CSS', js: 'JavaScript', sql: 'SQL', php: 'PHP', text: '' };
 const HL = { py: 'python', html: 'xml', css: 'css', js: 'javascript', sql: 'sql', php: 'php' };
@@ -54,19 +65,21 @@ function lineHtml(text, l) {
   const t = pick(text, l);
   return `<p${/[::]\**$/.test(t) ? ' class="lead"' : ''}>${inline(t)}</p>`;
 }
-export function renderBody(lines, l) {
+/** web: markup for the on-screen lesson (wrapping pseudo-code lines, scrollable tables and code) instead of the PDF. */
+export function renderBody(lines, l, web = false) {
+  const scroll = web ? ' tabindex="0"' : '';
   return blocks(lines).map(b => {
     if (b.t === 'line') return lineHtml(b.text, l);
-    if (b.lang === 'algo') return algo(b);
+    if (b.lang === 'algo') return algo(b, web);
     if (b.lang === 'table') {
       const rows = b.lines.filter(Boolean).map(r => pick(r, l).split('|').map(c => inline(c.trim())));
-      return `<table class="tb ${b.arg}">${rows.map((r, i) => '<tr>' + r.map(c => i || b.arg.includes('nohead') ? `<td>${c}</td>` : `<th>${c}</th>`).join('') + '</tr>').join('')}</table>`;
+      return `${web ? '<div class="scroll" tabindex="0">' : ''}<table class="tb ${b.arg}">${rows.map((r, i) => '<tr>' + r.map(c => i || b.arg.includes('nohead') ? `<td>${c}</td>` : `<th>${c}</th>`).join('') + '</tr>').join('')}</table>${web ? '</div>' : ''}`;
     }
     if (BOX[b.lang]) return `<div class="box ${b.lang}"><b class="bt">${BOX[b.lang][l === 'en' ? 1 : 0]}</b>${b.lines.filter(x => x.trim()).map(x => lineHtml(x, l)).join('')}</div>`;
     if (b.lang in LABEL) {
       const code = b.lines.filter(x => !x.startsWith('%')).join('\n');
       const h = HL[b.lang] ? hljs.highlight(code, { language: HL[b.lang] }).value : esc(code);
-      return `<div class="code">${LABEL[b.lang] && `<em>${LABEL[b.lang]}</em>`}<pre>${h}</pre></div>`;
+      return `<div class="code">${LABEL[b.lang] && `<em>${LABEL[b.lang]}</em>`}${web && LABEL[b.lang] ? `<div class="lines num">${webLines(code.split('\n'), splitHtml(h))}</div>` : `<pre${scroll}>${h}</pre>`}</div>`;
     }
     throw new Error('Unknown block ' + b.lang);
   }).join('\n');

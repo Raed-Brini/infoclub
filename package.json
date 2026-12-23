@@ -4,7 +4,10 @@
   "version": "1.0.0",
   "type": "module",
   "scripts": {
+    "lessons": "node scripts/build-lessons.mjs",
+    "predev": "npm run lessons",
     "dev": "vite",
+    "prebuild": "npm run lessons",
     "build": "tsc --noEmit && vite build",
     "preview": "vite preview",
     "test:content": "node scripts/check.mjs",

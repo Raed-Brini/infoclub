@@ -43,7 +43,7 @@ export default function Stepper() {
         <label htmlFor="n">{t('tryit')}</label>
         <input id="n" name="n" inputMode="numeric" autoComplete="off" value={text} onChange={e => { setText(e.target.value.replace(/\D/g, '').slice(0, 5)); setI(0); }} />
       </div>
-      <div className="code" translate="no">
+      <div className="run" translate="no">
         <span className="hl" style={{ transform: `translateY(${cur.line * 100}%)` }} aria-hidden="true" />
         {CODE.map((l, k) => <div key={k} className={k === cur.line ? 'on' : ''}>{l}</div>)}
       </div>
