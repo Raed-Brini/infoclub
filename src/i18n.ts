@@ -37,6 +37,10 @@ const S = {
   question: ['Question', 'Question'], check: ['Vérifier', 'Check'], nextQ: ['Question suivante', 'Next question'], see: ['Voir mon résultat', 'See my result'], right: ['Juste.', 'Correct.'], wrong: ['Pas tout à fait.', 'Not quite.'], again: ['Refaire le quiz', 'Take the quiz again'], review: ['À revoir', 'To review'], perfect: ['Tout est juste. Bravo !', 'All correct. Well done!'],
   notFound: ["Cette page n'existe pas.", 'This page does not exist.'], home: ["Retour à l'accueil", 'Back to home'],
   foot: ["InfoClub est un site d'entraînement indépendant. Ses sujets sont originaux et ne sont pas des épreuves officielles.", 'InfoClub is an independent practice site. Its papers are original and are not official exams.'],
+  accountS: ['Compte', 'Account'], signInS: ['Connexion', 'Sign in'],
+  joinT: ['Garde ta progression partout.', 'Keep your progress everywhere.'], joinP: ['Crée un compte gratuit : tes chapitres terminés, tes scores et tes documents te suivent sur ton téléphone et ton ordinateur.', 'Create a free account: your finished chapters, scores and documents follow you on your phone and your computer.'],
+  anim: ['Animations', 'Animations'], animP: ["Lance un algorithme : la ligne en cours s'allume dans le pseudo-code. Change les valeurs pour essayer tes propres exemples.", 'Play an algorithm: the current line lights up in the pseudocode. Change the values to try your own examples.'],
+  vars: ['Variables', 'Variables'], replay: ['Revoir', 'Replay'], stepB: ['Étape précédente', 'Previous step'], stepF: ['Étape suivante', 'Next step'], step: ['Étape', 'Step'], speed: ['Vitesse', 'Speed'], slow: ['Lent', 'Slow'], normal: ['Normal', 'Normal'], fast: ['Rapide', 'Fast'], tryIt: ['Essayer ces valeurs', 'Try these values'], to: ['à', 'to'], letters: ['caractères', 'characters'], oneInt: ['un entier de', 'a whole number from'], ints: ['entiers, de', 'whole numbers, from'],
   exName: ['Devoir', 'Exam'],
 } as const;
 export type Key = keyof typeof S;

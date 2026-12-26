@@ -1,6 +1,7 @@
 import { Bookmark, Check, ChevronLeft, ChevronRight, Download, ListChecks, Timer } from 'lucide-react';
 import { useEffect, useMemo, useState, type ReactNode } from 'react';
-import { useAccount } from './account';
+import { remembered, useAccount } from './account';
+import { DEMO_IDS } from './demoIds';
 import { CHAPTER_QUIZ } from './data/chapterQuiz';
 import { QUIZ, type Q } from './data/quiz';
 import { byId, DOCS, LEVELS, levelIds, pdfUrl, SUBJECTS, type Doc, type Lang, type LevelId } from './docs';
@@ -22,6 +23,7 @@ export function Home() {
     <>
       <Hero />
       <Route />
+      <Join />
       <section className="wall-s wrap">
         <h2>{t('wallT')}</h2>
         <div className="wall">{WALL.map(([id, span]) => <Poster key={id} d={byId(id)!} span={span} tag={LEVELS[byId(id)!.level].code} />)}</div>
@@ -41,6 +43,18 @@ export function Home() {
         </div>
       </section>
     </>
+  );
+}
+
+/** Says what an account is for, to people who are not signed in. */
+function Join() {
+  const { t } = useT();
+  if (useAccount().user || remembered()) return null;
+  return (
+    <aside className="join"><div className="wrap">
+      <div><h2>{t('joinT')}</h2><p>{t('joinP')}</p></div>
+      <div className="join-b"><a className="btn" href="#/compte/nouveau">{t('signUp')}</a><a className="btn ghost" href="#/compte">{t('signIn')}</a></div>
+    </div></aside>
   );
 }
 
@@ -89,6 +103,7 @@ export function Level({ level, sub }: { level: LevelId; sub?: string }) {
                   <p>{c.sum[lang]}</p>
                   <div className="links">
                     <DocLink d={c}>{t('lesson')}, {dur(c.min)}</DocLink>
+                    {DEMO_IDS.has(c.id) && <a className="doclink" href={`#/doc/${c.id}/voir`}>{t('anim')}</a>}
                     {s && <><DocLink d={s}>{t('set')}, {dur(s.min)}</DocLink><DocLink d={s} corr>{t('key')}</DocLink></>}
                     <QuizLink id={c.id} />
                   </div>
@@ -118,20 +133,20 @@ export function Level({ level, sub }: { level: LevelId; sub?: string }) {
   );
 }
 
-type View = 'read' | 'pdf';
-/** The reader's own choice if there is one, otherwise the reading view on small screens. */
-const firstView = (): View => {
+type View = 'read' | 'pdf' | 'see';
+/** The reader's own choice if there is one, otherwise the reading view on small screens and for lessons with animations. */
+const firstView = (id: string): View => {
   try { const v = localStorage.getItem('infoclub-view'); if (v === 'read' || v === 'pdf') return v; } catch { /* storage blocked */ }
-  return matchMedia('(max-width: 940px)').matches ? 'read' : 'pdf';
+  return DEMO_IDS.has(id) || matchMedia('(max-width: 940px)').matches ? 'read' : 'pdf';
 };
 
-export function DocPage({ d, corr, startTimer }: { d: Doc; corr: boolean; startTimer: (d: Doc) => void }) {
+export function DocPage({ d, corr, see, startTimer }: { d: Doc; corr: boolean; see: boolean; startTimer: (d: Doc) => void }) {
   const { t, lang, colon } = useT();
   const p = useProgress();
   const [pl, setPl] = useState<Lang>(lang);
-  const [view, setV] = useState(firstView);
-  const setView = (v: View) => { setV(v); try { localStorage.setItem('infoclub-view', v); } catch { /* storage blocked */ } };
-  const reading = view === 'read';
+  const [view, setV] = useState<View>(() => (see ? 'see' : firstView(d.id)));
+  const setView = (v: View) => { setV(v); if (v !== 'see') try { localStorage.setItem('infoclub-view', v); } catch { /* storage blocked */ } };
+  const reading = view !== 'pdf', demos = DEMO_IDS.has(d.id);
   const timerBtn = d.kind === 'exam' && !corr && <button className="btn ghost" onClick={() => startTimer(d)}><Timer size={18} aria-hidden />{t('startT')}</button>;
   useEffect(() => setPl(lang), [lang]);
   useEffect(() => actions.opened(d.id), [d.id]);
@@ -157,8 +172,8 @@ export function DocPage({ d, corr, startTimer }: { d: Doc; corr: boolean; startT
     <div className={reading ? 'wrap page doc reading' : 'wrap page doc'}>
       <aside className="doc-side">
         {reading && timerBtn && <p className="meta">{t('onPaper')}</p>}
-        <div className="seg" role="group" aria-label={t('view')}>
-          {(['read', 'pdf'] as const).map(v => <button key={v} aria-pressed={view === v} onClick={() => setView(v)}>{v === 'read' ? t('read') : 'PDF'}</button>)}
+        <div className={demos ? 'seg three' : 'seg'} role="group" aria-label={t('view')}>
+          {(demos ? (['read', 'see', 'pdf'] as const) : (['read', 'pdf'] as const)).map(v => <button key={v} aria-pressed={view === v} onClick={() => setView(v)}>{v === 'read' ? t('read') : v === 'see' ? t('anim') : 'PDF'}</button>)}
         </div>
         {d.corr && (
           <nav className="seg" aria-label={d.title[lang]}>
@@ -181,7 +196,7 @@ export function DocPage({ d, corr, startTimer }: { d: Doc; corr: boolean; startT
         </fieldset>
       </aside>
       <div className="doc-main">
-        {reading ? <LessonView id={d.id + (corr ? '-corr' : '')} lang={pl} /> : <PdfView key={url} url={url} title={d.title[lang]} pages={n} />}
+        {reading ? <LessonView id={d.id + (corr ? '-corr' : '')} lang={pl} only={view === 'see'} /> : <PdfView key={url} url={url} title={d.title[lang]} pages={n} />}
         {reading && d.corr && !corr && <a className="btn see-key" href={`#/doc/${d.id}/corr`}>{t('seeKey')}</a>}
         <nav className="pn" aria-label={t('chapters')}>
           {prev && <a href={`#/doc/${prev.id}`}><small><ChevronLeft size={16} aria-hidden />{t('prevDoc')}</small>{prev.title[lang]}</a>}
@@ -274,8 +289,9 @@ export function Notebook() {
     <>
     <div className="wrap page book-top">
       <h1 tabIndex={-1}>{t('progress')}</h1>
-      {user ? <p>{t(sync === 'error' ? 'syncError' : 'progAcc')}</p> : <p>{t('progP')} <a href="#/compte">{t('progIn')}</a></p>}
+      {user ? <p>{t(sync === 'error' ? 'syncError' : 'progAcc')}</p> : <p>{t('progP')}</p>}
     </div>
+    <Join />
     <Route />
     <div className="wrap page book">
       <table className="prog">

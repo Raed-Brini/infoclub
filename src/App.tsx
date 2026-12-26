@@ -1,6 +1,6 @@
 import { Pause, Play, Search, UserRound, X } from 'lucide-react';
 import { useEffect, useRef, useState } from 'react';
-import { useAccount } from './account';
+import { remembered, useAccount } from './account';
 import AccountPage, { NewPassword } from './AccountPage';
 import { CHAPTER_QUIZ } from './data/chapterQuiz';
 import { linkLang } from './emailLink';
@@ -51,7 +51,7 @@ function Shell() {
   const [a, b, c] = route, doc = a === 'doc' ? byId(b) : undefined, lesson = a === 'quiz' && b in CHAPTER_QUIZ ? byId(b) : undefined;
   const page = !a ? <Home />
     : isLevel(a) ? <Level level={a} sub={b} />
-    : doc ? <DocPage key={doc.id} d={doc} corr={c === 'corr' && doc.corr} startTimer={(d: Doc) => saveTimer({ id: d.id, end: Date.now() + d.min * 60000, left: null })} />
+    : doc ? <DocPage key={doc.id + (c === 'voir' ? c : '')} d={doc} corr={c === 'corr' && doc.corr} see={c === 'voir'} startTimer={(d: Doc) => saveTimer({ id: d.id, end: Date.now() + d.min * 60000, left: null })} />
     : a === 'quiz' && isLevel(b) ? <Quiz key={b} level={b} />
     : a === 'quiz' && lesson ? <Quiz key={b} level={lesson.level} lesson={lesson} />
     : a === 'cahier' ? <Notebook />
@@ -69,10 +69,11 @@ function Shell() {
             <a href="#/cahier" aria-current={a === 'cahier' ? 'page' : undefined}>{t('progress')}</a>
           </nav>
           <button className="tool" onClick={() => setSearch(true)} aria-label={t('search')}><Search size={20} aria-hidden /></button>
-          <a className={user ? 'tool acc on' : 'tool acc'} href="#/compte" aria-label={t(user ? 'account' : 'signIn')} aria-current={a === 'compte' ? 'page' : undefined}><UserRound size={20} aria-hidden /></a>
           <button className="tool lang" lang={lang === 'fr' ? 'en' : 'fr'} onClick={() => setLang(lang === 'fr' ? 'en' : 'fr')} aria-label={lang === 'fr' ? 'Switch to English' : 'Passer en français'}>
             <span className={lang === 'fr' ? 'on' : ''}>FR</span><span className={lang === 'en' ? 'on' : ''}>EN</span>
           </button>
+          {user || remembered() ? <a className="btn ghost acc" href="#/compte" aria-current={a === 'compte' ? 'page' : undefined}><UserRound size={18} aria-hidden /><span className="w">{t('account')}</span><span className="n">{t('accountS')}</span></a>
+            : <><a className="btn ghost acc" href="#/compte" aria-current={a === 'compte' && !b ? 'page' : undefined}><span className="w">{t('signIn')}</span><span className="n">{t('signInS')}</span></a><a className="btn acc acc-new" href="#/compte/nouveau" aria-current={b === 'nouveau' ? 'page' : undefined}>{t('signUp')}</a></>}
         </div>
       </header>
       <main ref={main} tabIndex={-1} id="main">{page}</main>

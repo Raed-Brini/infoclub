@@ -11,6 +11,8 @@ let state: AccountState = { phase: 'off', user: null, sync: 'saved' };
 const subs = new Set<() => void>();
 const put = (p: Partial<AccountState>) => { state = { ...state, ...p }; subs.forEach(f => f()); };
 const readBase = (): { uid: string; p: Progress } | null => { try { const b = JSON.parse(localStorage.getItem(BASE) || 'null'); return b && { uid: b.uid, p: clean(b.p) }; } catch { return null; } };
+/** Someone is signed in on this device, even if Firebase has not answered yet. */
+export const remembered = () => state.phase !== 'out' && !!readBase();
 const writeBase = (b: { uid: string; p: Progress } | null) => { try { if (b) localStorage.setItem(BASE, JSON.stringify(b)); else localStorage.removeItem(BASE); } catch { /* storage blocked */ } };
 
 let mod: Promise<typeof import('./firebase')> | undefined;

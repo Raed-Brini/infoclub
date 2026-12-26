@@ -1,9 +1,12 @@
-import { useEffect, useRef, useState } from 'react';
+import { lazy, Suspense, useEffect, useRef, useState } from 'react';
+import { DEMO_IDS } from './demoIds';
 import type { Lang } from './docs';
 import { useT } from './i18n';
 
+const Demos = lazy(() => import('./Demos'));
+
 /** A document as a normal web page: text reflows, only long code and wide tables scroll sideways. */
-export default function LessonView({ id, lang: l }: { id: string; lang: Lang }) {
+export default function LessonView({ id, lang: l, only }: { id: string; lang: Lang; only?: boolean }) {
   const { t } = useT();
   const box = useRef<HTMLDivElement>(null);
   const [html, setHtml] = useState<string | null>(null);
@@ -26,14 +29,16 @@ export default function LessonView({ id, lang: l }: { id: string; lang: Lang }) 
     h.scrollIntoView({ behavior: matchMedia('(prefers-reduced-motion: reduce)').matches ? 'auto' : 'smooth' });
   };
   return (
-    <article className="lesson" lang={l}>
-      {parts.length > 1 && (
+    <article className={only ? 'lesson only' : 'lesson'} lang={l}>
+      {only && <p className="only-p">{t('animP')}</p>}
+      {!only && parts.length > 1 && (
         <details className="toc">
           <summary>{t('toc')}</summary>
           <ul>{parts.map((p, i) => <li key={i}><button onClick={e => { e.currentTarget.closest('details')!.open = false; go(i); }}>{p}</button></li>)}</ul>
         </details>
       )}
       <div ref={box} dangerouslySetInnerHTML={{ __html: html }} />
+      {DEMO_IDS.has(id) && parts.length > 0 && <Suspense>{<Demos key={id + l} id={id} box={box.current!} lang={l} />}</Suspense>}
     </article>
   );
 }

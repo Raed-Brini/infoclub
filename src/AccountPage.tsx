@@ -71,6 +71,7 @@ export default function AccountPage({ mode }: { mode: 'in' | 'up' | 'reset' }) {
     <Shell title={t(mode === 'up' ? 'signUp' : mode === 'reset' ? 'resetT' : 'signIn')} aside={mode !== 'reset' && <><p>{t('accP')}</p><p>{t('accKeep')}</p><p className="meta">{t('accData')}</p></>}>
       <div className="stack">
         {status}
+        {mode !== 'reset' && <nav className="seg" aria-label={t('account')}><a href="#/compte" aria-current={mode === 'in' ? 'page' : undefined}>{t('signIn')}</a><a href="#/compte/nouveau" aria-current={mode === 'up' ? 'page' : undefined}>{t('signUp')}</a></nav>}
         {mode === 'reset' ? <p>{t('resetP')}</p> : <>{g}<p className="sep">{t('or')}</p></>}
         <form onSubmit={submit}>
           <div className="field">
@@ -81,8 +82,8 @@ export default function AccountPage({ mode }: { mode: 'in' | 'up' | 'reset' }) {
           {alert}
           <button className="btn" disabled={busy}>{t(mode === 'up' ? 'signUp' : mode === 'reset' ? 'sendLink' : 'signIn')}</button>
         </form>
-        {mode === 'in' && <><a className="link" href="#/compte/oubli">{t('forgot')}</a><a className="link" href="#/compte/nouveau">{t('signUp')}</a></>}
-        {mode !== 'in' && <a className="link" href="#/compte">{t('signIn')}</a>}
+        {mode === 'in' && <a className="link" href="#/compte/oubli">{t('forgot')}</a>}
+        {mode === 'reset' && <a className="link" href="#/compte">{t('signIn')}</a>}
       </div>
     </Shell>
   );
