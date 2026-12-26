@@ -1,11 +1,14 @@
-import { Pause, Play, Shuffle } from 'lucide-react';
+import { ChevronUp, Pause, Play, Shuffle } from 'lucide-react';
 import { useEffect, useRef, useState } from 'react';
-import { LEVELS, levelIds } from './docs';
+import { byId, LEVELS, levelIds } from './docs';
+import { act, drawGuy, newPose, tumble, type Balls } from './guy';
 import { useT, type Key } from './i18n';
 
 type Step = { cmp: [number, number] } | { swap: [number, number] };
+/** ok: how many are in place at the start of the row; tail: how many at the end. */
+interface Sorted { ok: number; tail: number }
 /** Real sorting algorithms: each comparison and each move is one step. `v` changes as they run. */
-function* selection(v: number[], s: { ok: number }): Generator<Step> {
+function* selection(v: number[], s: Sorted): Generator<Step> {
   for (let i = 0; i < v.length - 1; i++) {
     let m = i;
     for (let j = i + 1; j < v.length; j++) { yield { cmp: [m, j] }; if (v[j] < v[m]) m = j; }
@@ -13,7 +16,7 @@ function* selection(v: number[], s: { ok: number }): Generator<Step> {
     s.ok = i + 1;
   }
 }
-function* insertion(v: number[], s: { ok: number }): Generator<Step> {
+function* insertion(v: number[], s: Sorted): Generator<Step> {
   for (let i = 1; i < v.length; i++) {
     for (let j = i; j > 0; j--) { yield { cmp: [j - 1, j] }; if (v[j - 1] <= v[j]) break; [v[j - 1], v[j]] = [v[j], v[j - 1]]; yield { swap: [j, j - 1] }; }
     s.ok = i + 1;
@@ -23,8 +26,16 @@ function* shell(v: number[]): Generator<Step> {
   let p = 1; while (3 * p + 1 < v.length) p = 3 * p + 1;
   for (; p >= 1; p = Math.floor(p / 3)) for (let i = p; i < v.length; i++) for (let j = i; j >= p; j -= p) { yield { cmp: [j - p, j] }; if (v[j - p] <= v[j]) break; [v[j - p], v[j]] = [v[j], v[j - p]]; yield { swap: [j, j - p] }; }
 }
-const ALGOS: { name: Key; doc: string; run: (v: number[], s: { ok: number }) => Generator<Step> }[] = [
-  { name: 'algoSel', doc: '3si-algo-c3', run: selection }, { name: 'algoShell', doc: '4si-algo-c4', run: shell }, { name: 'algoIns', doc: '3si-algo-c3', run: insertion },
+function* bubble(v: number[], s: Sorted): Generator<Step> {
+  for (let end = v.length - 1; end > 0; end--) {
+    let moved = false;
+    for (let i = 0; i < end; i++) { yield { cmp: [i, i + 1] }; if (v[i] > v[i + 1]) { [v[i], v[i + 1]] = [v[i + 1], v[i]]; moved = true; yield { swap: [i, i + 1] }; } }
+    s.tail++;
+    if (!moved) return;
+  }
+}
+const ALGOS: { name: Key; doc: string; run: (v: number[], s: Sorted) => Generator<Step> }[] = [
+  { name: 'algoSel', doc: '3si-algo-c3', run: selection }, { name: 'algoBub', doc: '3si-algo-c3', run: bubble }, { name: 'algoIns', doc: '3si-algo-c3', run: insertion }, { name: 'algoShell', doc: '4si-algo-c4', run: shell },
 ];
 const shuffled = (n: number) => { const v = Array.from({ length: n }, (_, i) => i); for (let i = n - 1; i; i--) { const j = Math.floor(Math.random() * (i + 1)); [v[i], v[j]] = [v[j], v[i]]; } return v; };
 
@@ -34,18 +45,54 @@ export default function Hero() {
   const [which, setWhich] = useState(0);
   const [round, setRound] = useState(0);
   const [on, setOn] = useState(!calm);
+  const root = useRef<HTMLDivElement>(null);
   const canvas = useRef<HTMLCanvasElement>(null), count = useRef<HTMLSpanElement>(null), live = useRef(on);
   live.current = on;
   const wake = useRef(() => {});
-  const root = useRef<HTMLDivElement>(null);
+  const [menu, setMenu] = useState(false);
+  const [kicked, setKicked] = useState(false);
+  const change = (i: number) => { setWhich(i); setRound(q => q + 1); setKicked(false); };
+  const now = useRef(which);
+  now.current = which;
+  // The acrobat has his own canvas, over the whole area.
+  const over = useRef<HTMLCanvasElement>(null), guy = useRef({ enter: (_: Balls) => {}, leave: () => {}, wake: () => {} });
+  useEffect(() => {
+    const el = over.current!, g = el.getContext('2d')!, p = newPose();
+    let show: Generator<void> | null = null, raf = 0, last = 0, step = 16, free = false, h = 50, late: ReturnType<typeof setTimeout>;
+    const fit = () => { const q = Math.min(devicePixelRatio, 2); el.width = el.clientWidth * q; el.height = el.clientHeight * q; g.setTransform(q, 0, 0, q, 0, 0); h = Math.max(40, Math.min(84, el.clientWidth * 0.054)); };
+    const bar = () => {
+      const box = el.getBoundingClientRect(), q = (s: string) => root.current!.querySelector(s)!.getBoundingClientRect(), l = q('.pick'), a = q('.deck>a');
+      return { bottom: box.height, width: box.width, label: l.right - box.left, linkL: a.left - box.left, linkR: a.right - box.left };
+    };
+    const tick = (t: number) => {
+      raf = 0; if (!show) return;
+      step = Math.min(40, last ? t - last : 16); last = t;
+      if (!live.current) { last = 0; return; }
+      const end = show.next().done;
+      g.clearRect(0, 0, el.clientWidth, el.clientHeight);
+      if (end) { show = null; return; }
+      drawGuy(g, p, h); raf = requestAnimationFrame(tick);
+    };
+    const wakeGuy = () => { if (show && !raf) { last = 0; raf = requestAnimationFrame(tick); } };
+    guy.current = {
+      enter: balls => {
+        fit(); Object.assign(p, newPose()); free = false;
+        show = act(p, h, () => step, balls, bar, () => { free = true; setKicked(true); late = setTimeout(() => change((now.current + 1) % ALGOS.length), 300); });
+        wakeGuy();
+      },
+      leave: () => { if (show && !free) { free = true; show = tumble(p, h, () => step, el.clientHeight); wakeGuy(); } },
+      wake: wakeGuy,
+    };
+    return () => { show = null; clearTimeout(late); cancelAnimationFrame(raf); guy.current = { enter: () => {}, leave: () => {}, wake: () => {} }; };
+  }, []);
   useEffect(() => {
     const el = canvas.current!, g = el.getContext('2d')!, a = ALGOS[which];
     const n = innerWidth < 700 ? 6 : innerWidth < 1100 ? 8 : 9;
     // v[slot] = ball. Balls are numbered by size, so the row is sorted when v = 0, 1, 2…
-    const v = shuffled(n), st = { ok: 0 }, it = a.run(v, st);
-    const ball = Array.from({ length: n }, () => ({ x: 0, lift: 0, warm: 0, settled: 0, land: 1 }));
+    const v = shuffled(n), st: Sorted = { ok: 0, tail: 0 }, it = a.run(v, st);
+    const ball = Array.from({ length: n }, () => ({ x: 0, lift: 0, warm: 0, settled: 0, land: 1, push: 0 }));
     let W = 0, H = 0, r: number[] = [], sky = 0, side = 0, made = 0, raf = 0, last = 0, seen = true, rest = 0;
-    let look: number[] = [], doneAt = -1, clock = 0, intro = true;
+    let look: number[] = [], doneAt = -1, clock = 0, intro = true, called = false;
     let fly: { a: number; b: number; from: [number, number]; t: number; ms: number } | null = null;
     const slots = () => { // where each ball belongs, for the present order
       const gap = (W - 2 * side - r.reduce((s, x) => s + 2 * x, 0)) / (n - 1), at = new Array<number>(n);
@@ -74,7 +121,7 @@ export default function Hero() {
     };
     function paint() {
       g.clearRect(0, 0, W, H);
-      for (let k = 0; k < n; k++) if (!fly || (k !== fly.a && k !== fly.b)) disc(k, ball[k].x, H - r[k] - ball[k].lift);
+      for (let k = 0; k < n; k++) if (!fly || (k !== fly.a && k !== fly.b)) disc(k, ball[k].x + ball[k].push, H - r[k] - ball[k].lift);
       if (fly) {
         const at = slots(), t = smooth(Math.min(1, fly.t / fly.ms));
         const arc = (k: number, from: number, part: number) => {
@@ -115,11 +162,16 @@ export default function Hero() {
         if (!fly || (k !== fly.a && k !== fly.b)) b.x += (at[k] - b.x) * ease;
         b.lift = doneAt < 0 ? b.lift + ((look.includes(k) && !fly ? Math.min(14, r[k] * 0.35) : 0) - b.lift) * (1 - Math.exp(-dt / 80)) : hop;
         b.warm += ((look.includes(k) ? 1 : 0) - b.warm) * (1 - Math.exp(-dt / 90));
-        b.settled += ((i < st.ok ? 1 : 0) - b.settled) * (1 - Math.exp(-dt / 160));
+        b.settled += ((i < st.ok || i >= n - st.tail ? 1 : 0) - b.settled) * (1 - Math.exp(-dt / 160));
         b.land = Math.min(1, b.land + dt / 220);
       }
       paint();
-      if (doneAt >= 0 && clock - doneAt > 3600) { setWhich((which + 1) % ALGOS.length); setRound(q => q + 1); return; }
+      if (doneAt >= 0 && calm && clock - doneAt > 3600) { change((which + 1) % ALGOS.length); return; }
+      // Sorted and celebrated: the acrobat takes over, and he is the one who changes the sort.
+      if (doneAt >= 0 && !calm && !called && clock - doneAt > 700 + n * 85) {
+        called = true;
+        guy.current.enter({ row: [...v], x: k => ball[k].x + ball[k].push, r: k => r[k], floor: H, push: (k, dx) => { ball[k].push = dx; }, squash: k => { ball[k].land = 0; } });
+      }
       raf = requestAnimationFrame(tick);
     };
     wake.current = () => { if (!raf) { last = 0; raf = requestAnimationFrame(tick); } };
@@ -140,9 +192,9 @@ export default function Hero() {
     const vis = () => { if (!document.hidden) wake.current(); };
     let gone = false; document.fonts.ready.then(() => { if (!gone && el.clientWidth) { measure(); paint(); } });
     ro.observe(el); io.observe(el); document.addEventListener('visibilitychange', vis);
-    return () => { gone = true; cancelAnimationFrame(raf); raf = 1; ro.disconnect(); io.disconnect(); document.removeEventListener('visibilitychange', vis); };
+    return () => { gone = true; guy.current.leave(); cancelAnimationFrame(raf); raf = 1; ro.disconnect(); io.disconnect(); document.removeEventListener('visibilitychange', vis); };
   }, [which, round, lang]);
-  useEffect(() => { if (on) wake.current(); }, [on]);
+  useEffect(() => { if (on) { wake.current(); guy.current.wake(); } }, [on]);
   const a = ALGOS[which];
   return (
     <div className="hero" ref={root}>
@@ -155,9 +207,19 @@ export default function Hero() {
       <div className="deck">
         <button className="tool" onClick={() => setOn(!on)} aria-label={t(on ? 'pause' : 'play')}>{on ? <Pause size={20} aria-hidden /> : <Play size={20} aria-hidden />}</button>
         <button className="tool" onClick={() => { setRound(round + 1); setOn(true); }} aria-label={t('shuffle')}><Shuffle size={20} aria-hidden /></button>
-        <p><strong>{t(a.name)}</strong><span className="deck-n"><span ref={count}>0</span> {t('compares')}</span></p>
+        <div className="pick" onPointerEnter={e => { if (e.pointerType === 'mouse') setMenu(true); }} onPointerLeave={e => { if (e.pointerType === 'mouse') setMenu(false); }}
+          onBlur={e => { if (!e.currentTarget.contains(e.relatedTarget)) setMenu(false); }} onKeyDown={e => { if (e.key === 'Escape') { setMenu(false); e.currentTarget.querySelector('button')!.focus(); } }}>
+          <button className="pick-now" aria-expanded={menu} aria-controls="sorts" onClick={() => setMenu(!menu || matchMedia('(hover:hover)').matches)}>
+            <span className={kicked ? 'pick-t kicked' : 'pick-t'} key={which}><strong>{t(a.name)}</strong><span className="deck-n"><span ref={count}>0</span> {t('compares')}</span></span>
+            <ChevronUp size={18} aria-hidden /><span className="sr">{t('chooseSort')}</span>
+          </button>
+          <ul id="sorts" hidden={!menu}>
+            {ALGOS.map((q, i) => <li key={q.name}><button aria-current={i === which || undefined} onClick={() => { change(i); setOn(true); setMenu(false); }}>{t(q.name)}<span>{LEVELS[byId(q.doc)!.level].code}</span></button></li>)}
+          </ul>
+        </div>
         <a href={`#/doc/${a.doc}`}>{t('openLesson')}</a>
       </div>
+      <canvas ref={over} className="over" aria-hidden="true" />
     </div>
   );
 }

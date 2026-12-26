@@ -6,7 +6,7 @@ const S = {
   h1: ["Regarde l'algorithme travailler.", 'Watch the algorithm at work.'],
   lead: ["Cours, séries corrigées et devoirs d'informatique pour les élèves de 2TI, 3SI et 4SI. Gratuit, sans inscription.", 'Lessons, exercise sets with answers and exams for 2TI, 3SI and 4SI computer science students in Tunisia. Free, no sign-up.'],
   choose: ['Choisis ta classe', 'Choose your class'],
-  algoSel: ['Tri par sélection', 'Selection sort'], algoIns: ['Tri par insertion', 'Insertion sort'], algoShell: ['Tri Shell', 'Shell sort'], compares: ['comparaisons', 'comparisons'], play: ['Lancer', 'Play'], shuffle: ['Mélanger', 'Shuffle'], openLesson: ['Ouvrir le cours', 'Open the lesson'],
+  algoSel: ['Tri par sélection', 'Selection sort'], algoBub: ['Tri à bulles', 'Bubble sort'], chooseSort: ['Choisir un autre tri', 'Choose another sort'], algoIns: ['Tri par insertion', 'Insertion sort'], algoShell: ['Tri Shell', 'Shell sort'], compares: ['comparaisons', 'comparisons'], play: ['Lancer', 'Play'], shuffle: ['Mélanger', 'Shuffle'], openLesson: ['Ouvrir le cours', 'Open the lesson'],
   routeT: ["De la première boucle jusqu'au bac.", 'From your first loop to the Bac.'], routeP: ['Chaque station est un chapitre. Termine un cours et sa station se remplit.', 'Every station is a chapter. Finish a lesson and its station fills in.'], stationDone: ['chapitre terminé', 'chapter finished'], stationsDone: ['chapitres terminés', 'chapters finished'], here: ['tu es ici', 'you are here'],
   wallT: ['Chaque chapitre a son dessin.', 'Every chapter has its own drawing.'],
   lessons: ['cours', 'lessons'], sets: ['séries', 'exercise sets'], exams: ['devoirs', 'exams'],

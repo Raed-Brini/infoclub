@@ -53,12 +53,17 @@ h1:focus,main:focus{outline:none}
 /* Hero: a real sort, running edge to edge */
 .hero{position:relative;height:clamp(640px,100svh - 72px,900px);overflow:hidden;margin-top:-1px}
 .hero{--floor:92px;--side:max(2.5rem,calc(50% - 680px))}.hero canvas{position:absolute;inset:0 0 var(--floor);width:100%;height:calc(100% - var(--floor))}
-.hero h1{position:absolute;left:var(--side);margin-left:-.045em;top:1.4rem;max-width:7.2em;font-size:clamp(3.4rem,8.1vw,7.6rem);line-height:.88;font-weight:880;font-stretch:118%;letter-spacing:-.05em}
+.hero h1{position:absolute;left:var(--side);margin-left:-.13em;top:1.4rem;max-width:7.2em;font-size:clamp(3.4rem,8.1vw,7.6rem);line-height:.88;font-weight:880;font-stretch:118%;letter-spacing:-.05em}
 .hero-side{position:absolute;right:var(--side);top:1.9rem;width:18.5rem;font-size:1.125rem;line-height:1.42;font-weight:520}
 .hero-side nav{display:flex;gap:.5rem;margin-top:1.2rem}.hero-side nav a{flex:1;display:grid;place-items:center;min-height:52px;background:var(--ink);color:#fff;font-weight:760;font-size:1.15rem;text-decoration:none;transition:background-color .15s,color .15s}
 @media(hover:hover){.hero-side nav a:hover{background:var(--fire);color:var(--ink)}}
 .deck{position:absolute;inset:auto 0 0;height:var(--floor);display:flex;align-items:center;background:var(--ink);color:#fff;padding:0 var(--side)}.deck .tool:first-child{margin-left:-13px}
-.deck p{display:flex;gap:1.3rem;align-items:baseline;padding:0 1.6rem 0 .7rem;white-space:nowrap}.deck-n{color:#cfd6d3;font-variant-numeric:tabular-nums;min-width:11.5rem}.deck a{font-weight:680;min-height:44px;display:flex;align-items:center;white-space:nowrap}
+.hero .over{inset:0;height:100%;pointer-events:none;z-index:3}
+.pick{position:relative;align-self:stretch;display:flex;margin-right:2.4rem}.pick-now{display:flex;align-items:center;gap:.9rem;padding:0 .9rem 0 .8rem;border:0;background:none;color:inherit;text-align:left}.pick-now svg{transition:transform .2s var(--go)}.pick-now[aria-expanded=true] svg{transform:rotate(180deg)}
+.pick-t{display:flex;gap:1.3rem;align-items:baseline;white-space:nowrap}.pick ul{position:absolute;left:0;bottom:100%;min-width:max(100%,17rem);background:var(--ink);padding:.6rem 0;z-index:4}.pick li button{display:flex;justify-content:space-between;align-items:center;gap:2rem;width:100%;min-height:48px;padding:.4rem .9rem .4rem .8rem;border:0;background:none;color:#fff;font-weight:660;text-align:left}.pick li span{font-weight:500;color:#cfd6d3}.pick li button[aria-current]{background:var(--sun);color:var(--ink)}.pick li button[aria-current] span{color:var(--ink)}
+@media(hover:hover){.pick li button:not([aria-current]):hover{background:var(--fire);color:var(--ink)}.pick li button:hover span{color:inherit}}
+@media(prefers-reduced-motion:no-preference){.pick-t{animation:dropin .35s var(--go)}.pick-t.kicked{animation:kicked .3s cubic-bezier(.3,0,.9,.6) forwards}}
+@keyframes dropin{from{transform:translateY(-70px) rotate(-6deg)}}@keyframes kicked{to{transform:translate(-60px,-90px) rotate(-38deg);opacity:0}}.deck-n{color:#cfd6d3;font-variant-numeric:tabular-nums;min-width:11.5rem}.deck a{font-weight:680;min-height:44px;display:flex;align-items:center;white-space:nowrap}
 .deck :focus-visible,.route :focus-visible{outline-color:var(--sun)}
 
 /* The line */
@@ -201,7 +206,7 @@ h1:focus,main:focus{outline:none}
   .top-in{flex-wrap:wrap;gap:0;padding-top:.2rem}.logo{font-size:1.35rem}.top nav{order:5;flex-basis:100%;margin:0 -.6rem;justify-content:space-between}.top nav a{padding:0 .6rem}.top nav a::after{left:.6rem;right:.6rem;bottom:5px}
   .hero{height:clamp(620px,100svh - 116px,720px)}.hero{--side:1.125rem;--floor:64px}.hero h1{right:.8rem;top:.8rem;font-size:clamp(2.75rem,14.2vw,4.4rem);font-stretch:108%;max-width:none}
   .hero-side{left:var(--side);top:clamp(9.4rem,45vw,13.6rem);width:auto;font-size:1.05rem}.hero-side nav{margin-top:.9rem}
-  .deck{padding-left:1rem}.deck p{flex:1;display:grid;gap:0;padding:0 .4rem;line-height:1.25;font-size:.98rem}.deck-n{min-width:0}
+  .deck{padding-left:1rem}.deck .tool{width:40px}.deck>a{font-size:.95rem}.pick{flex:1;min-width:0;margin-right:.3rem}.pick-now{padding:0 .1rem;gap:.35rem}.pick-t{display:grid;gap:0;line-height:1.25;font-size:.98rem}.pick{position:static}.pick ul{left:0;right:0;min-width:0}.pick li button{padding:.4rem var(--side)}.deck-n{min-width:0}
   .wall{gap:9px;grid-auto-rows:45vw}.poster-t{padding:.8rem .85rem .5rem;font-size:1.35rem}.poster-f{padding:.45rem .85rem .6rem}.poster.big .poster-t{font-size:2.1rem}
   .paper-img{gap:.7rem;height:19rem}.paper-img img{margin-top:2.4rem}.paper-img img+img{margin-top:5rem}
   .banner .wrap{grid-template-columns:1fr;gap:0}.banner-t{padding:.6rem 0 1.1rem}.banner .art{height:150px;min-height:0;margin:0 -1.125rem;width:calc(100% + 2.25rem)}
@@ -213,3 +218,13 @@ h1:focus,main:focus{outline:none}
 @media print{.top,.foot,.doc-side,.pn,.timer,.banner .art{display:none}}
 @media(max-width:420px){.prog th,.prog td{padding-right:.5rem;font-size:.95rem}.prog tbody th{width:4rem;font-size:1.4rem}}
 @media(max-width:350px){.hero{height:690px}.hero-side{font-size:.98rem}}
+
+/* Scroll bar: the line, with a station as the handle */
+@supports selector(::-webkit-scrollbar){
+  ::-webkit-scrollbar{width:18px;height:14px}::-webkit-scrollbar-corner{background:transparent}
+  :is(html,body)::-webkit-scrollbar-track{background:linear-gradient(90deg,transparent 6px,var(--fire) 6px 12px,transparent 12px) var(--bg)}
+  :is(html,body)::-webkit-scrollbar-thumb{min-height:56px;border-radius:9px;background:#fff;border:4px solid var(--ink)}:is(html,body)::-webkit-scrollbar-thumb:hover{background:var(--sun)}:is(html,body)::-webkit-scrollbar-thumb:active{background:var(--fire)}
+  :not(html,body)::-webkit-scrollbar-track{background:transparent}:not(html,body)::-webkit-scrollbar-thumb{background:currentColor;border:4px solid transparent;background-clip:padding-box;border-radius:9px}
+}
+@supports not selector(::-webkit-scrollbar){html{scrollbar-color:var(--ink) var(--bg)}.lesson .code pre{scrollbar-color:#fff transparent}}
+@media(max-width:350px){.deck-n{display:none}}
