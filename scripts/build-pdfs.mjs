@@ -14,7 +14,7 @@ const LEVEL = {
   '4si': ["4e année Sciences de l'informatique", '4th year, Computer Science', '4SI'],
 };
 const SUBJ = { info: ['Informatique', 'Computer studies'], algo: ['Algorithmique et programmation', 'Algorithms and programming'], sti: ["Systèmes et technologies de l'informatique", 'Computer systems and technologies'] };
-const face = [['SrcSerif', '400', 'SrcSerif-400'], ['SrcSerif', '700', 'SrcSerif-700'], ['Rec', '100 599', 'RecSans-500'], ['Rec', '600 900', 'RecSans-750'], ['RecMono', '100 599', 'RecMono-450'], ['RecMono', '600 900', 'RecMono-750']]
+const face = [['SrcSerif', '400', 'SrcSerif-400'], ['SrcSerif', '700', 'SrcSerif-700'], ['Rec', '100 599', 'Archivo-500'], ['Rec', '600 900', 'Archivo-800'], ['RecMono', '100 599', 'JetMono-450'], ['RecMono', '600 900', 'JetMono-800']]
   .map(([n, w, f]) => `@font-face{font-family:${n};font-weight:${w};src:url(${font(f)})}`).join('');
 const css = `${face}
 @page{size:A4;margin:20mm 17mm 17mm}
@@ -23,38 +23,38 @@ body{font:10.4pt/1.5 SrcSerif,"DejaVu Serif",serif;color:#15182b;margin:0;font-v
 p{margin:0 0 5pt;text-align:left}
 b{font-weight:700}
 sup,sub{font-size:.72em;line-height:0}
-code{font:500 .88em RecMono,"DejaVu Sans Mono",monospace;background:#eef0f8;padding:0 2.5pt;border-radius:2pt}
-h1{font:750 19pt/1.15 Rec,sans-serif;margin:0 0 3pt;letter-spacing:-.01em}
-h2{font:700 13pt/1.25 Rec,sans-serif;margin:15pt 0 6pt;break-after:avoid;color:#1b2f8a}
+code{font:500 .88em RecMono,"DejaVu Sans Mono",monospace;background:#e8eeeb;padding:0 2.5pt;border-radius:2pt}
+h1{font:800 23pt/1.02 Rec,sans-serif;margin:0 0 5pt;letter-spacing:-.035em}
+h2{font:800 14.5pt/1.15 Rec,sans-serif;margin:15pt 0 6pt;break-after:avoid;color:#14110f}
 h2.ex{color:#15182b;border-bottom:1.2pt solid #15182b;padding-bottom:2pt;font-size:12pt}
 h2.ex span{font-weight:500;font-size:10pt;float:right;padding-top:2pt}
 h3{font:650 10.8pt/1.3 Rec,sans-serif;margin:9pt 0 4pt;break-after:avoid}
-.head{border-bottom:2pt solid #1b2f8a;padding-bottom:8pt;margin-bottom:10pt}
-.head p{margin:0;font:500 9.4pt/1.45 Rec,sans-serif;color:#50557a}
+.head{border-bottom:5pt solid #14110f;padding-bottom:8pt;margin-bottom:10pt}
+.head p{margin:0;font:500 9.4pt/1.45 Rec,sans-serif;color:#4a504e}
 .exam{width:100%;border-collapse:collapse;border:1.6pt solid #15182b;margin-bottom:9pt;font:500 9.6pt/1.45 Rec,sans-serif}
 .exam td{border:.8pt solid #15182b;padding:5pt 8pt;width:50%;vertical-align:middle}
 .exam td{text-align:center}.exam strong{display:block;font-size:13.5pt;line-height:1.2;font-weight:750}
 .name{font:500 9.6pt/1 Rec,sans-serif;margin:11pt 0 10pt;display:flex;gap:6pt}.name i{flex:1;border-bottom:.8pt dotted #555}.name i+span+i{flex:.35}
 .inst{border:solid #888;border-width:.6pt 0;padding:4pt 0;font-size:9.6pt;font-style:normal}
 .li{display:grid;grid-template-columns:17pt 1fr;margin:0 0 3.5pt}.li.sub{margin-left:15pt}.li>span{font-weight:600}
-.algo{display:flex;justify-content:space-between;gap:12pt;border:.9pt solid #15182b;border-radius:4pt;padding:7pt 9pt;margin:6pt 0 8pt;break-inside:avoid}
+.algo{display:flex;justify-content:space-between;gap:12pt;border:.9pt solid #15182b;padding:7pt 9pt;margin:6pt 0 8pt;break-inside:avoid}
 .algo pre,.code pre{margin:0;white-space:pre-wrap;font:450 8.9pt/1.5 RecMono,"DejaVu Sans Mono",monospace}
 .algo pre{flex:1;min-width:0}.algo b{font-weight:800}.algo i{color:#5d6385;font-style:normal}
 .side{flex:none;max-width:44%}
 .tdo{border-collapse:collapse;font:500 8.2pt/1.35 Rec,sans-serif;margin:0 0 6pt auto}.tdo caption{font-weight:750;padding-bottom:2pt}
 .tdo td,.tdo th{border:.7pt solid #15182b;padding:1.2pt 5pt;text-align:center}.tdo th{font-weight:700}
-.code{position:relative;background:#f4f5fa;border-left:2.4pt solid #1b2f8a;padding:7pt 9pt;margin:6pt 0 8pt;-webkit-box-decoration-break:clone;box-decoration-break:clone}
-.code em{position:absolute;right:7pt;top:5pt;font:600 7.6pt Rec,sans-serif;color:#6b71a0}
-.hljs-keyword,.hljs-name,.hljs-selector-tag,.hljs-literal{color:#1b2f8a;font-weight:700}.hljs-string,.hljs-attr{color:#a3213d}.hljs-comment{color:#5f7350}.hljs-number{color:#8a4b00}.hljs-title{color:#0c5f63}
+.code{position:relative;background:#f1f4f3;border-left:3pt solid #14110f;padding:7pt 9pt;margin:6pt 0 8pt;-webkit-box-decoration-break:clone;box-decoration-break:clone}
+.code em{position:absolute;right:7pt;top:5pt;font:600 7.6pt Rec,sans-serif;color:#5b6462}
+.hljs-keyword,.hljs-name,.hljs-selector-tag,.hljs-literal{color:#b5300a;font-weight:700}.hljs-string,.hljs-attr{color:#a3213d}.hljs-comment{color:#5f7350}.hljs-number{color:#8a4b00}.hljs-title{color:#0c5f63}
 .tb{border-collapse:collapse;margin:6pt auto 9pt;font-size:9.6pt;line-height:1.35;break-inside:avoid;max-width:100%}
-.tb td,.tb th{border:.7pt solid #8b90ad;padding:3pt 8pt;min-width:24pt;height:16pt;text-align:left;vertical-align:top}.tb th{font:650 9pt Rec,sans-serif;background:#e8ebf7}.tb.nohead td{text-align:center}
-.box{border:.8pt solid #c2c7de;border-radius:4pt;padding:6pt 10pt 4pt;margin:7pt 0 9pt;break-inside:avoid;background:#fafbfe}
-.bt{font:700 9.6pt Rec,sans-serif;display:block;margin-bottom:2pt;color:#1b2f8a}
+.tb td,.tb th{border:.7pt solid #7f8b87;padding:3pt 8pt;min-width:24pt;height:16pt;text-align:left;vertical-align:top}.tb th{font:650 9pt Rec,sans-serif;background:#dfe7e4}.tb.nohead td{text-align:center}
+.box{border:.8pt solid #c3cfca;padding:6pt 10pt 4pt;margin:7pt 0 9pt;break-inside:avoid;background:#f1f5f3}
+.bt{font:700 9.6pt Rec,sans-serif;display:block;margin-bottom:2pt;color:#14110f}
 .warn{border-color:#dba3ae;background:#fef7f8}.warn .bt{color:#a3213d}
 .ex.box,.db.box,.out.box{background:#fff}
 .dots{border-bottom:.9pt dotted #777;height:17pt}.dots+:not(.dots){margin-top:9pt}.lead{break-after:avoid}.code pre{orphans:4;widows:4}
-.chk{display:flex;gap:7pt;margin:0 0 3pt 17pt;align-items:baseline}.chk i{flex:none;width:9pt;height:9pt;border:.9pt solid #15182b}.chk i.on{background:#1b2f8a}
-.end{text-align:center;font:600 9pt Rec,sans-serif;margin-top:16pt;color:#50557a}
+.chk{display:flex;gap:7pt;margin:0 0 3pt 17pt;align-items:baseline}.chk i{flex:none;width:9pt;height:9pt;border:.9pt solid #15182b}.chk i.on{background:#14110f}
+.end{text-align:center;font:600 9pt Rec,sans-serif;margin-top:16pt;color:#4a504e}
 `;
 const LAB = { fr: { cours: 'Cours', serie: 'Exercices', exam: 'Devoir', corr: 'Correction', name: 'Nom et prénom :', cls: 'Classe :', dur: 'Durée', by: "Sujet d'entraînement InfoClub", total: 'Barème : 20 points. Les réponses peuvent être rédigées sur cette feuille.', good: 'Bon travail !', ch: 'Chapitre' },
   en: { cours: 'Lesson', serie: 'Exercises', exam: 'Exam', corr: 'Answer key', name: 'Full name:', cls: 'Class:', dur: 'Time', by: 'InfoClub practice paper', total: 'Total: 20 marks. Answers may be written on this sheet.', good: 'Good luck!', ch: 'Chapter' } };
@@ -81,7 +81,7 @@ await Promise.all(Array.from({ length: Math.min(6, os.cpus().length + 1) }, asyn
   while (jobs.length) {
     const [d, e, l, c] = jobs.shift(), file = path.join(ROOT, 'public/pdf', l, d.id + (c ? '-corr' : '') + '.pdf');
     await p.setContent(page(d, l, c)); await p.evaluate(() => document.fonts.ready);
-    const st = 'font:7.5pt Liberation Sans,sans-serif;color:#50557a;width:100%;padding:0 17mm;display:flex;justify-content:space-between';
+    const st = 'font:7.5pt Liberation Sans,sans-serif;color:#4a504e;width:100%;padding:0 17mm;display:flex;justify-content:space-between';
     const t = pick(d.title, l);
     const print = () => p.pdf({ format: 'A4', printBackground: true, displayHeaderFooter: true, tagged: true, preferCSSPageSize: true,
       headerTemplate: `<div style="${st}"><b>InfoClub</b><span>${t}${c ? ' (' + LAB[l].corr.toLowerCase() + ')' : ''}</span><span>${LEVEL[d.level][2]}</span></div>`,

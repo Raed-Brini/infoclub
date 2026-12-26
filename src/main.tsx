@@ -1,4 +1,5 @@
-import '@fontsource-variable/recursive/mono.css';
+import '@fontsource-variable/archivo/standard.css';
+import '@fontsource-variable/jetbrains-mono';
 import './styles.css';
 import { createRoot } from 'react-dom/client';
 import App from './App';

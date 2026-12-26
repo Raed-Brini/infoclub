@@ -63,7 +63,7 @@ function Shell() {
       <a className="skip" href="#main" onClick={e => { e.preventDefault(); main.current?.focus(); }}>{t('skip')}</a>
       <header className="top">
         <div className="wrap top-in">
-          <a className="logo" href="#/" translate="no"><img src="./favicon.svg" width="30" height="30" alt="" />InfoClub</a>
+          <a className="logo" href="#/" translate="no">InfoClub</a>
           <nav aria-label={t('menu')}>
             {levelIds.map(l => <a key={l} href={`#/${l}`} aria-current={here === l ? 'page' : undefined}>{LEVELS[l].code}</a>)}
             <a href="#/cahier" aria-current={a === 'cahier' ? 'page' : undefined}>{t('progress')}</a>

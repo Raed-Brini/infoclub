@@ -14,8 +14,8 @@
     "pdf": "node scripts/build-pdfs.mjs"
   },
   "dependencies": {
-    "@fontsource-variable/recursive": "^5.3.1",
-    "@fontsource-variable/source-serif-4": "^5.3.2",
+    "@fontsource-variable/archivo": "^6.0.0",
+    "@fontsource-variable/jetbrains-mono": "^6.0.0",
     "firebase": "^13.5.1",
     "lucide-react": "^1.95.0",
     "pdfjs-dist": "^6.5.438",

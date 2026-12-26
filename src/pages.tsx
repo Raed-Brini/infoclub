@@ -5,38 +5,26 @@ import { CHAPTER_QUIZ } from './data/chapterQuiz';
 import { QUIZ, type Q } from './data/quiz';
 import { byId, DOCS, LEVELS, levelIds, pdfUrl, SUBJECTS, type Doc, type Lang, type LevelId } from './docs';
 import { dur, useT } from './i18n';
+import { look, twenty } from './art';
+import Hero from './Hero';
 import LessonView from './LessonView';
 import PdfView from './PdfView';
-import Stepper from './Stepper';
+import { Art, chapterOf, Poster } from './Poster';
+import Route from './Route';
 import { actions, useProgress } from './store';
 
-const of = (l: LevelId, k: Doc['kind']) => DOCS.filter(d => d.level === l && d.kind === k);
+// Home page: one poster per big idea, mixing the three classes.
+const WALL: [string, string][] = [['3si-algo-c3', 'big'], ['4si-algo-c3', 'tall'], ['4si-algo-c1', ''], ['3si-algo-c2', ''], ['3si-algo-c5', 'big'], ['2ti-info-c3', ''], ['4si-sti-c2', ''], ['3si-sti-c2', ''], ['4si-algo-c5', '']];
 
 export function Home() {
   const { t, lang, colon } = useT();
   return (
     <>
-      <div className="hero">
-        <div className="wrap hero-in">
-          <div className="hero-text">
-            <h1 tabIndex={-1}>{t('h1')}</h1>
-            <p>{t('lead')}</p>
-            <nav className="pick" aria-label={t('choose')}>
-              {levelIds.map(l => <a key={l} className="btn" href={`#/${l}`}>{LEVELS[l].code}</a>)}
-            </nav>
-          </div>
-          <Stepper />
-        </div>
-      </div>
-      <section className="wrap levels">
-        <h2>{t('choose')}</h2>
-        {levelIds.map(l => (
-          <a key={l} className="level" href={`#/${l}`}>
-            <span className="level-code" translate="no">{LEVELS[l].code}</span>
-            <span className="level-main"><strong>{LEVELS[l].name[lang]}</strong><span>{LEVELS[l].topics[lang]}</span></span>
-            <span className="level-n">{of(l, 'cours').length} {t('lessons')}, {of(l, 'serie').length} {t('sets')}, {of(l, 'exam').length} {t('exams')}</span>
-          </a>
-        ))}
+      <Hero />
+      <Route />
+      <section className="wall-s wrap">
+        <h2>{t('wallT')}</h2>
+        <div className="wall">{WALL.map(([id, span]) => <Poster key={id} d={byId(id)!} span={span} tag={LEVELS[byId(id)!.level].code} />)}</div>
       </section>
       <section className="paper">
         <div className="wrap paper-in">
@@ -44,7 +32,7 @@ export function Home() {
             <h2>{t('paperT')}</h2>
             <p>{t('paperP')}</p>
             <p>{t('paperP2')}</p>
-            <a className="btn light" href="#/doc/4si-algo-bb">{t('openExam')}</a>
+            <a className="btn" href="#/doc/4si-algo-bb">{t('openExam')}</a>
           </div>
           <div className="paper-img">
             <img src={`./img/exam-${lang}.webp`} width="720" height="1018" loading="lazy" alt={`${t('paper')}${colon}${byId('4si-algo-bb')!.title[lang]}`} />
@@ -65,56 +53,67 @@ function DocLink({ d, corr, children }: { d: Doc; corr?: boolean; children: Reac
 function QuizLink({ id }: { id: string }) {
   const { t, colon } = useT();
   const best = useProgress().quiz[id], n = CHAPTER_QUIZ[id].length;
-  return <a className={best === n ? 'doclink done' : 'doclink'} href={`#/quiz/${id}`} aria-label={best === undefined ? t('quizCh') : `${t('quiz')}, ${t('score')}${colon}${best}/${n}`}>{t('quiz')} <small className="keep">{best === undefined ? '' : `${best}/${n}`}</small></a>;
+  return <a className={best === n ? 'doclink done' : 'doclink'} href={`#/quiz/${id}`} aria-label={best === undefined ? t('quizCh') : `${t('quiz')}, ${t('score')}${colon}${best}/${n}`}>{t('quiz')} {best !== undefined && `${best}/${n}`}</a>;
 }
 
 export function Level({ level, sub }: { level: LevelId; sub?: string }) {
   const { t, lang, colon } = useT();
   const L = LEVELS[level], subject = L.subjects.find(s => s === sub) ?? L.subjects[0];
   const docs = DOCS.filter(d => d.level === level && d.subject === subject);
-  const best = useProgress().quiz[level];
+  const p = useProgress(), best = p.quiz[level];
+  const lessons = docs.filter(d => d.kind === 'cours').sort((x, y) => x.ch! - y.ch!), exams = docs.filter(d => d.kind === 'exam');
+  const mock = exams.find(d => d.no === 'BB'), n = lessons.filter(d => p.done.includes(d.id)).length;
+  const links = (d: Doc) => <div className="links"><DocLink d={d}>{t('paper')}, {dur(d.min)}</DocLink><DocLink d={d} corr>{t('key')}</DocLink></div>;
   return (
-    <div className="wrap page">
-      <header className="level-head">
+    <div className={`level-page sub-${subject}`}>
+      <header className="wrap level-head">
         <span className="level-code" aria-hidden="true">{L.code}</span>
         <div><h1 tabIndex={-1}>{L.name[lang]}</h1><p>{L.topics[lang]}</p></div>
       </header>
       {L.subjects.length > 1 && (
-        <nav className="tabs" aria-label={t('chapters')}>
-          {L.subjects.map(s => <a key={s} href={`#/${level}/${s}`} aria-current={s === subject ? 'page' : undefined}>{SUBJECTS[s][lang]}</a>)}
+        <nav className="tabs wrap" aria-label={t('chapters')}>
+          {L.subjects.map(s => <a key={s} className={`tab-${s}`} href={`#/${level}/${s}`} aria-current={s === subject ? 'page' : undefined}>{SUBJECTS[s][lang]}</a>)}
         </nav>
       )}
-      <h2>{t('chapters')}</h2>
-      <ol className="rows">
-        {docs.filter(d => d.kind === 'cours').map(c => {
-          const s = docs.find(d => d.kind === 'serie' && d.ch === c.ch);
-          return (
-            <li key={c.id}>
-              <span className="num">{c.ch}</span>
-              <div className="row-main"><h3>{c.title[lang]}</h3><p>{c.sum[lang]}</p></div>
-              <div className="row-links">
-                <DocLink d={c}>{t('lesson')} <small>{dur(c.min)}</small></DocLink>
-                {s && <><DocLink d={s}>{t('set')} <small>{dur(s.min)}</small></DocLink><DocLink d={s} corr>{t('key')}</DocLink></>}
-                <QuizLink id={c.id} />
-              </div>
-            </li>
-          );
-        })}
-      </ol>
-      <h2>{t('examsH')}</h2>
-      <ul className="rows exams">
-        {docs.filter(d => d.kind === 'exam').map(d => (
-          <li key={d.id}>
-            <span className="num">T{d.term}</span>
-            <div className="row-main"><h3>{d.title[lang]}</h3><p>{d.sum[lang]}</p></div>
-            <div className="row-links"><DocLink d={d}>{t('paper')} <small>{dur(d.min)}</small></DocLink><DocLink d={d} corr>{t('key')}</DocLink></div>
-          </li>
-        ))}
-      </ul>
-      <aside className="quizbar">
+      <section className="wrap">
+        <div className="sec-head"><h2>{t('chapters')}</h2><p>{n}/{lessons.length} {t(lessons.length > 1 ? 'stationsDone' : 'stationDone')}</p></div>
+        <ol className="track-list">
+          {lessons.map(c => {
+            const s = docs.find(d => d.kind === 'serie' && d.ch === c.ch), k = look(c.id), done = p.done.includes(c.id);
+            return (
+              <li key={c.id} className={done ? 'done' : ''}>
+                <span className="stop" aria-hidden="true">{done ? <Check size={18} strokeWidth={3.5} /> : c.ch}</span>
+                <a className="cover" href={`#/doc/${c.id}`} style={{ background: k.bg, color: k.ink }} tabIndex={-1} aria-hidden="true"><Art id={c.id} /></a>
+                <div className="row-main">
+                  <h3><a href={`#/doc/${c.id}`}>{c.title[lang]}</a></h3>
+                  <p>{c.sum[lang]}</p>
+                  <div className="links">
+                    <DocLink d={c}>{t('lesson')}, {dur(c.min)}</DocLink>
+                    {s && <><DocLink d={s}>{t('set')}, {dur(s.min)}</DocLink><DocLink d={s} corr>{t('key')}</DocLink></>}
+                    <QuizLink id={c.id} />
+                  </div>
+                </div>
+              </li>
+            );
+          })}
+        </ol>
+      </section>
+      <section className="wrap">
+        <div className="sec-head"><h2>{t('examsH')}</h2></div>
+        <div className="terms">
+          {[1, 2, 3].map(q => (
+            <div key={q}>
+              <h3>{t('term')} {q}</h3>
+              <ul className="exams">{exams.filter(d => d.term === q && d !== mock).map(d => <li key={d.id}><h4>{d.title[lang]}</h4><p>{d.sum[lang]}</p>{links(d)}</li>)}</ul>
+            </div>
+          ))}
+        </div>
+        {mock && <div className="mock"><span aria-hidden="true">Bac</span><div><h3>{mock.title[lang]}</h3><p>{mock.sum[lang]}</p>{links(mock)}</div></div>}
+      </section>
+      <aside className="quizbar"><div className="wrap">
         <div><h2>{t('quizT')}</h2><p>{t('quizP')} {best !== undefined && `${t('best')}${colon}${best}/${QUIZ[level].length}`}</p></div>
         <a className="btn" href={`#/quiz/${level}`}>{t('quizGo')}</a>
-      </aside>
+      </div></aside>
     </div>
   );
 }
@@ -141,13 +140,22 @@ export function DocPage({ d, corr, startTimer }: { d: Doc; corr: boolean; startT
   const order = [...same.filter(x => x.ch).sort((a, b) => a.ch! - b.ch! || (a.kind === 'cours' ? -1 : 1)), ...same.filter(x => x.kind === 'exam')];
   const at = order.indexOf(d), prev = order[at - 1], next = order[at + 1];
   const url = pdfUrl(d, pl, corr), n = d.pages[pl + (corr ? '-corr' : '')], done = p.done.includes(d.id), fav = p.fav.includes(d.id);
+  const ch = chapterOf(d), k = ch ? look(ch.id) : look('');
   return (
+    <>
+    <header className="banner" style={{ background: k.bg, color: k.ink }}>
+      <div className="wrap">
+        <div className="banner-t">
+          <a className="back" href={`#/${d.level}/${d.subject}`}><ChevronLeft size={18} aria-hidden />{t('back')} {LEVELS[d.level].code}</a>
+          <h1 tabIndex={-1}>{d.title[lang]}</h1>
+          <p>{d.sum[lang]}</p>
+          <p className="banner-m">{SUBJECTS[d.subject][lang]}. {t('time') + colon + dur(d.min)}{!reading && `, ${n} ${t(n > 1 ? 'pages' : 'page')}`}.</p>
+        </div>
+        {ch ? <Art id={ch.id} /> : <Art svg={twenty} />}
+      </div>
+    </header>
     <div className={reading ? 'wrap page doc reading' : 'wrap page doc'}>
       <aside className="doc-side">
-        <a className="back" href={`#/${d.level}/${d.subject}`}><ChevronLeft size={18} aria-hidden />{t('back')} {LEVELS[d.level].code}</a>
-        <h1 tabIndex={-1}>{d.title[lang]}</h1>
-        <p>{d.sum[lang]}</p>
-        <p className="meta">{SUBJECTS[d.subject][lang]}. {t('time') + colon + dur(d.min)}{!reading && `, ${n} ${t(n > 1 ? 'pages' : 'page')}`}.</p>
         {reading && timerBtn && <p className="meta">{t('onPaper')}</p>}
         <div className="seg" role="group" aria-label={t('view')}>
           {(['read', 'pdf'] as const).map(v => <button key={v} aria-pressed={view === v} onClick={() => setView(v)}>{v === 'read' ? t('read') : 'PDF'}</button>)}
@@ -181,6 +189,7 @@ export function DocPage({ d, corr, startTimer }: { d: Doc; corr: boolean; startT
         </nav>
       </div>
     </div>
+    </>
   );
 }
 
@@ -216,7 +225,9 @@ export function Quiz({ level, lesson }: { level: LevelId; lesson?: Doc }) {
     setI(i + 1); setPick(null); setChecked(false);
   };
   const wrong = qs.map((x, k) => ({ x, k })).filter(({ x, k }) => ans[k] !== x.a);
+  const k = look(id);
   return (
+    <div className="quiz-page" style={{ background: k.bg, color: k.ink }}>
     <div className="wrap page quiz">
       <a className="back" href={`#/${level}${lesson ? '/' + lesson.subject : ''}`}><ChevronLeft size={18} aria-hidden />{t('back')} {LEVELS[level].code}</a>
       <h1 tabIndex={-1}>{lesson ? `${t('quiz')}${colon}${lesson.title[lang]}` : `${t('quizT')} ${LEVELS[level].code}`}</h1>
@@ -247,6 +258,7 @@ export function Quiz({ level, lesson }: { level: LevelId; lesson?: Doc }) {
         </form>
       )}
     </div>
+    </div>
   );
 }
 
@@ -259,9 +271,13 @@ export function Notebook() {
     return ds.length ? <ul className="plain">{ds.map(d => <li key={d.id}><a href={`#/doc/${d.id}`}><b>{LEVELS[d.level].code}</b>{d.title[lang]}</a></li>)}</ul> : <p className="none">{none}</p>;
   };
   return (
-    <div className="wrap page book">
+    <>
+    <div className="wrap page book-top">
       <h1 tabIndex={-1}>{t('progress')}</h1>
       {user ? <p>{t(sync === 'error' ? 'syncError' : 'progAcc')}</p> : <p>{t('progP')} <a href="#/compte">{t('progIn')}</a></p>}
+    </div>
+    <Route />
+    <div className="wrap page book">
       <table className="prog">
         <thead><tr><td /><th scope="col">{t('finished')}</th><th scope="col">{t('quizTaken')}</th><th scope="col">{t('quizT')}</th></tr></thead>
         <tbody>
@@ -285,6 +301,7 @@ export function Notebook() {
       <p className="meta">{p.days.length} {t(p.days.length === 1 ? 'day' : 'days')}</p>
       <button className="btn ghost" onClick={() => { if (confirm(t(user ? 'sureAcc' : 'sure'))) actions.reset(); }}>{t('reset')}</button>
     </div>
+    </>
   );
 }
 
