@@ -3,28 +3,28 @@ import { useEffect, useRef, useState } from 'react';
 import { LEVELS, levelIds } from './docs';
 import { useT, type Key } from './i18n';
 
-type Step = { cmp?: [number, number]; from?: number; to?: number };
+type Step = { cmp: [number, number] } | { swap: [number, number] };
 /** Real sorting algorithms: each comparison and each move is one step. `v` changes as they run. */
 function* selection(v: number[], s: { ok: number }): Generator<Step> {
   for (let i = 0; i < v.length - 1; i++) {
     let m = i;
     for (let j = i + 1; j < v.length; j++) { yield { cmp: [m, j] }; if (v[j] < v[m]) m = j; }
-    if (m !== i) { [v[i], v[m]] = [v[m], v[i]]; yield { from: i, to: m }; }
+    if (m !== i) { [v[i], v[m]] = [v[m], v[i]]; yield { swap: [i, m] }; }
     s.ok = i + 1;
   }
 }
 function* insertion(v: number[], s: { ok: number }): Generator<Step> {
   for (let i = 1; i < v.length; i++) {
-    for (let j = i; j > 0; j--) { yield { cmp: [j - 1, j] }; if (v[j - 1] <= v[j]) break; [v[j - 1], v[j]] = [v[j], v[j - 1]]; yield { from: j, to: j - 1 }; }
+    for (let j = i; j > 0; j--) { yield { cmp: [j - 1, j] }; if (v[j - 1] <= v[j]) break; [v[j - 1], v[j]] = [v[j], v[j - 1]]; yield { swap: [j, j - 1] }; }
     s.ok = i + 1;
   }
 }
 function* shell(v: number[]): Generator<Step> {
   let p = 1; while (3 * p + 1 < v.length) p = 3 * p + 1;
-  for (; p >= 1; p = Math.floor(p / 3)) for (let i = p; i < v.length; i++) for (let j = i; j >= p; j -= p) { yield { cmp: [j - p, j] }; if (v[j - p] <= v[j]) break; [v[j - p], v[j]] = [v[j], v[j - p]]; yield { from: j, to: j - p }; }
+  for (; p >= 1; p = Math.floor(p / 3)) for (let i = p; i < v.length; i++) for (let j = i; j >= p; j -= p) { yield { cmp: [j - p, j] }; if (v[j - p] <= v[j]) break; [v[j - p], v[j]] = [v[j], v[j - p]]; yield { swap: [j, j - p] }; }
 }
-const ALGOS: { name: Key; doc: string; run: (v: number[], s: { ok: number }) => Generator<Step>; secs: number }[] = [
-  { name: 'algoSel', doc: '3si-algo-c3', run: selection, secs: 20 }, { name: 'algoShell', doc: '4si-algo-c4', run: shell, secs: 12 }, { name: 'algoIns', doc: '3si-algo-c3', run: insertion, secs: 18 },
+const ALGOS: { name: Key; doc: string; run: (v: number[], s: { ok: number }) => Generator<Step> }[] = [
+  { name: 'algoSel', doc: '3si-algo-c3', run: selection }, { name: 'algoShell', doc: '4si-algo-c4', run: shell }, { name: 'algoIns', doc: '3si-algo-c3', run: insertion },
 ];
 const shuffled = (n: number) => { const v = Array.from({ length: n }, (_, i) => i); for (let i = n - 1; i; i--) { const j = Math.floor(Math.random() * (i + 1)); [v[i], v[j]] = [v[j], v[i]]; } return v; };
 
@@ -37,56 +37,115 @@ export default function Hero() {
   const canvas = useRef<HTMLCanvasElement>(null), count = useRef<HTMLSpanElement>(null), live = useRef(on);
   live.current = on;
   const wake = useRef(() => {});
+  const root = useRef<HTMLDivElement>(null);
   useEffect(() => {
     const el = canvas.current!, g = el.getContext('2d')!, a = ALGOS[which];
-    const n = innerWidth < 700 ? 24 : innerWidth < 1100 ? 40 : 56;
-    const v = shuffled(n), st = { ok: 0 };
-    let total = 0; for (const _ of a.run([...v], { ok: 0 })) total++;
-    const it = a.run(v, st), x = v.map((_, i) => i), at = new Array<number>(n), per = total / (a.secs * 60);
-    let hot: number[] = [], made = 0, owed = 0, end = 0, raf = 0, seen = true, last = 0, W = 0, H = 0;
-    const place = () => v.forEach((val, i) => { at[val] = i; });
-    const size = () => { const r = Math.min(devicePixelRatio, 2); W = el.clientWidth; H = el.clientHeight; el.width = W * r; el.height = H * r; g.setTransform(r, 0, 0, r, 0, 0); paint(); };
-    const step = () => {
-      const s = it.next();
-      if (s.done) { end = performance.now(); st.ok = n; hot = []; return; }
-      if (s.value.cmp) { made++; hot = [v[s.value.cmp[0]], v[s.value.cmp[1]]]; }
-      place();
+    const n = innerWidth < 700 ? 6 : innerWidth < 1100 ? 8 : 9;
+    // v[slot] = ball. Balls are numbered by size, so the row is sorted when v = 0, 1, 2…
+    const v = shuffled(n), st = { ok: 0 }, it = a.run(v, st);
+    const ball = Array.from({ length: n }, () => ({ x: 0, lift: 0, warm: 0, settled: 0, land: 1 }));
+    let W = 0, H = 0, r: number[] = [], sky = 0, side = 0, made = 0, raf = 0, last = 0, seen = true, rest = 0;
+    let look: number[] = [], doneAt = -1, clock = 0, intro = true;
+    let fly: { a: number; b: number; from: [number, number]; t: number; ms: number } | null = null;
+    const slots = () => { // where each ball belongs, for the present order
+      const gap = (W - 2 * side - r.reduce((s, x) => s + 2 * x, 0)) / (n - 1), at = new Array<number>(n);
+      let x = side;
+      for (const k of v) { at[k] = x + r[k]; x += 2 * r[k] + gap; }
+      return at;
+    };
+    const measure = () => {
+      const q = Math.min(devicePixelRatio, 2), box = el.getBoundingClientRect();
+      W = el.clientWidth; H = el.clientHeight; el.width = W * q; el.height = H * q; g.setTransform(q, 0, 0, q, 0, 0);
+      // Balls never rise above the lowest line of text.
+      sky = Math.max(...[...root.current!.querySelectorAll('h1,.hero-side')].map(x => x.getBoundingClientRect().bottom - box.top)) + 14;
+      side = Math.max(W < 700 ? 16 : W < 941 ? 24 : 40, W / 2 - 680);
+      const raw = Array.from({ length: n }, (_, i) => 0.3 + (0.7 * i) / (n - 1)), sum = raw.reduce((s, x) => s + 2 * x, 0);
+      const unit = Math.min(((W - 2 * side) * 0.86) / sum, (H - sky) * 0.3);
+      r = raw.map(x => x * unit);
+    };
+    const smooth = (t: number) => t * t * (3 - 2 * t);
+    const disc = (k: number, x: number, y: number) => {
+      const b = ball[k], s = 1 - 0.09 * Math.sin(Math.PI * Math.min(1, b.land)) * (b.land < 1 ? 1 : 0);
+      // Colours grow from the centre: blending them would give muddy tones.
+      for (const [col, part] of [['#0f3d3a', 1], ['#ff4a1c', b.settled], ['#ffc83d', b.warm]] as const) {
+        if (part < 0.02) continue;
+        g.fillStyle = col; g.beginPath(); g.ellipse(x, y + r[k] * (1 - s), r[k] * (2 - s) * Math.min(1, part * 1.03), r[k] * s * Math.min(1, part * 1.03), 0, 0, 7); g.fill();
+      }
     };
     function paint() {
       g.clearRect(0, 0, W, H);
-      const w = W / n, low = H * 0.12, tall = H * (W < 700 ? 0.44 : 0.56);
-      for (let val = 0; val < n; val++) {
-        const h = low + (tall * val) / n;
-        g.fillStyle = hot.includes(val) ? '#ffc83d' : at[val] < st.ok ? '#ff4a1c' : '#9fb3ae';
-        g.fillRect(x[val] * w + 0.75, H - h, w - 1.5, h);
+      for (let k = 0; k < n; k++) if (!fly || (k !== fly.a && k !== fly.b)) disc(k, ball[k].x, H - r[k] - ball[k].lift);
+      if (fly) {
+        const at = slots(), t = smooth(Math.min(1, fly.t / fly.ms));
+        const arc = (k: number, from: number, part: number) => {
+          const to = at[k], high = Math.max(12, Math.min(Math.abs(to - from) * 0.62, H - sky - 2 * r[k])) * part;
+          return { x: (u: number) => from + (to - from) * u, y: (u: number) => H - r[k] - 4 * high * u * (1 - u) };
+        };
+        const p = arc(fly.a, fly.from[0], 1), q = arc(fly.b, fly.from[1], 0.55);
+        g.fillStyle = 'rgb(20 17 15 / .5)';
+        const dots = Math.max(6, Math.round(Math.abs(p.x(1) - p.x(0)) / 13));
+        for (let i = 1; i < dots; i++) { const u = i / dots; if (u > t) { g.beginPath(); g.arc(p.x(u), p.y(u), 1.7, 0, 7); g.fill(); } }
+        disc(fly.b, q.x(t), q.y(t)); disc(fly.a, p.x(t), p.y(t));
       }
       if (count.current) count.current.textContent = made.toLocaleString(lang === 'fr' ? 'fr-FR' : 'en-GB');
     }
+    /** Starts the next step of the algorithm and says how long to stay on it. */
+    const next = () => {
+      const s = it.next();
+      if (s.done) { st.ok = n; look = []; doneAt = clock; return; }
+      if ('cmp' in s.value) { made++; look = s.value.cmp.map(i => v[i]); rest = 330; return; }
+      const [i, j] = s.value.swap; // already exchanged in v
+      const A = v[j], B = v[i];
+      fly = { a: A, b: B, from: [ball[A].x, ball[B].x], t: 0, ms: 520 + 70 * Math.abs(i - j) };
+      look = [A, B];
+    };
     const tick = (now: number) => {
       raf = 0;
-      if (!seen || document.hidden) return;
-      const dt = Math.min(3, last ? (now - last) / 16.7 : 1); last = now;
-      if (live.current && !end) { owed += per * dt; while (owed >= 1 && !end) { owed--; step(); } }
-      let moving = false;
-      for (let val = 0; val < n; val++) { const d = at[val] - x[val]; if (Math.abs(d) > 0.01) { x[val] += d * Math.min(1, 0.28 * dt); moving = true; } else x[val] = at[val]; }
+      if (!seen || document.hidden) { last = 0; return; }
+      const dt = Math.min(50, last ? now - last : 16); last = now;
+      if (!live.current) { paint(); return; }
+      clock += dt;
+      if (fly) {
+        fly.t += dt;
+        if (fly.t >= fly.ms) { const at = slots(); for (const k of [fly.a, fly.b]) { ball[k].x = at[k]; ball[k].land = 0; } fly = null; rest = 200; }
+      } else if (doneAt < 0) { rest -= dt; if (rest <= 0) next(); }
+      const at = slots(), ease = 1 - Math.exp(-dt / (intro ? 240 : 110));
+      for (let i = 0; i < n; i++) {
+        const k = v[i], b = ball[k], hop = doneAt < 0 ? 0 : Math.max(0, Math.sin(Math.min(1, Math.max(0, (clock - doneAt - 250 - i * 85) / 420)) * Math.PI)) * Math.min(46, r[k]);
+        if (!fly || (k !== fly.a && k !== fly.b)) b.x += (at[k] - b.x) * ease;
+        b.lift = doneAt < 0 ? b.lift + ((look.includes(k) && !fly ? Math.min(14, r[k] * 0.35) : 0) - b.lift) * (1 - Math.exp(-dt / 80)) : hop;
+        b.warm += ((look.includes(k) ? 1 : 0) - b.warm) * (1 - Math.exp(-dt / 90));
+        b.settled += ((i < st.ok ? 1 : 0) - b.settled) * (1 - Math.exp(-dt / 160));
+        b.land = Math.min(1, b.land + dt / 220);
+      }
       paint();
-      if (end && now - end > 3200 && live.current) { setWhich((which + 1) % ALGOS.length); setRound(r => r + 1); return; }
-      if (live.current || moving) raf = requestAnimationFrame(tick);
+      if (doneAt >= 0 && clock - doneAt > 3600) { setWhich((which + 1) % ALGOS.length); setRound(q => q + 1); return; }
+      raf = requestAnimationFrame(tick);
     };
     wake.current = () => { if (!raf) { last = 0; raf = requestAnimationFrame(tick); } };
-    place(); v.forEach((val, i) => { x[val] = i; });
-    if (calm) while (st.ok < n * 0.42 && !end) step();
-    v.forEach((val, i) => { x[val] = i; });
-    size(); wake.current();
-    const ro = new ResizeObserver(size), io = new IntersectionObserver(([e]) => { seen = e.isIntersecting; if (seen) wake.current(); });
+    const resize = () => { measure(); if (!fly) { const at = slots(); ball.forEach((b, k) => { b.x = at[k]; }); } paint(); };
+    measure();
+    if (calm && !live.current) { // stand still, half sorted
+      while (st.ok < n / 2) { const s = it.next(); if (s.done) break; if ('cmp' in s.value) made++; }
+      ball.forEach((b, k) => { b.settled = v.indexOf(k) < st.ok ? 1 : 0; });
+      const at = slots(); ball.forEach((b, k) => { b.x = at[k]; });
+    } else { // begin in order, then roll into the mess
+      const mess = [...v]; v.sort((p, q) => p - q); const tidy = slots(); mess.forEach((k, i) => { v[i] = k; });
+      ball.forEach((b, k) => { b.x = tidy[k]; b.settled = 1; }); rest = 1300;
+      setTimeout(() => { intro = false; }, 1300);
+    }
+    paint(); wake.current();
+    let first = true;
+    const ro = new ResizeObserver(() => { if (first) { first = false; return; } resize(); }), io = new IntersectionObserver(([e]) => { seen = e.isIntersecting; if (seen) wake.current(); });
     const vis = () => { if (!document.hidden) wake.current(); };
+    let gone = false; document.fonts.ready.then(() => { if (!gone) { measure(); paint(); } });
     ro.observe(el); io.observe(el); document.addEventListener('visibilitychange', vis);
-    return () => { cancelAnimationFrame(raf); raf = 1; ro.disconnect(); io.disconnect(); document.removeEventListener('visibilitychange', vis); };
+    return () => { gone = true; cancelAnimationFrame(raf); raf = 1; ro.disconnect(); io.disconnect(); document.removeEventListener('visibilitychange', vis); };
   }, [which, round, lang]);
   useEffect(() => { if (on) wake.current(); }, [on]);
   const a = ALGOS[which];
   return (
-    <div className="hero">
+    <div className="hero" ref={root}>
       <canvas ref={canvas} aria-hidden="true" />
       <h1 tabIndex={-1}>{t('h1')}</h1>
       <div className="hero-side">
