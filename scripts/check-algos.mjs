@@ -2,6 +2,7 @@
 // of the lesson's pseudocode. Run with: node scripts/check-algos.mjs
 import fs from 'node:fs'; import path from 'node:path';
 import { ROOT } from './parse.mjs';
+import { DEMO_COUNT, DEMO_IDS } from '../src/demoIds.ts';
 import { ALGOS, lineOf, readInput, run, startsBlock } from '../src/algos.ts';
 const clean = s => s.replace(/<[^>]+>/g, '').replace(/&lt;/g, '<').replace(/&gt;/g, '>').replace(/&quot;/g, '"').replace(/&#x27;|&#39;/g, "'").replace(/&amp;/g, '&');
 const R = n => Math.floor(Math.random() * n); let bad = 0, films = 0, most = 0; const fail = m => { bad++; if (bad < 25) console.log('BAD', m); };
@@ -39,4 +40,5 @@ for (const [doc, list] of Object.entries(ALGOS)) for (const l of ['fr', 'en']) {
     }
   }
 }
+if (DEMO_COUNT !== Object.values(ALGOS).flat().length || String([...DEMO_IDS]) !== String(Object.keys(ALGOS))) fail('demoIds.ts is out of date');
 console.log(`${Object.values(ALGOS).flat().length} algorithms, ${films} films, longest ${most} steps, ${bad} problems`); process.exit(bad ? 1 : 0);

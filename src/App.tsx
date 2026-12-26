@@ -6,6 +6,7 @@ import { CHAPTER_QUIZ } from './data/chapterQuiz';
 import { linkLang } from './emailLink';
 import { byId, DOCS, LEVELS, levelIds, SUBJECTS, type Doc, type Lang, type LevelId } from './docs';
 import { LangCtx, useT } from './i18n';
+import About from './About';
 import Logo from './Logo';
 import { DocPage, Home, Level, NotFound, Notebook, Quiz } from './pages';
 
@@ -55,6 +56,7 @@ function Shell() {
     : doc ? <DocPage key={doc.id + (c === 'voir' ? c : '')} d={doc} corr={c === 'corr' && doc.corr} see={c === 'voir'} startTimer={(d: Doc) => saveTimer({ id: d.id, end: Date.now() + d.min * 60000, left: null })} />
     : a === 'quiz' && isLevel(b) ? <Quiz key={b} level={b} />
     : a === 'quiz' && lesson ? <Quiz key={b} level={lesson.level} lesson={lesson} />
+    : a === 'apropos' ? <About />
     : a === 'cahier' ? <Notebook />
     : a === 'compte' && b === 'motdepasse' ? <NewPassword />
     : a === 'compte' && (!b || b === 'nouveau' || b === 'oubli') ? <AccountPage key={b} mode={b === 'nouveau' ? 'up' : b === 'oubli' ? 'reset' : 'in'} /> : <NotFound />;
@@ -78,7 +80,7 @@ function Shell() {
         </div>
       </header>
       <main ref={main} tabIndex={-1} id="main">{page}</main>
-      <footer className="foot"><div className="wrap"><div className="logo"><Logo /></div><p>{t('foot')}</p></div></footer>
+      <footer className="foot"><div className="wrap"><div className="logo"><Logo /></div><div className="foot-t"><p>{t('made')} <a href="#/apropos" aria-current={a === 'apropos' ? 'page' : undefined} translate="no">Raed Brini</a></p><p>{t('foot')}</p></div></div></footer>
       {search && <SearchBox close={() => setSearch(false)} />}
       {timer && <TimerBar s={timer} set={saveTimer} />}
     </>
