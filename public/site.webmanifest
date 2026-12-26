@@ -1,0 +1,16 @@
+{
+  "name": "AlgoBob, par InfoClub",
+  "short_name": "AlgoBob",
+  "description": "Cours, séries corrigées et devoirs d'informatique pour 2TI, 3SI et 4SI, en français et en anglais.",
+  "lang": "fr",
+  "start_url": "./",
+  "scope": "./",
+  "display": "standalone",
+  "background_color": "#e9edec",
+  "theme_color": "#e9edec",
+  "icons": [
+    { "src": "./icon-192.png", "sizes": "192x192", "type": "image/png" },
+    { "src": "./icon-512.png", "sizes": "512x512", "type": "image/png" },
+    { "src": "./icon-maskable.png", "sizes": "512x512", "type": "image/png", "purpose": "maskable" }
+  ]
+}
