@@ -56,8 +56,8 @@ h3{font:650 10.8pt/1.3 Rec,sans-serif;margin:9pt 0 4pt;break-after:avoid}
 .chk{display:flex;gap:7pt;margin:0 0 3pt 17pt;align-items:baseline}.chk i{flex:none;width:9pt;height:9pt;border:.9pt solid #15182b}.chk i.on{background:#14110f}
 .end{text-align:center;font:600 9pt Rec,sans-serif;margin-top:16pt;color:#4a504e}
 `;
-const LAB = { fr: { cours: 'Cours', serie: 'Exercices', exam: 'Devoir', corr: 'Correction', name: 'Nom et prénom :', cls: 'Classe :', dur: 'Durée', by: "Sujet d'entraînement InfoClub", total: 'Barème : 20 points. Les réponses peuvent être rédigées sur cette feuille.', good: 'Bon travail !', ch: 'Chapitre' },
-  en: { cours: 'Lesson', serie: 'Exercises', exam: 'Exam', corr: 'Answer key', name: 'Full name:', cls: 'Class:', dur: 'Time', by: 'InfoClub practice paper', total: 'Total: 20 marks. Answers may be written on this sheet.', good: 'Good luck!', ch: 'Chapter' } };
+const LAB = { fr: { cours: 'Cours', serie: 'Exercices', exam: 'Devoir', corr: 'Correction', name: 'Nom et prénom :', cls: 'Classe :', dur: 'Durée', by: "Sujet d'entraînement AlgoBob", total: 'Barème : 20 points. Les réponses peuvent être rédigées sur cette feuille.', good: 'Bon travail !', ch: 'Chapitre' },
+  en: { cours: 'Lesson', serie: 'Exercises', exam: 'Exam', corr: 'Answer key', name: 'Full name:', cls: 'Class:', dur: 'Time', by: 'AlgoBob practice paper', total: 'Total: 20 marks. Answers may be written on this sheet.', good: 'Good luck!', ch: 'Chapter' } };
 const hm = m => m % 60 ? (m > 60 ? `${Math.floor(m / 60)} h ${m % 60}` : `${m} min`) : `${m / 60} h`;
 
 function page(d, l, corr) {
@@ -65,7 +65,7 @@ function page(d, l, corr) {
   let head;
   if (d.kind === 'exam' && !corr) head = `<table class="exam"><tr><td rowspan="2">${L.by}<strong>${t}</strong></td><td>${lv}</td></tr><tr><td>${sj}<br>${L.dur} : ${hm(+d.min)}</td></tr></table><div class="name"><span>${L.name}</span><i></i><span>${L.cls}</span><i></i></div><p class="inst">${L.total}</p>`;
   else head = `<div class="head"><h1>${corr ? L.corr + (l === 'fr' ? ' : ' : ': ') + t.charAt(0).toLowerCase() + t.slice(1) : t}</h1><p>${sj}, ${lv}</p></div>`;
-  return `<!doctype html><html lang="${l}"><meta charset="utf-8"><title>${t}${corr ? ' - ' + L.corr : ''} | InfoClub</title><style>${css}</style><body>${head}${renderBody(corr ? d.corr : d.body, l)}${d.kind === 'exam' && !corr ? `<p class="end">${L.good}</p>` : ''}</body></html>`;
+  return `<!doctype html><html lang="${l}"><meta charset="utf-8"><title>${t}${corr ? ' - ' + L.corr : ''} | AlgoBob</title><style>${css}</style><body>${head}${renderBody(corr ? d.corr : d.body, l)}${d.kind === 'exam' && !corr ? `<p class="end">${L.good}</p>` : ''}</body></html>`;
 }
 const only = process.argv[2];
 const docs = loadDocs(); const browser = await chromium.launch();
@@ -84,7 +84,7 @@ await Promise.all(Array.from({ length: Math.min(6, os.cpus().length + 1) }, asyn
     const st = 'font:7.5pt Liberation Sans,sans-serif;color:#4a504e;width:100%;padding:0 17mm;display:flex;justify-content:space-between';
     const t = pick(d.title, l);
     const print = () => p.pdf({ format: 'A4', printBackground: true, displayHeaderFooter: true, tagged: true, preferCSSPageSize: true,
-      headerTemplate: `<div style="${st}"><b>InfoClub</b><span>${t}${c ? ' (' + LAB[l].corr.toLowerCase() + ')' : ''}</span><span>${LEVEL[d.level][2]}</span></div>`,
+      headerTemplate: `<div style="${st}"><span><b>AlgoBob</b> ${l === 'fr' ? 'par' : 'by'} InfoClub</span><span>${t}${c ? ' (' + LAB[l].corr.toLowerCase() + ')' : ''}</span><span>${LEVEL[d.level][2]}</span></div>`,
       footerTemplate: `<div style="${st};justify-content:center"><span><span class="pageNumber"></span> / <span class="totalPages"></span></span></div>` });
     const count = async b => (await getDocument({ data: new Uint8Array(b), verbosity: 0 }).promise).numPages;
     let buf = await print(), n = await count(buf);

@@ -1,4 +1,4 @@
-// POST { email, lang } from the InfoClub site: sends the "new password" email.
+// POST { email, lang } from the AlgoBob site: sends the "new password" email.
 // The answer never says whether an account exists. Secrets live in Vercel's environment variables.
 import crypto from 'node:crypto';
 import { cert, getApps, initializeApp } from 'firebase-admin/app';
@@ -9,7 +9,7 @@ import { resetEmail } from '../lib/email.js';
 const env = process.env;
 const SITE = env.SITE_URL || 'https://raed-brini.github.io/infoclub/';
 const ORIGINS = (env.ALLOWED_ORIGINS || new URL(SITE).origin).split(',').map(s => s.trim());
-const FROM = env.RESEND_FROM || 'InfoClub <onboarding@resend.dev>';
+const FROM = env.RESEND_FROM || 'AlgoBob <onboarding@resend.dev>';
 const HOUR = 3600e3;
 
 const wait = ms => new Promise(r => setTimeout(r, ms));

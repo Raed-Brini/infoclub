@@ -1,4 +1,4 @@
-# InfoClub
+# AlgoBob, par InfoClub
 
 Cours, séries corrigées et devoirs d'informatique pour les élèves tunisiens de **2TI**, **3SI** et **4SI**, en français et en anglais.
 

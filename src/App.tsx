@@ -6,6 +6,7 @@ import { CHAPTER_QUIZ } from './data/chapterQuiz';
 import { linkLang } from './emailLink';
 import { byId, DOCS, LEVELS, levelIds, SUBJECTS, type Doc, type Lang, type LevelId } from './docs';
 import { LangCtx, useT } from './i18n';
+import Logo from './Logo';
 import { DocPage, Home, Level, NotFound, Notebook, Quiz } from './pages';
 
 const read = (k: string) => { try { return localStorage.getItem(k); } catch { return null; } };
@@ -45,7 +46,7 @@ function Shell() {
   useEffect(() => {
     document.documentElement.lang = lang;
     const h = main.current?.querySelector('h1')?.textContent;
-    document.title = path && h ? `${h} | InfoClub` : lang === 'fr' ? "InfoClub : cours, séries et devoirs d'informatique (2TI, 3SI, 4SI)" : 'InfoClub: computer science lessons, exercises and exams (2TI, 3SI, 4SI)';
+    document.title = path && h ? `${h} | AlgoBob` : lang === 'fr' ? "AlgoBob : cours, séries et devoirs d'informatique (2TI, 3SI, 4SI)" : 'AlgoBob: computer science lessons, exercises and exams (2TI, 3SI, 4SI)';
   }, [path, lang]);
 
   const [a, b, c] = route, doc = a === 'doc' ? byId(b) : undefined, lesson = a === 'quiz' && b in CHAPTER_QUIZ ? byId(b) : undefined;
@@ -63,7 +64,7 @@ function Shell() {
       <a className="skip" href="#main" onClick={e => { e.preventDefault(); main.current?.focus(); }}>{t('skip')}</a>
       <header className="top">
         <div className="wrap top-in">
-          <a className="logo" href="#/" translate="no">InfoClub</a>
+          <a className="logo" href="#/"><Logo /></a>
           <nav aria-label={t('menu')}>
             {levelIds.map(l => <a key={l} href={`#/${l}`} aria-current={here === l ? 'page' : undefined}>{LEVELS[l].code}</a>)}
             <a href="#/cahier" aria-current={a === 'cahier' ? 'page' : undefined}>{t('progress')}</a>
@@ -77,7 +78,7 @@ function Shell() {
         </div>
       </header>
       <main ref={main} tabIndex={-1} id="main">{page}</main>
-      <footer className="foot"><div className="wrap"><strong translate="no">InfoClub</strong><p>{t('foot')}</p></div></footer>
+      <footer className="foot"><div className="wrap"><div className="logo"><Logo /></div><p>{t('foot')}</p></div></footer>
       {search && <SearchBox close={() => setSearch(false)} />}
       {timer && <TimerBar s={timer} set={saveTimer} />}
     </>

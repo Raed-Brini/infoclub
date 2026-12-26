@@ -13,7 +13,7 @@ const ERR: Record<string, Key> = {
 const message = (e: unknown): Key | null => {
   const code = (e as { code?: string }).code ?? '';
   if (code === 'auth/popup-closed-by-user' || code === 'auth/cancelled-popup-request') return null;
-  if (!ERR[code]) console.warn('InfoClub account', e);
+  if (!ERR[code]) console.warn('AlgoBob account', e);
   return ERR[code] ?? (navigator.onLine ? 'eOther' : 'eNet');
 };
 const GoogleLogo = () => (

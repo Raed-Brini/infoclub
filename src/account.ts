@@ -57,7 +57,7 @@ function sync(): Promise<boolean> {
       if (!same(next, saved)) again = true;
       put({ sync: 'saved' });
       return true;
-    } catch (e) { console.warn('InfoClub sync', e); put({ sync: 'error' }); return false; }
+    } catch (e) { console.warn('AlgoBob sync', e); put({ sync: 'error' }); return false; }
   })();
   return running.then(ok => { running = null; if (again && ok) { again = false; return sync(); } again = false; return ok; });
 }

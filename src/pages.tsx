@@ -184,7 +184,7 @@ export function DocPage({ d, corr, see, startTimer }: { d: Doc; corr: boolean; s
         {/* While reading on a phone the other buttons come after the text, but the timer is needed first. */}
         {reading && timerBtn}
         <div className="acts">
-          <a className="btn" href={url} download={`InfoClub-${d.id}${corr ? '-correction' : ''}-${pl}.pdf`}><Download size={18} aria-hidden />{t('download')}</a>
+          <a className="btn" href={url} download={`AlgoBob-${d.id}${corr ? '-correction' : ''}-${pl}.pdf`}><Download size={18} aria-hidden />{t('download')}</a>
           {d.kind === 'cours' && <a className="btn ghost" href={`#/quiz/${d.id}`}><ListChecks size={18} aria-hidden />{t('quizCh')}</a>}
           {!reading && timerBtn}
           <button className="btn ghost" aria-pressed={done} onClick={() => actions.done(d.id)}><Check size={18} aria-hidden />{t(done ? 'isDone' : 'markDone')}</button>

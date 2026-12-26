@@ -31,7 +31,7 @@ h1:focus,main:focus{outline:none}
 /* Header */
 .top{position:sticky;top:0;z-index:10;background:var(--bg)}
 .top-in{display:flex;align-items:center;gap:.2rem;min-height:72px}
-.logo{margin-right:auto;font-size:1.5rem;font-weight:880;font-stretch:114%;letter-spacing:-.045em;text-decoration:none;min-height:46px;display:flex;align-items:center}
+.logo{margin-right:auto;font-size:1.5rem;font-weight:880;font-stretch:114%;letter-spacing:-.045em;text-decoration:none;min-height:46px;display:flex;align-items:center;gap:.55rem}.bob{width:25px;height:52px;flex:none}.logo-t{display:grid;line-height:1}.logo-t b{font-weight:inherit}.logo-t small{font-size:.8rem;font-weight:600;font-stretch:100%;letter-spacing:0;margin-top:.22rem;color:var(--soft)}
 .top nav{display:flex;margin-right:.6rem}.top nav a{display:flex;align-items:center;min-height:46px;padding:0 1rem;font-weight:660;text-decoration:none;position:relative}
 .top nav a::after{content:"";position:absolute;left:1rem;right:1rem;bottom:7px;height:4px;background:var(--fire);transform:scaleX(0);transform-origin:0 0;transition:transform .25s var(--go)}.top nav a[aria-current]::after{transform:none}
 @media(hover:hover){.top nav a:hover::after{transform:none}}
@@ -91,7 +91,7 @@ h1:focus,main:focus{outline:none}
 .paper{background:var(--sun);overflow:hidden}.paper-in{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1.15fr);gap:clamp(2rem,6vw,6rem)}
 .paper-text{padding-block:clamp(3.5rem,8vw,7rem);display:grid;gap:1.2rem;align-content:center;justify-items:start}.paper-text .btn{margin-top:.6rem}.paper-text p{font-size:1.125rem}
 .paper-img{display:grid;grid-template-columns:1fr 1fr;gap:1.2rem;height:clamp(26rem,44vw,38rem);align-items:start}.paper-img img{display:block;width:100%;height:auto;margin-top:3.5rem;outline:2px solid var(--ink)}.paper-img img+img{margin-top:8.5rem}
-.foot{background:var(--ink);color:#d5dbd8;padding:2.6rem 0 calc(3rem + env(safe-area-inset-bottom))}.foot .wrap{display:flex;flex-wrap:wrap;gap:.8rem 3rem;align-items:baseline;justify-content:space-between}.foot strong{color:#fff;font-size:1.9rem;font-weight:880;font-stretch:114%;letter-spacing:-.05em}
+.foot{background:var(--ink);color:#d5dbd8;padding:2.6rem 0 calc(3rem + env(safe-area-inset-bottom))}.foot .wrap{display:flex;flex-wrap:wrap;gap:.8rem 3rem;align-items:baseline;justify-content:space-between}.foot .logo{color:#fff;font-size:1.9rem;margin:0}.foot .logo small{color:#d5dbd8;font-size:.95rem}.foot .bob{width:32px;height:66px}.foot .wrap{align-items:center}
 
 /* Class page */
 .level-head{display:flex;flex-wrap:wrap;align-items:end;gap:1rem 3rem;padding:clamp(1.5rem,3vw,2.5rem) 0 0}
@@ -249,14 +249,14 @@ h1:focus,main:focus{outline:none}
 .lesson .lines div{transition:background-color .15s}.lesson .lines .now{background:var(--sun);box-shadow:-.5rem 0 var(--sun),.5rem 0 var(--sun)}
 .acc .n{display:none}
 @media(max-width:1180px){.acc-new{display:none}.acc:not([aria-current]){background:var(--fire)}}
-@media(min-width:701px) and (max-width:860px){.top nav a{padding:0 .6rem}.top nav a::after{left:.6rem;right:.6rem}.top nav{margin-right:0}}
+@media(min-width:701px) and (max-width:860px){.top-in .bob{display:none}.acc{padding:.4rem .8rem}.top nav a{padding:0 .6rem}.top nav a::after{left:.6rem;right:.6rem}.top nav{margin-right:0}}
 @media(max-width:700px){
-  .top-in .lang span.on{display:none}.top-in .lang span{color:var(--ink)}.acc{min-height:44px;padding:.3rem .6rem;margin-left:.2rem;font-size:.98rem;gap:.4rem}.acc .w{display:none}.acc .n{display:inline}.top-in .tool{width:42px}.top-in .logo{font-size:1.28rem}
+  .top-in .lang span.on{display:none}.top-in .lang span{color:var(--ink)}.acc{min-height:44px;padding:.3rem .6rem;margin-left:.2rem;font-size:.98rem;gap:.4rem}.acc .w{display:none}.acc .n{display:inline}.top-in .tool{width:42px}.top-in .logo{font-size:1.28rem;gap:.4rem}.top-in .bob{width:21px;height:44px}.top-in .logo-t small{font-size:.74rem}
   .hero h1{left:var(--side);margin-left:-.12em}
   .demo{margin-inline:-1.125rem;border-inline:0}.demo-ctl{display:grid;grid-template-columns:auto auto auto minmax(0,1fr);gap:.3rem}.demo-ctl input{grid-row:2;grid-column:1/4}.demo-n{grid-row:2;grid-column:4}.demo-ctl select{justify-self:end;max-width:100%;padding:0 .3rem}.demo-ctl .btn{min-width:7.2rem;padding:.6rem .9rem;margin:0}.demo-ctl .tool{width:42px}.join-b .btn{flex:1}
   .hbars div{grid-template-columns:3rem minmax(0,1fr) 3.9rem;gap:.5rem}
 }
-@media(max-width:350px){.top-in .logo{font-size:1.12rem}.top-in .tool{width:36px}.top-in .lang{padding:0}.acc{padding:.3rem .4rem;font-size:.9rem;margin-left:0}}
+@media(max-width:350px){.top-in .bob{display:none}.top-in .logo{font-size:1.12rem}.top-in .tool{width:36px}.top-in .lang{padding:0}.acc{padding:.3rem .4rem;font-size:.9rem;margin-left:0}}
 @media print{.demo{display:none}}
 
 /* Scroll bar: the line, with a station as the handle */
