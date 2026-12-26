@@ -188,6 +188,7 @@ h1:focus,main:focus{outline:none}
 }
 @media(max-width:940px){
   .wrap,.route-head,.legend{width:calc(100% - 3rem)}.hero{--side:1.5rem}
+  .hero h1{font-size:clamp(2.9rem,7.2vw,4.6rem)}
   .doc,.acct{grid-template-columns:minmax(0,1fr)}.doc-side{position:static}.acts{grid-template-columns:repeat(auto-fit,minmax(13rem,1fr))}
   .doc.reading{display:flex;flex-direction:column;align-items:stretch;gap:.9rem}.reading .doc-side{display:contents}.reading .doc-main{order:1}.reading .acts,.reading .pdflang{order:2}.lesson{margin-top:.4rem}
   .track-list li{grid-template-columns:44px minmax(0,1fr);row-gap:0;padding-bottom:30px}.track-list li::before{left:16px;width:12px}.track-list li:first-child::before{top:30px}.track-list li:last-child::before{bottom:auto;height:30px}.stop{width:44px;height:44px;align-self:start;margin-top:10px;font-size:1.1rem}.row-main{grid-column:2;padding:.9rem 0 0}
@@ -198,7 +199,7 @@ h1:focus,main:focus{outline:none}
   html{scroll-padding-top:118px}
   .wrap,.route-head,.legend{width:calc(100% - 2.25rem)}
   .top-in{flex-wrap:wrap;gap:0;padding-top:.2rem}.logo{font-size:1.35rem}.top nav{order:5;flex-basis:100%;margin:0 -.6rem;justify-content:space-between}.top nav a{padding:0 .6rem}.top nav a::after{left:.6rem;right:.6rem;bottom:5px}
-  .hero{height:clamp(560px,100svh - 116px,720px)}.hero{--side:1.125rem;--floor:64px}.hero h1{right:.8rem;top:.8rem;font-size:clamp(2.75rem,14.2vw,4.4rem);font-stretch:108%;max-width:none}
+  .hero{height:clamp(620px,100svh - 116px,720px)}.hero{--side:1.125rem;--floor:64px}.hero h1{right:.8rem;top:.8rem;font-size:clamp(2.75rem,14.2vw,4.4rem);font-stretch:108%;max-width:none}
   .hero-side{left:var(--side);top:clamp(9.4rem,45vw,13.6rem);width:auto;font-size:1.05rem}.hero-side nav{margin-top:.9rem}
   .deck{padding-left:1rem}.deck p{flex:1;display:grid;gap:0;padding:0 .4rem;line-height:1.25;font-size:.98rem}.deck-n{min-width:0}
   .wall{gap:9px;grid-auto-rows:45vw}.poster-t{padding:.8rem .85rem .5rem;font-size:1.35rem}.poster-f{padding:.45rem .85rem .6rem}.poster.big .poster-t{font-size:2.1rem}
@@ -211,3 +212,4 @@ h1:focus,main:focus{outline:none}
 @media(prefers-reduced-motion:reduce){*,*::before,*::after{transition-duration:.01ms!important}}
 @media print{.top,.foot,.doc-side,.pn,.timer,.banner .art{display:none}}
 @media(max-width:420px){.prog th,.prog td{padding-right:.5rem;font-size:.95rem}.prog tbody th{width:4rem;font-size:1.4rem}}
+@media(max-width:350px){.hero{height:690px}.hero-side{font-size:.98rem}}

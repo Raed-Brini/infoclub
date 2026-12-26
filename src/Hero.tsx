@@ -60,7 +60,7 @@ export default function Hero() {
       sky = Math.max(...[...root.current!.querySelectorAll('h1,.hero-side')].map(x => x.getBoundingClientRect().bottom - box.top)) + 14;
       side = Math.max(W < 700 ? 16 : W < 941 ? 24 : 40, W / 2 - 680);
       const raw = Array.from({ length: n }, (_, i) => 0.3 + (0.7 * i) / (n - 1)), sum = raw.reduce((s, x) => s + 2 * x, 0);
-      const unit = Math.min(((W - 2 * side) * 0.86) / sum, (H - sky) * 0.3);
+      const wide = ((W - 2 * side) * 0.86) / sum, unit = Math.max(wide * 0.55, Math.min(wide, (H - sky) * 0.3));
       r = raw.map(x => x * unit);
     };
     const smooth = (t: number) => t * t * (3 - 2 * t);
@@ -123,7 +123,7 @@ export default function Hero() {
       raf = requestAnimationFrame(tick);
     };
     wake.current = () => { if (!raf) { last = 0; raf = requestAnimationFrame(tick); } };
-    const resize = () => { measure(); if (!fly) { const at = slots(); ball.forEach((b, k) => { b.x = at[k]; }); } paint(); };
+    const resize = () => { if (!el.clientWidth) return; /* being removed */ measure(); if (!fly) { const at = slots(); ball.forEach((b, k) => { b.x = at[k]; }); } paint(); };
     measure();
     if (calm && !live.current) { // stand still, half sorted
       while (st.ok < n / 2) { const s = it.next(); if (s.done) break; if ('cmp' in s.value) made++; }
@@ -138,7 +138,7 @@ export default function Hero() {
     let first = true;
     const ro = new ResizeObserver(() => { if (first) { first = false; return; } resize(); }), io = new IntersectionObserver(([e]) => { seen = e.isIntersecting; if (seen) wake.current(); });
     const vis = () => { if (!document.hidden) wake.current(); };
-    let gone = false; document.fonts.ready.then(() => { if (!gone) { measure(); paint(); } });
+    let gone = false; document.fonts.ready.then(() => { if (!gone && el.clientWidth) { measure(); paint(); } });
     ro.observe(el); io.observe(el); document.addEventListener('visibilitychange', vis);
     return () => { gone = true; cancelAnimationFrame(raf); raf = 1; ro.disconnect(); io.disconnect(); document.removeEventListener('visibilitychange', vis); };
   }, [which, round, lang]);
