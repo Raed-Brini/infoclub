@@ -14,6 +14,9 @@ h3,h4{font-weight:760;font-stretch:106%;line-height:1.1;letter-spacing:-.022em;t
 p{max-width:62ch;text-wrap:pretty}a{color:inherit;text-underline-offset:.2em;text-decoration-thickness:2px}
 a,button,input,label,summary{touch-action:manipulation}button,input{font:inherit;color:inherit}button{cursor:pointer}
 [hidden]{display:none!important}
+/* Selected text: yellow, and the reverse on yellow surfaces */
+:root{--sel:var(--sun);--sel-t:var(--ink)}::selection{background:var(--sel);color:var(--sel-t);text-shadow:none}img::selection{background:transparent}
+.on-sun,.paper,.search-top,.lesson .note,.lesson .mat .look,.lesson .lines .now,.lesson .demo-now code,.calls .now,.it.look i{--sel:var(--ink);--sel-t:var(--sun)}
 :focus-visible{outline:3px solid var(--ink);outline-offset:3px}
 h1:focus,main:focus{outline:none}
 .wrap{width:min(1360px,100% - 5rem);margin-inline:auto}
@@ -126,7 +129,7 @@ h1:focus,main:focus{outline:none}
 .textLayer{position:absolute;inset:0;width:100%!important;height:100%!important;overflow:clip;line-height:1;text-align:initial;-webkit-text-size-adjust:none;forced-color-adjust:none;transform-origin:0 0;z-index:1;--min-font-size:1;--text-scale-factor:calc(var(--total-scale-factor)*var(--min-font-size));--min-font-size-inv:calc(1/var(--min-font-size))}
 .textLayer :is(span,br){color:transparent;position:absolute;white-space:pre;cursor:text;transform-origin:0 0}
 .textLayer>:not(.markedContent),.textLayer .markedContent span:not(.markedContent){z-index:1;--font-height:0;font-size:calc(var(--text-scale-factor)*var(--font-height));--scale-x:1;--rotate:0deg;transform:rotate(var(--rotate)) scaleX(var(--scale-x)) scale(var(--min-font-size-inv))}
-.textLayer .markedContent{display:contents}.textLayer ::selection{background:rgb(255 74 28/.35)}
+.textLayer .markedContent{display:contents}.textLayer{mix-blend-mode:multiply}.textLayer ::selection{background:var(--sun);color:transparent}
 .pn{display:flex;justify-content:space-between;gap:1rem;margin-top:2rem}.pn a{display:grid;gap:.15rem;font-weight:720;font-size:1.15rem;line-height:1.2;text-decoration:none;max-width:48%;padding:.5rem 0}.pn small{display:flex;align-items:center;gap:.2rem;font-size:1rem;font-weight:500;color:var(--soft)}.pn .nx{margin-left:auto;text-align:right;justify-items:end}@media(hover:hover){.pn a:hover{text-decoration:underline}}
 .see-key{margin-top:1.4rem}
 

@@ -158,7 +158,7 @@ export function DocPage({ d, corr, see, startTimer }: { d: Doc; corr: boolean; s
   const ch = chapterOf(d), k = ch ? look(ch.id) : look('');
   return (
     <>
-    <header className="banner" style={{ background: k.bg, color: k.ink }}>
+    <header className={k.bg === '#ffc83d' ? 'banner on-sun' : 'banner'} style={{ background: k.bg, color: k.ink }}>
       <div className="wrap">
         <div className="banner-t">
           <a className="back" href={`#/${d.level}/${d.subject}`}><ChevronLeft size={18} aria-hidden />{t('back')} {LEVELS[d.level].code}</a>
@@ -242,7 +242,7 @@ export function Quiz({ level, lesson }: { level: LevelId; lesson?: Doc }) {
   const wrong = qs.map((x, k) => ({ x, k })).filter(({ x, k }) => ans[k] !== x.a);
   const k = look(id);
   return (
-    <div className="quiz-page" style={{ background: k.bg, color: k.ink }}>
+    <div className={k.bg === '#ffc83d' ? 'quiz-page on-sun' : 'quiz-page'} style={{ background: k.bg, color: k.ink }}>
     <div className="wrap page quiz">
       <a className="back" href={`#/${level}${lesson ? '/' + lesson.subject : ''}`}><ChevronLeft size={18} aria-hidden />{t('back')} {LEVELS[level].code}</a>
       <h1 tabIndex={-1}>{lesson ? `${t('quiz')}${colon}${lesson.title[lang]}` : `${t('quizT')} ${LEVELS[level].code}`}</h1>
