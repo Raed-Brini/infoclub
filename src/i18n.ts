@@ -39,6 +39,7 @@ const S = {
   made: ['Créé pour les élèves tunisiens par', 'Made for students in Tunisia by'],
   aboutLead: ["J'ai créé AlgoBob pour les élèves tunisiens.", 'I made AlgoBob for students in Tunisia.'],
   aboutP: ["Les cours, les séries, les devoirs corrigés et les animations d'algorithmes de 2TI, 3SI et 4SI sont réunis au même endroit. Tout est gratuit, en français et en anglais, et rien n'oblige à créer un compte.", 'Lessons, exercise sets, exams with answers and algorithm animations for 2TI, 3SI and 4SI, all in one place. Everything is free, in French and in English, and no account is needed.'],
+  aboutClub: ["InfoClub est le serveur Discord que j'ai créé pour réviser l'informatique ensemble.", 'InfoClub is the Discord server I created for studying computing together.'],
   aboutFix: ['Tu as trouvé une erreur dans un cours ?', 'Found a mistake in a lesson?'], aboutFixA: ['Signale-la sur GitHub.', 'Report it on GitHub.'], aboutGit: ['Voir mon GitHub', 'See my GitHub'], aboutGo: ['Choisir un cours', 'Choose a lesson'],
   avatar: ['Avatar de Raed Brini', "Raed Brini's avatar"], chaptersN: ['chapitres', 'chapters'], demosN: ['algorithmes animés', 'animated algorithms'], docsN: ['cours, séries et devoirs', 'lessons, sets and exams'],
   by: ['par', 'by'],
