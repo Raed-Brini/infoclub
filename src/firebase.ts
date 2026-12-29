@@ -35,7 +35,7 @@ export const withGoogle = async () => { await signInWithPopup(auth, google()); }
 export const signIn = async (mail: string, pw: string) => { await signInWithEmailAndPassword(auth, mail, pw); };
 export const signUp = async (mail: string, pw: string) => { await createUserWithEmailAndPassword(auth, mail, pw); };
 // Our own designed email, sent through Resend (see reset-api/). Firebase only sends its plain one while this address is empty.
-const RESET_API: string = import.meta.env.VITE_RESET_API ?? '';
+const RESET_API: string = import.meta.env.VITE_RESET_API ?? 'https://algobob-email.vercel.app/api/reset';
 export const sendReset = async (mail: string, lang: string) => {
   if (!RESET_API) return sendPasswordResetEmail(auth, mail);
   const r = await fetch(RESET_API, { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ email: mail, lang }), signal: AbortSignal.timeout(20000) }).catch(() => null);
