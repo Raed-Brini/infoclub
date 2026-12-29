@@ -30,11 +30,12 @@ async function allowed(kind, value, max, ms) {
   });
 }
 async function send(email, lang) {
-  const made = await getAuth(app()).generatePasswordResetLink(email).catch(e => {
-    if (/user-not-found|email-not-found/.test(e.code) || /EMAIL_NOT_FOUND/.test(e.message)) return null;
-    throw e;
-  });
-  if (!made) return;
+  const auth = getAuth(app());
+  // Look the account up first: with email enumeration protection on, asking for a link for an unknown
+  // address fails with a vague internal error instead of "user not found".
+  const user = await auth.getUserByEmail(email).catch(e => { if (e.code === 'auth/user-not-found') return null; throw e; });
+  if (!user || user.disabled) return;
+  const made = await auth.generatePasswordResetLink(email);
   const link = new URL(SITE);
   link.search = new URLSearchParams({ mode: 'resetPassword', oobCode: new URL(made).searchParams.get('oobCode'), lang }).toString();
   const r = await fetch(env.RESEND_URL || 'https://api.resend.com/emails', {
