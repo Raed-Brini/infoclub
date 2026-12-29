@@ -4,13 +4,13 @@ const T = {
     subject: 'Choisis ton nouveau mot de passe AlgoBob', preview: 'Le lien est valable une heure.', title: 'Nouveau mot de passe',
     hello: 'Bonjour,', body: 'Tu as demandé à changer le mot de passe de ton compte AlgoBob. Clique sur le bouton pour en choisir un nouveau.',
     button: 'Choisir mon mot de passe', valid: 'Ce lien est valable une heure et ne marche qu’une seule fois.', copy: 'Le bouton ne marche pas ? Copie cette adresse dans ton navigateur :',
-    ignore: 'Tu n’as rien demandé ? Ignore cet e-mail : ton mot de passe ne change pas.', foot: 'AlgoBob, l’informatique au lycée pour 2TI, 3SI et 4SI.', to: 'Envoyé à', by: 'par',
+    ignore: 'Tu n’as rien demandé ? Ignore cet e-mail : ton mot de passe ne change pas.', foot: 'AlgoBob, l’informatique au lycée pour 2TI, 3SI et 4SI.', to: 'Envoyé à', by: 'par', bob: 'Bob perd l’équilibre sur une boule orange.',
   },
   en: {
     subject: 'Choose your new AlgoBob password', preview: 'The link works for one hour.', title: 'New password',
     hello: 'Hello,', body: 'You asked to change the password of your AlgoBob account. Click the button to choose a new one.',
     button: 'Choose my password', valid: 'This link works for one hour, and only once.', copy: 'Button not working? Copy this address into your browser:',
-    ignore: 'Did not ask for this? Ignore this email: your password stays the same.', foot: 'AlgoBob, computer science for 2TI, 3SI and 4SI students.', to: 'Sent to', by: 'by',
+    ignore: 'Did not ask for this? Ignore this email: your password stays the same.', foot: 'AlgoBob, computer science for 2TI, 3SI and 4SI students.', to: 'Sent to', by: 'by', bob: 'Bob loses his balance on an orange ball.',
   },
 };
 const esc = s => s.replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' })[c]);
@@ -25,7 +25,7 @@ export function resetEmail({ lang, link, email, site }) {
 <table role="presentation" width="100%" cellpadding="0" cellspacing="0" style="max-width:560px;">
 <tr><td style="padding:0 0 18px;"><a href="${esc(site)}" style="text-decoration:none;"><table role="presentation" cellpadding="0" cellspacing="0"><tr>
 <td style="${bold}font-size:24px;letter-spacing:-1px;color:#14110f;">AlgoBob <span style="${font}font-size:14px;font-weight:bold;letter-spacing:0;color:#4a504e;">${t.by} InfoClub</span></td></tr></table></a></td></tr>
-<tr><td bgcolor="#ff4a1c" style="background:#ff4a1c;padding:22px 28px 0;"><table role="presentation" cellpadding="0" cellspacing="0"><tr>${[14, 24, 34, 44, 54, 64].map(h => `<td valign="bottom" style="padding-right:5px;"><div style="width:26px;height:${h}px;background:#14110f;font-size:0;line-height:0;">&nbsp;</div></td>`).join('')}</tr></table></td></tr>
+<tr><td style="font-size:0;line-height:0;"><img src="${esc(new URL('email/bob.png', site).href)}" width="560" alt="${t.bob}" style="display:block;width:100%;height:auto;border:0;${font}font-size:15px;line-height:1.5;color:#14110f;"></td></tr>
 <tr><td bgcolor="#ffffff" style="background:#ffffff;padding:32px 28px;">
 <h1 style="${bold}margin:0 0 22px;font-size:32px;line-height:1.05;letter-spacing:-1.5px;color:#14110f;">${t.title}</h1>
 <p style="${p}">${t.hello}</p>

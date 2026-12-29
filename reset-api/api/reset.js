@@ -62,7 +62,8 @@ export default async function handler(req, res) {
   try {
     const ip = String(req.headers['x-real-ip'] || req.headers['x-forwarded-for'] || '?').split(',')[0].trim();
     // Schools share one address, so the limit per connection is higher than the limit per email.
-    const ok = (await allowed('ip', ip, 30, HOUR)) && (await allowed('mail', email, 4, HOUR)) && (await allowed('all', 'day', 200, 24 * HOUR));
+    // Ten a month per email stops anyone from flooding a student; 90 a day stays under Resend's free allowance.
+    const ok = (await allowed('ip', ip, 30, HOUR)) && (await allowed('mail', email, 4, HOUR)) && (await allowed('month', email, 10, 30 * 24 * HOUR)) && (await allowed('all', 'day', 90, 24 * HOUR));
     if (!ok) return res.status(429).json({ error: 'many' });
     // Same delay with or without an account, so timing tells nothing either.
     await Promise.all([send(email, lang), wait(1500)]);
