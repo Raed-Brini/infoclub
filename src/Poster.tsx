@@ -20,10 +20,10 @@ export function Art({ id, svg }: { id?: string; svg?: string }) {
 export const chapterOf = (d: Doc) => (d.kind === 'exam' ? undefined : byId(d.id.replace(/-s(\d)$/, '-c$1')));
 
 export function Poster({ d, span = '', tag }: { d: Doc; span?: string; tag?: string }) {
-  const { lang, t } = useT();
+  const { lang, t, to } = useT();
   const done = useProgress().done.includes(d.id), k = look(d.id);
   return (
-    <a className={`poster ${span}`} href={`#/doc/${d.id}`} aria-label={`${d.title[lang]}, ${tag}${done ? ', ' + t('isDone') : ''}`} style={{ background: k.bg, color: k.ink }}>
+    <a className={`poster ${span}`} href={to(`doc/${d.id}`)} aria-label={`${d.title[lang]}, ${tag}${done ? ', ' + t('isDone') : ''}`} style={{ background: k.bg, color: k.ink }}>
       <span className="poster-t">{SHORT[d.id][lang]}</span>
       <Art id={d.id} />
       {(tag || done) && <span className="poster-f">{tag}{done && <span className="stamp">{t('isDone')}</span>}</span>}

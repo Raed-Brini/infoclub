@@ -1,5 +1,6 @@
 import { createContext, useContext } from 'react';
 import { typo, type Lang } from './docs';
+import { path } from './routes';
 const S = {
   skip: ['Aller au contenu', 'Skip to content'],
   progress: ['Mon parcours', 'My route'], search: ['Rechercher', 'Search'], menu: ['Navigation principale', 'Main navigation'],
@@ -54,6 +55,6 @@ export type Key = keyof typeof S;
 export const LangCtx = createContext<{ lang: Lang; setLang: (l: Lang) => void }>({ lang: 'fr', setLang: () => {} });
 export function useT() {
   const { lang, setLang } = useContext(LangCtx);
-  return { lang, setLang, t: (k: Key) => typo(S[k][lang === 'fr' ? 0 : 1], lang), colon: lang === 'fr' ? '\u00a0: ' : ': ' };
+  return { lang, setLang, to: (key: string) => path(key, lang), t: (k: Key) => typo(S[k][lang === 'fr' ? 0 : 1], lang), colon: lang === 'fr' ? '\u00a0: ' : ': ' };
 }
 export const dur = (m: number) => (m < 60 ? `${m}\u00a0min` : m % 60 ? `${Math.floor(m / 60)}\u00a0h\u00a0${m % 60}` : `${m / 60}\u00a0h`);

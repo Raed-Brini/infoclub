@@ -58,3 +58,10 @@ Le site marche sans compte : la progression reste alors dans le navigateur. Avec
 - `firestore.rules` : règles de sécurité, à recopier dans la console Firebase (Firestore > Rules) si elles changent. Chaque élève n'accède qu'à ses propres données.
 
 Les valeurs de `src/firebase.ts` sont publiques par nature ; ne jamais ajouter de clé privée ou de compte de service au dépôt.
+
+## Adresses
+
+- Chaque page a une adresse en français (`/3si/tri/`) et en anglais (`/en/3si/sorting/`). Tout est dans `src/routes.ts` : le domaine (`SITE`), les mots des adresses, les titres et les descriptions.
+- `npm run build` écrit un fichier HTML par page avec son texte, puis `sitemap.xml`, `robots.txt` et `404.html` (`scripts/prerender.mjs`).
+- Les anciennes adresses (`/#/doc/3si-algo-c3`) sont redirigées. Ne change pas une adresse déjà en ligne : Google et les élèves la connaissent.
+- Images de partage : `public/share/{fr,en}/<cours>.png`, des captures de 1200 × 630.

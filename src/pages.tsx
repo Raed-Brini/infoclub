@@ -18,7 +18,7 @@ import { actions, useProgress } from './store';
 const WALL: [string, string][] = [['3si-algo-c3', 'big'], ['4si-algo-c3', 'tall'], ['4si-algo-c1', ''], ['3si-algo-c2', ''], ['3si-algo-c5', 'big'], ['2ti-info-c3', ''], ['4si-sti-c2', ''], ['3si-sti-c2', ''], ['4si-algo-c5', '']];
 
 export function Home() {
-  const { t, lang, colon } = useT();
+  const { t, to, lang, colon } = useT();
   return (
     <>
       <Hero />
@@ -34,11 +34,11 @@ export function Home() {
             <h2>{t('paperT')}</h2>
             <p>{t('paperP')}</p>
             <p>{t('paperP2')}</p>
-            <a className="btn" href="#/doc/4si-algo-bb">{t('openExam')}</a>
+            <a className="btn" href={to('doc/4si-algo-bb')}>{t('openExam')}</a>
           </div>
           <div className="paper-img">
-            <img src={`./img/exam-${lang}.webp`} width="720" height="1018" loading="lazy" alt={`${t('paper')}${colon}${byId('4si-algo-bb')!.title[lang]}`} />
-            <img src={`./img/key-${lang}.webp`} width="720" height="1018" loading="lazy" alt={`${t('key')}${colon}${byId('4si-algo-bb')!.title[lang]}`} />
+            <img src={`/img/exam-${lang}.webp`} width="720" height="1018" loading="lazy" alt={`${t('paper')}${colon}${byId('4si-algo-bb')!.title[lang]}`} />
+            <img src={`/img/key-${lang}.webp`} width="720" height="1018" loading="lazy" alt={`${t('key')}${colon}${byId('4si-algo-bb')!.title[lang]}`} />
           </div>
         </div>
       </section>
@@ -48,30 +48,30 @@ export function Home() {
 
 /** Says what an account is for, to people who are not signed in. */
 function Join() {
-  const { t } = useT();
+  const { t, to } = useT();
   if (useAccount().user || remembered()) return null;
   return (
     <aside className="join"><div className="wrap">
       <div><h2>{t('joinT')}</h2><p>{t('joinP')}</p></div>
-      <div className="join-b"><a className="btn" href="#/compte/nouveau">{t('signUp')}</a><a className="btn ghost" href="#/compte">{t('signIn')}</a></div>
+      <div className="join-b"><a className="btn" href={to('compte/nouveau')}>{t('signUp')}</a><a className="btn ghost" href={to('compte')}>{t('signIn')}</a></div>
     </div></aside>
   );
 }
 
 function DocLink({ d, corr, children }: { d: Doc; corr?: boolean; children: ReactNode }) {
   const done = useProgress().done.includes(d.id) && !corr;
-  const { t } = useT();
-  return <a className={done ? 'doclink done' : 'doclink'} href={`#/doc/${d.id}${corr ? '/corr' : ''}`}>{done && <Check size={16} aria-label={t('isDone')} />}{children}</a>;
+  const { t, to } = useT();
+  return <a className={done ? 'doclink done' : 'doclink'} href={to(`doc/${d.id}${corr ? '/corr' : ''}`)}>{done && <Check size={16} aria-label={t('isDone')} />}{children}</a>;
 }
 
 function QuizLink({ id }: { id: string }) {
-  const { t, colon } = useT();
+  const { t, to, colon } = useT();
   const best = useProgress().quiz[id], n = CHAPTER_QUIZ[id].length;
-  return <a className={best === n ? 'doclink done' : 'doclink'} href={`#/quiz/${id}`} aria-label={best === undefined ? t('quizCh') : `${t('quiz')}, ${t('score')}${colon}${best}/${n}`}>{t('quiz')} {best !== undefined && `${best}/${n}`}</a>;
+  return <a className={best === n ? 'doclink done' : 'doclink'} href={to(`quiz/${id}`)} aria-label={best === undefined ? t('quizCh') : `${t('quiz')}, ${t('score')}${colon}${best}/${n}`}>{t('quiz')} {best !== undefined && `${best}/${n}`}</a>;
 }
 
 export function Level({ level, sub }: { level: LevelId; sub?: string }) {
-  const { t, lang, colon } = useT();
+  const { t, to, lang, colon } = useT();
   const L = LEVELS[level], subject = L.subjects.find(s => s === sub) ?? L.subjects[0];
   const docs = DOCS.filter(d => d.level === level && d.subject === subject);
   const p = useProgress(), best = p.quiz[level];
@@ -86,7 +86,7 @@ export function Level({ level, sub }: { level: LevelId; sub?: string }) {
       </header>
       {L.subjects.length > 1 && (
         <nav className="tabs wrap" aria-label={t('chapters')}>
-          {L.subjects.map(s => <a key={s} className={`tab-${s}`} href={`#/${level}/${s}`} aria-current={s === subject ? 'page' : undefined}>{SUBJECTS[s][lang]}</a>)}
+          {L.subjects.map(s => <a key={s} className={`tab-${s}`} href={to(`${level}/${s}`)} aria-current={s === subject ? 'page' : undefined}>{SUBJECTS[s][lang]}</a>)}
         </nav>
       )}
       <section className="wrap">
@@ -97,13 +97,13 @@ export function Level({ level, sub }: { level: LevelId; sub?: string }) {
             return (
               <li key={c.id} className={done ? 'done' : ''}>
                 <span className="stop" aria-hidden="true">{done ? <Check size={18} strokeWidth={3.5} /> : c.ch}</span>
-                <a className="cover" href={`#/doc/${c.id}`} style={{ background: k.bg, color: k.ink }} tabIndex={-1} aria-hidden="true"><Art id={c.id} /></a>
+                <a className="cover" href={to(`doc/${c.id}`)} style={{ background: k.bg, color: k.ink }} tabIndex={-1} aria-hidden="true"><Art id={c.id} /></a>
                 <div className="row-main">
-                  <h3><a href={`#/doc/${c.id}`}>{c.title[lang]}</a></h3>
+                  <h3><a href={to(`doc/${c.id}`)}>{c.title[lang]}</a></h3>
                   <p>{c.sum[lang]}</p>
                   <div className="links">
                     <DocLink d={c}>{t('lesson')}, {dur(c.min)}</DocLink>
-                    {DEMO_IDS.has(c.id) && <a className="doclink" href={`#/doc/${c.id}/voir`}>{t('anim')}</a>}
+                    {DEMO_IDS.has(c.id) && <a className="doclink" href={to(`doc/${c.id}/voir`)}>{t('anim')}</a>}
                     {s && <><DocLink d={s}>{t('set')}, {dur(s.min)}</DocLink><DocLink d={s} corr>{t('key')}</DocLink></>}
                     <QuizLink id={c.id} />
                   </div>
@@ -127,7 +127,7 @@ export function Level({ level, sub }: { level: LevelId; sub?: string }) {
       </section>
       <aside className="quizbar"><div className="wrap">
         <div><h2>{t('quizT')}</h2><p>{t('quizP')} {best !== undefined && `${t('best')}${colon}${best}/${QUIZ[level].length}`}</p></div>
-        <a className="btn" href={`#/quiz/${level}`}>{t('quizGo')}</a>
+        <a className="btn" href={to(`quiz/${level}`)}>{t('quizGo')}</a>
       </div></aside>
     </div>
   );
@@ -137,11 +137,14 @@ type View = 'read' | 'pdf' | 'see';
 /** The reader's own choice if there is one, otherwise the reading view on small screens and for lessons with animations. */
 const firstView = (id: string): View => {
   try { const v = localStorage.getItem('infoclub-view'); if (v === 'read' || v === 'pdf') return v; } catch { /* storage blocked */ }
+  // Someone who arrives straight on a document already has its text on screen: do not swap it for the PDF.
+  const how = performance.getEntriesByType('navigation')[0] as PerformanceNavigationTiming | undefined;
+  if ('lessonInPage' in globalThis && how?.type !== 'reload') return 'read';
   return DEMO_IDS.has(id) || matchMedia('(max-width: 940px)').matches ? 'read' : 'pdf';
 };
 
 export function DocPage({ d, corr, see, startTimer }: { d: Doc; corr: boolean; see: boolean; startTimer: (d: Doc) => void }) {
-  const { t, lang, colon } = useT();
+  const { t, to, lang, colon } = useT();
   const p = useProgress();
   const [pl, setPl] = useState<Lang>(lang);
   const [view, setV] = useState<View>(() => (see ? 'see' : firstView(d.id)));
@@ -161,7 +164,7 @@ export function DocPage({ d, corr, see, startTimer }: { d: Doc; corr: boolean; s
     <header className={k.bg === '#ffc83d' ? 'banner on-sun' : 'banner'} style={{ background: k.bg, color: k.ink }}>
       <div className="wrap">
         <div className="banner-t">
-          <a className="back" href={`#/${d.level}/${d.subject}`}><ChevronLeft size={18} aria-hidden />{t('back')} {LEVELS[d.level].code}</a>
+          <a className="back" href={to(`${d.level}/${d.subject}`)}><ChevronLeft size={18} aria-hidden />{t('back')} {LEVELS[d.level].code}</a>
           <h1 tabIndex={-1}>{d.title[lang]}</h1>
           <p>{d.sum[lang]}</p>
           <p className="banner-m">{SUBJECTS[d.subject][lang]}. {t('time') + colon + dur(d.min)}{!reading && `, ${n} ${t(n > 1 ? 'pages' : 'page')}`}.</p>
@@ -177,15 +180,15 @@ export function DocPage({ d, corr, see, startTimer }: { d: Doc; corr: boolean; s
         </div>
         {d.corr && (
           <nav className="seg" aria-label={d.title[lang]}>
-            <a href={`#/doc/${d.id}`} aria-current={!corr ? 'page' : undefined}>{t('paper')}</a>
-            <a href={`#/doc/${d.id}/corr`} aria-current={corr ? 'page' : undefined}>{t('key')}</a>
+            <a href={to(`doc/${d.id}`)} aria-current={!corr ? 'page' : undefined}>{t('paper')}</a>
+            <a href={to(`doc/${d.id}/corr`)} aria-current={corr ? 'page' : undefined}>{t('key')}</a>
           </nav>
         )}
         {/* While reading on a phone the other buttons come after the text, but the timer is needed first. */}
         {reading && timerBtn}
         <div className="acts">
           <a className="btn" href={url} download={`AlgoBob-${d.id}${corr ? '-correction' : ''}-${pl}.pdf`}><Download size={18} aria-hidden />{t('download')}</a>
-          {d.kind === 'cours' && <a className="btn ghost" href={`#/quiz/${d.id}`}><ListChecks size={18} aria-hidden />{t('quizCh')}</a>}
+          {d.kind === 'cours' && <a className="btn ghost" href={to(`quiz/${d.id}`)}><ListChecks size={18} aria-hidden />{t('quizCh')}</a>}
           {!reading && timerBtn}
           <button className="btn ghost" aria-pressed={done} onClick={() => actions.done(d.id)}><Check size={18} aria-hidden />{t(done ? 'isDone' : 'markDone')}</button>
           <button className="btn ghost" aria-pressed={fav} onClick={() => actions.fav(d.id)}><Bookmark size={18} aria-hidden fill={fav ? 'currentColor' : 'none'} />{t(fav ? 'saved' : 'save')}</button>
@@ -197,10 +200,10 @@ export function DocPage({ d, corr, see, startTimer }: { d: Doc; corr: boolean; s
       </aside>
       <div className="doc-main">
         {reading ? <LessonView id={d.id + (corr ? '-corr' : '')} lang={pl} only={view === 'see'} /> : <PdfView key={url} url={url} title={d.title[lang]} pages={n} />}
-        {reading && d.corr && !corr && <a className="btn see-key" href={`#/doc/${d.id}/corr`}>{t('seeKey')}</a>}
+        {reading && d.corr && !corr && <a className="btn see-key" href={to(`doc/${d.id}/corr`)}>{t('seeKey')}</a>}
         <nav className="pn" aria-label={t('chapters')}>
-          {prev && <a href={`#/doc/${prev.id}`}><small><ChevronLeft size={16} aria-hidden />{t('prevDoc')}</small>{prev.title[lang]}</a>}
-          {next && <a className="nx" href={`#/doc/${next.id}`}><small>{t('nextDoc')}<ChevronRight size={16} aria-hidden /></small>{next.title[lang]}</a>}
+          {prev && <a href={to(`doc/${prev.id}`)}><small><ChevronLeft size={16} aria-hidden />{t('prevDoc')}</small>{prev.title[lang]}</a>}
+          {next && <a className="nx" href={to(`doc/${next.id}`)}><small>{t('nextDoc')}<ChevronRight size={16} aria-hidden /></small>{next.title[lang]}</a>}
         </nav>
       </div>
     </div>
@@ -221,7 +224,7 @@ function shuffle(x: Q): Q {
 }
 
 export function Quiz({ level, lesson }: { level: LevelId; lesson?: Doc }) {
-  const { t, lang, colon } = useT();
+  const { t, to, lang, colon } = useT();
   const id = lesson?.id ?? level;
   const [round, setRound] = useState(0);
   const qs = useMemo(() => (lesson ? CHAPTER_QUIZ[lesson.id] : QUIZ[level]).map(shuffle), [id, round]);
@@ -244,7 +247,7 @@ export function Quiz({ level, lesson }: { level: LevelId; lesson?: Doc }) {
   return (
     <div className={k.bg === '#ffc83d' ? 'quiz-page on-sun' : 'quiz-page'} style={{ background: k.bg, color: k.ink }}>
     <div className="wrap page quiz">
-      <a className="back" href={`#/${level}${lesson ? '/' + lesson.subject : ''}`}><ChevronLeft size={18} aria-hidden />{t('back')} {LEVELS[level].code}</a>
+      <a className="back" href={to(`${level}${lesson ? '/' + lesson.subject : ''}`)}><ChevronLeft size={18} aria-hidden />{t('back')} {LEVELS[level].code}</a>
       <h1 tabIndex={-1}>{lesson ? `${t('quiz')}${colon}${lesson.title[lang]}` : `${t('quizT')} ${LEVELS[level].code}`}</h1>
       {over ? (
         <div role="status">
@@ -253,7 +256,7 @@ export function Quiz({ level, lesson }: { level: LevelId; lesson?: Doc }) {
             <><h2>{t('review')}</h2><ul className="review">{wrong.map(({ x, k }) => <li key={k}><strong><Rich s={x.q[lang]} /></strong><span><Rich s={opts(x)[x.a]} /></span><span className="meta"><Rich s={x.why[lang]} /></span></li>)}</ul></>
           ) : <p>{t('perfect')}</p>}
           <div className="after">
-            {lesson && (wrong.length || !set ? <a className="btn" href={`#/doc/${lesson.id}`}>{t('quizLesson')}</a> : <a className="btn" href={`#/doc/${set.id}`}>{t('quizSet')}</a>)}
+            {lesson && (wrong.length || !set ? <a className="btn" href={to(`doc/${lesson.id}`)}>{t('quizLesson')}</a> : <a className="btn" href={to(`doc/${set.id}`)}>{t('quizSet')}</a>)}
             <button className={lesson ? 'btn ghost' : 'btn'} onClick={() => { setRound(round + 1); setI(0); setAns([]); setPick(null); setChecked(false); }}>{t('again')}</button>
           </div>
         </div>
@@ -278,12 +281,12 @@ export function Quiz({ level, lesson }: { level: LevelId; lesson?: Doc }) {
 }
 
 export function Notebook() {
-  const { t, lang } = useT();
+  const { t, to, lang } = useT();
   const p = useProgress();
   const { user, sync } = useAccount();
   const list = (ids: string[], none: string) => {
     const ds = ids.map(byId).filter((d): d is Doc => !!d);
-    return ds.length ? <ul className="plain">{ds.map(d => <li key={d.id}><a href={`#/doc/${d.id}`}><b>{LEVELS[d.level].code}</b>{d.title[lang]}</a></li>)}</ul> : <p className="none">{none}</p>;
+    return ds.length ? <ul className="plain">{ds.map(d => <li key={d.id}><a href={to(`doc/${d.id}`)}><b>{LEVELS[d.level].code}</b>{d.title[lang]}</a></li>)}</ul> : <p className="none">{none}</p>;
   };
   return (
     <>
@@ -301,7 +304,7 @@ export function Notebook() {
             const all = DOCS.filter(d => d.level === l), n = all.filter(d => p.done.includes(d.id)).length;
             return (
               <tr key={l}>
-                <th scope="row"><a href={`#/${l}`}>{LEVELS[l].code}</a></th>
+                <th scope="row"><a href={to(`${l}`)}>{LEVELS[l].code}</a></th>
                 <td><span className="bar" aria-hidden="true"><i style={{ transform: `scaleX(${n / all.length})` }} /></span>{n}/{all.length}</td>
                 <td>{Object.keys(CHAPTER_QUIZ).filter(k => k.startsWith(l) && k in p.quiz).length}/{all.filter(d => d.kind === 'cours').length}</td>
                 <td>{p.quiz[l] === undefined ? t('none') : `${p.quiz[l]}/${QUIZ[l].length}`}</td>
@@ -322,6 +325,6 @@ export function Notebook() {
 }
 
 export function NotFound() {
-  const { t } = useT();
-  return <div className="wrap page"><h1 tabIndex={-1}>{t('notFound')}</h1><p className="nf" translate="no">Si page = Rien Alors</p><a className="btn" href="#/">{t('home')}</a></div>;
+  const { t, to } = useT();
+  return <div className="wrap page"><h1 tabIndex={-1}>{t('notFound')}</h1><p className="nf" translate="no">Si page = Rien Alors</p><a className="btn" href={to('')}>{t('home')}</a></div>;
 }

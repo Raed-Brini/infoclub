@@ -16,7 +16,7 @@ const lessons = (l: string, s: string) => DOCS.filter(d => d.kind === 'cours' &&
 
 /** The whole programme as one line, from the first lesson to the Bac. Finished lessons are filled in. */
 export default function Route() {
-  const { t, lang } = useT();
+  const { t, to, lang } = useT();
   const p = useProgress();
   // "You are here": the chapter of the document opened last.
   const here = p.recent[0]?.replace(/-s(\d)$/, '-c$1');
@@ -42,7 +42,7 @@ export default function Route() {
     const done = p.done.includes(s.d.id), now = s.d.id === here, label = SHORT[s.d.id][lang], col = done ? '#ffc83d' : BG;
     const text = big ? (s.up ? { x: s.x - 4, y: s.y - 26, transform: `rotate(-38 ${s.x - 4} ${s.y - 26})` } : { x: s.x, y: s.y + (s.both ? 52 : 42), textAnchor: 'middle' as const }) : { x: s.x + (s.both ? 32 : 24), y: s.y + 6 };
     return (
-      <a key={s.d.id} href={`#/doc/${s.d.id}`} className={now ? 'now' : ''} aria-label={[s.d.title[lang], LEVELS[s.d.level].code, done && t('isDone'), now && t('here')].filter(Boolean).join(', ')}>
+      <a key={s.d.id} href={to(`doc/${s.d.id}`)} className={now ? 'now' : ''} aria-label={[s.d.title[lang], LEVELS[s.d.level].code, done && t('isDone'), now && t('here')].filter(Boolean).join(', ')}>
         <rect x={big ? s.x - 34 : s.x - 22} y={big && s.up ? s.y - 74 : s.y - 26} width={big ? 68 : 150} height={big ? 100 : 52} fill="transparent" />
         {s.both ? <rect x={s.x - (big ? 13 : 20)} y={s.y - (big ? 20 : 13)} width={big ? 26 : 40} height={big ? 40 : 26} rx={13} fill={col} stroke="#fff" strokeWidth={4.5} /> : <circle cx={s.x} cy={s.y} r={12} fill={col} stroke="#fff" strokeWidth={4.5} />}
         <text {...text}>{label}</text>
@@ -50,7 +50,7 @@ export default function Route() {
       </a>
     );
   };
-  const zone = (l: (typeof levelIds)[number], x: number, y: number, size: number) => <a key={l} href={`#/${l}`} className="zone" aria-label={LEVELS[l].name[lang]}><text x={x} y={y} style={{ '--z': size + 'px' } as CSSProperties}>{LEVELS[l].code}</text></a>;
+  const zone = (l: (typeof levelIds)[number], x: number, y: number, size: number) => <a key={l} href={to(`${l}`)} className="zone" aria-label={LEVELS[l].name[lang]}><text x={x} y={y} style={{ '--z': size + 'px' } as CSSProperties}>{LEVELS[l].code}</text></a>;
   return (
     <section className="route" aria-labelledby="route-t">
       <div className="route-head">

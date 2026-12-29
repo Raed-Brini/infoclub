@@ -4,6 +4,7 @@ import { account, start, useAccount } from './account';
 import { forgetCode, resetCode } from './emailLink';
 import { useT, type Key } from './i18n';
 import { checkPassword, strong } from './password';
+import { go, path } from './routes';
 
 const ERR: Record<string, Key> = {
   'auth/invalid-credential': 'eCred', 'auth/wrong-password': 'eCred', 'auth/user-not-found': 'eCred', 'auth/user-mismatch': 'eCred', 'auth/email-already-in-use': 'eUsed', 'auth/invalid-email': 'eMail', 'auth/missing-email': 'eMail',
@@ -41,7 +42,7 @@ function Password({ id, label, value, set, auto, bad, rules }: { id: string; lab
 }
 
 export default function AccountPage({ mode }: { mode: 'in' | 'up' | 'reset' }) {
-  const { t, lang } = useT();
+  const { t, to, lang } = useT();
   const { phase, user } = useAccount();
   const [mail, setMail] = useState('');
   const [pw, setPw] = useState('');
@@ -54,7 +55,7 @@ export default function AccountPage({ mode }: { mode: 'in' | 'up' | 'reset' }) {
     setBusy(true); setErr(null); setNote(null);
     try { await f(); return true; } catch (e) { setErr(message(e)); return false; } finally { setBusy(false); }
   };
-  const enter = async (f: () => Promise<unknown>) => { if (await act(f)) location.hash = '#/cahier'; };
+  const enter = async (f: () => Promise<unknown>) => { if (await act(f)) go(path('cahier', lang)); };
   const submit = async (e: FormEvent) => {
     e.preventDefault();
     if (mode === 'up' && !strong(pw)) { setErr('ePw'); return; }
@@ -71,7 +72,7 @@ export default function AccountPage({ mode }: { mode: 'in' | 'up' | 'reset' }) {
     <Shell title={t(mode === 'up' ? 'signUp' : mode === 'reset' ? 'resetT' : 'signIn')} aside={mode !== 'reset' && <><p>{t('accP')}</p><p>{t('accKeep')}</p><p className="meta">{t('accData')}</p></>}>
       <div className="stack">
         {status}
-        {mode !== 'reset' && <nav className="seg" aria-label={t('account')}><a href="#/compte" aria-current={mode === 'in' ? 'page' : undefined}>{t('signIn')}</a><a href="#/compte/nouveau" aria-current={mode === 'up' ? 'page' : undefined}>{t('signUp')}</a></nav>}
+        {mode !== 'reset' && <nav className="seg" aria-label={t('account')}><a href={to('compte')} aria-current={mode === 'in' ? 'page' : undefined}>{t('signIn')}</a><a href={to('compte/nouveau')} aria-current={mode === 'up' ? 'page' : undefined}>{t('signUp')}</a></nav>}
         {mode === 'reset' ? <p>{t('resetP')}</p> : <>{g}<p className="sep">{t('or')}</p></>}
         <form onSubmit={submit}>
           <div className="field">
@@ -82,8 +83,8 @@ export default function AccountPage({ mode }: { mode: 'in' | 'up' | 'reset' }) {
           {alert}
           <button className="btn" disabled={busy}>{t(mode === 'up' ? 'signUp' : mode === 'reset' ? 'sendLink' : 'signIn')}</button>
         </form>
-        {mode === 'in' && <a className="link" href="#/compte/oubli">{t('forgot')}</a>}
-        {mode === 'reset' && <a className="link" href="#/compte">{t('signIn')}</a>}
+        {mode === 'in' && <a className="link" href={to('compte/oubli')}>{t('forgot')}</a>}
+        {mode === 'reset' && <a className="link" href={to('compte')}>{t('signIn')}</a>}
       </div>
     </Shell>
   );
@@ -91,7 +92,7 @@ export default function AccountPage({ mode }: { mode: 'in' | 'up' | 'reset' }) {
 
 /** Opened from the link in the password email. */
 export function NewPassword() {
-  const { t, lang, colon } = useT();
+  const { t, to, lang, colon } = useT();
   const [mail, setMail] = useState<string | null>(null);
   const [old, setOld] = useState(!resetCode);
   const [pw, setPw] = useState('');
@@ -108,13 +109,13 @@ export function NewPassword() {
     e.preventDefault();
     if (!strong(pw)) { setErr('ePw'); return; }
     setBusy(true); setErr(null);
-    try { await (await start()).setPassword(resetCode!, mail!, pw); forgetCode(); location.hash = '#/cahier'; } catch (x) { fail(x); }
+    try { await (await start()).setPassword(resetCode!, mail!, pw); forgetCode(); go(path('cahier', lang)); } catch (x) { fail(x); }
     setBusy(false);
   };
   return (
     <Shell title={t('resetT')}>
       <div className="stack">
-        {old ? <><p className="err" role="alert">{t('linkOld')}</p><a className="btn" href="#/compte/oubli">{t('newLink')}</a></>
+        {old ? <><p className="err" role="alert">{t('linkOld')}</p><a className="btn" href={to('compte/oubli')}>{t('newLink')}</a></>
           : mail ? (
             <form onSubmit={e => void submit(e)}>
               <div><p className="meta">{t('newFor')}{colon.trimEnd()}</p><p className="who">{mail}</p></div>
@@ -134,7 +135,7 @@ function Shell({ title, aside, children }: { title: string; aside?: ReactNode; c
 }
 
 function Signed({ onGone }: { onGone: () => void }) {
-  const { t, colon } = useT();
+  const { t, to, colon } = useT();
   const { user, sync } = useAccount();
   const [pw, setPw] = useState('');
   const [busy, setBusy] = useState(false);
@@ -154,7 +155,7 @@ function Signed({ onGone }: { onGone: () => void }) {
       <div><p className="meta">{t('accAs')}{colon.trimEnd()}</p><p className="who">{user!.email}</p></div>
       <p role="status" className={sync === 'error' ? 'err' : 'meta'}>{t(sync === 'error' ? 'syncError' : sync === 'saving' ? 'syncSaving' : 'syncSaved')}</p>
       {sync === 'error' && <button className="btn ghost" onClick={account.retry}>{t('retry')}</button>}
-      <a className="btn" href="#/cahier">{t('progress')}</a>
+      <a className="btn" href={to('cahier')}>{t('progress')}</a>
       <button className="btn ghost" disabled={busy} onClick={() => void out()}>{t('signOut')}</button>
       <details>
         <summary>{t('del')}</summary>

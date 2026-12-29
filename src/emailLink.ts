@@ -6,7 +6,7 @@ export const linkLang = q.get('lang')?.slice(0, 2);
 if (mode && code) {
   if (mode === 'resetPassword') {
     resetCode = code;
-    history.replaceState(null, '', location.pathname + '#/compte/motdepasse');
+    history.replaceState(null, '', '/#/compte/motdepasse');
   } else {
     // Any other kind of email link: Firebase's own page handles it.
     location.replace('https://infoclub-6b338.firebaseapp.com/__/auth/action' + location.search);

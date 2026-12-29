@@ -90,4 +90,4 @@ export const account = {
 // Someone was signed in on this device: reconnect in the background.
 if (readBase()) start().catch(() => {});
 
-export const useAccount = () => useSyncExternalStore(f => { subs.add(f); return () => { subs.delete(f); }; }, () => state);
+export const useAccount = () => useSyncExternalStore(f => { subs.add(f); return () => { subs.delete(f); }; }, () => state, () => state);

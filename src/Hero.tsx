@@ -40,7 +40,7 @@ const ALGOS: { name: Key; doc: string; run: (v: number[], s: Sorted) => Generato
 const shuffled = (n: number) => { const v = Array.from({ length: n }, (_, i) => i); for (let i = n - 1; i; i--) { const j = Math.floor(Math.random() * (i + 1)); [v[i], v[j]] = [v[j], v[i]]; } return v; };
 
 export default function Hero() {
-  const { t, lang } = useT();
+  const { t, to, lang } = useT();
   const calm = matchMedia('(prefers-reduced-motion: reduce)').matches;
   const [which, setWhich] = useState(0);
   const [round, setRound] = useState(0);
@@ -202,7 +202,7 @@ export default function Hero() {
       <h1 tabIndex={-1}>{t('h1')}</h1>
       <div className="hero-side">
         <p>{t('lead')}</p>
-        <nav aria-label={t('choose')}>{levelIds.map(l => <a key={l} href={`#/${l}`}>{LEVELS[l].code}</a>)}</nav>
+        <nav aria-label={t('choose')}>{levelIds.map(l => <a key={l} href={to(`${l}`)}>{LEVELS[l].code}</a>)}</nav>
       </div>
       <div className="deck">
         <button className="tool" onClick={() => setOn(!on)} aria-label={t(on ? 'pause' : 'play')}>{on ? <Pause size={20} aria-hidden /> : <Play size={20} aria-hidden />}</button>
@@ -217,7 +217,7 @@ export default function Hero() {
             {ALGOS.map((q, i) => <li key={q.name}><button aria-current={i === which || undefined} onClick={() => { change(i); setOn(true); setMenu(false); }}>{t(q.name)}<span>{LEVELS[byId(q.doc)!.level].code}</span></button></li>)}
           </ul>
         </div>
-        <a href={`#/doc/${a.doc}`}>{t('openLesson')}</a>
+        <a href={to(`doc/${a.doc}`)}>{t('openLesson')}</a>
       </div>
       <canvas ref={over} className="over" aria-hidden="true" />
     </div>

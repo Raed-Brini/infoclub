@@ -28,4 +28,4 @@ export const actions = {
 export const getProgress = () => { if (canStore) state = load(); return state; };
 export const setProgress = (p: Progress) => set(() => p);
 export const onProgress = (f: () => void) => { subs.add(f); };
-export const useProgress = () => useSyncExternalStore(f => { subs.add(f); return () => { subs.delete(f); }; }, () => state);
+export const useProgress = () => useSyncExternalStore(f => { subs.add(f); return () => { subs.delete(f); }; }, () => state, () => state);

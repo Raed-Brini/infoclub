@@ -5,17 +5,21 @@ import { useT } from './i18n';
 
 const Demos = lazy(() => import('./Demos'));
 
+/** The text that came with the page itself, so that nothing has to load twice. */
+const ready = (id: string, l: Lang) => { const w = globalThis as { lessonInPage?: { name: string; html: string } }; return w.lessonInPage?.name === `${l}/${id}` ? w.lessonInPage.html : null; };
+
 /** A document as a normal web page: text reflows, only long code and wide tables scroll sideways. */
 export default function LessonView({ id, lang: l, only }: { id: string; lang: Lang; only?: boolean }) {
   const { t } = useT();
   const box = useRef<HTMLDivElement>(null);
-  const [html, setHtml] = useState<string | null>(null);
+  const [html, setHtml] = useState<string | null>(() => ready(id, l));
   const [err, setErr] = useState(false);
   const [parts, setParts] = useState<string[]>([]);
   useEffect(() => {
+    if (html !== null && ready(id, l) === html) return; // already in the page
     const stop = new AbortController();
     setHtml(null); setErr(false);
-    fetch(`./lessons/${l}/${id}.html`, { signal: stop.signal })
+    fetch(`/lessons/${l}/${id}.html`, { signal: stop.signal })
       .then(r => { if (!r.ok) throw new Error(String(r.status)); return r.text(); })
       .then(setHtml).catch(() => { if (!stop.signal.aborted) setErr(true); });
     return () => stop.abort();
@@ -37,7 +41,7 @@ export default function LessonView({ id, lang: l, only }: { id: string; lang: La
           <ul>{parts.map((p, i) => <li key={i}><button onClick={e => { e.currentTarget.closest('details')!.open = false; go(i); }}>{p}</button></li>)}</ul>
         </details>
       )}
-      <div ref={box} dangerouslySetInnerHTML={{ __html: html }} />
+      <div ref={box} data-lesson={`${l}/${id}`} dangerouslySetInnerHTML={{ __html: html }} />
       {DEMO_IDS.has(id) && parts.length > 0 && <Suspense>{<Demos key={id + l} id={id} box={box.current!} lang={l} />}</Suspense>}
     </article>
   );
