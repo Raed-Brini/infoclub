@@ -3,7 +3,7 @@ import { initializeApp } from 'firebase/app';
 import {
   browserLocalPersistence, browserPopupRedirectResolver, confirmPasswordReset, connectAuthEmulator, createUserWithEmailAndPassword, deleteUser, EmailAuthProvider,
   GoogleAuthProvider, indexedDBLocalPersistence, initializeAuth, onAuthStateChanged, reauthenticateWithCredential, reauthenticateWithPopup,
-  sendPasswordResetEmail, signInWithEmailAndPassword, signInWithPopup, signOut, verifyPasswordResetCode, type User,
+  sendPasswordResetEmail, signInWithEmailAndPassword, signInWithPopup, signOut, updateProfile, verifyPasswordResetCode, type User,
 } from 'firebase/auth';
 import { connectFirestoreEmulator, deleteDoc, doc, getFirestore, runTransaction } from 'firebase/firestore/lite';
 import { clean, merge, same } from './merge';
@@ -25,15 +25,21 @@ if (import.meta.env.VITE_EMULATOR) {
   connectFirestoreEmulator(db, '127.0.0.1', 8080);
 }
 
-export interface Account { uid: string; email: string; password: boolean }
-const view = (u: User): Account => ({ uid: u.uid, email: u.email ?? '', password: u.providerData.some(p => p.providerId === 'password') });
-export const watch = (f: (a: Account | null) => void) => onAuthStateChanged(auth, u => f(u && view(u)));
+export interface Account { uid: string; email: string; name: string; password: boolean }
+const view = (u: User): Account => ({ uid: u.uid, email: u.email ?? '', name: u.displayName ?? '', password: u.providerData.some(p => p.providerId === 'password') });
+let tell: (a: Account | null) => void = () => {};
+export const watch = (f: typeof tell) => { tell = f; onAuthStateChanged(auth, u => f(u && view(u))); };
+/** Firebase does not announce a new name by itself. */
+export const rename = async (name: string) => { const u = auth.currentUser!; await updateProfile(u, { displayName: name }); if (auth.currentUser === u) tell(view(u)); };
 export const setLanguage = (l: string) => { auth.languageCode = l; };
 
 const google = () => { const p = new GoogleAuthProvider(); p.setCustomParameters({ prompt: 'select_account' }); return p; };
 export const withGoogle = async () => { await signInWithPopup(auth, google()); };
 export const signIn = async (mail: string, pw: string) => { await signInWithEmailAndPassword(auth, mail, pw); };
-export const signUp = async (mail: string, pw: string) => { await createUserWithEmailAndPassword(auth, mail, pw); };
+export const signUp = async (mail: string, pw: string, name: string) => {
+  await createUserWithEmailAndPassword(auth, mail, pw);
+  await rename(name).catch(e => console.warn('AlgoBob name', e)); // the account exists: the name can be added later
+};
 // Our own designed email, sent through Resend (see reset-api/). Firebase only sends its plain one while this address is empty.
 const RESET_API: string = import.meta.env.VITE_RESET_API ?? 'https://algobob-email.vercel.app/api/reset';
 export const sendReset = async (mail: string, lang: string) => {

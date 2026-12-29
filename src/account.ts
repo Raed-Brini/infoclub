@@ -6,7 +6,15 @@ import { getProgress, onProgress, setProgress, type Progress } from './store';
 /** What the interface needs to know. `sync`: is this device's progress safe in the account? */
 export interface AccountState { phase: 'off' | 'loading' | 'in' | 'out'; user: Account | null; sync: 'saving' | 'saved' | 'error' }
 const BASE = 'infoclub-sync'; // { uid, p }: progress last agreed with the server
+const NAME = 'infoclub-name'; // shown in the header before Firebase has loaded
 const none = clean(null);
+const keepName = (n: string) => { try { if (n) localStorage.setItem(NAME, n); else localStorage.removeItem(NAME); } catch { /* storage blocked */ } };
+/** The student's name, if known: all of it when short, otherwise the first word. */
+export const shownName = () => {
+  let n = state.user?.name;
+  if (n === undefined) try { n = localStorage.getItem(NAME) ?? ''; } catch { n = ''; }
+  return n.length > 14 ? n.split(' ')[0] : n;
+};
 let state: AccountState = { phase: 'off', user: null, sync: 'saved' };
 const subs = new Set<() => void>();
 const put = (p: Partial<AccountState>) => { state = { ...state, ...p }; subs.forEach(f => f()); };
@@ -25,6 +33,7 @@ export function start() {
   mod = import('./firebase').then(f => {
     f.watch(user => {
       const base = readBase();
+      keepName(user?.name ?? '');
       if (user) { put({ phase: 'in', user, sync: 'saving' }); if (base?.uid !== user.uid) writeBase({ uid: user.uid, p: none }); void sync(); return; }
       // Session ended elsewhere: what is already saved in the account leaves this device.
       if (base) { if (same(base.p, getProgress())) setProgress(none); writeBase(null); }
@@ -85,6 +94,7 @@ export const account = {
     closing = true;
     try { await f.erase(pw); writeBase(null); setProgress(none); } finally { closing = false; }
   },
+  async rename(name: string) { await (await start()).rename(name); },
   retry: () => void sync(),
 };
 // Someone was signed in on this device: reconnect in the background.

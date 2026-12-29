@@ -41,9 +41,21 @@ function Password({ id, label, value, set, auto, bad, rules }: { id: string; lab
   );
 }
 
+const tidyName = (s: string) => s.trim().replace(/\s+/g, ' ');
+function NameField({ value, set }: { value: string; set: (v: string) => void }) {
+  const { t } = useT();
+  return (
+    <div className="field">
+      <label htmlFor="name">{t('name')}</label>
+      <input id="name" name="name" autoComplete="given-name" autoCapitalize="words" spellCheck={false} maxLength={30} required value={value} onChange={e => set(e.target.value)} />
+    </div>
+  );
+}
+
 export default function AccountPage({ mode }: { mode: 'in' | 'up' | 'reset' }) {
   const { t, to, lang } = useT();
   const { phase, user } = useAccount();
+  const [name, setName] = useState('');
   const [mail, setMail] = useState('');
   const [pw, setPw] = useState('');
   const [busy, setBusy] = useState(false);
@@ -58,9 +70,10 @@ export default function AccountPage({ mode }: { mode: 'in' | 'up' | 'reset' }) {
   const enter = async (f: () => Promise<unknown>) => { if (await act(f)) go(path('cahier', lang)); };
   const submit = async (e: FormEvent) => {
     e.preventDefault();
+    if (mode === 'up' && !tidyName(name)) { setErr('eName'); return; }
     if (mode === 'up' && !strong(pw)) { setErr('ePw'); return; }
     if (mode === 'reset') { if (await act(async () => (await start()).sendReset(mail.trim(), lang))) setNote('resetOk'); return; }
-    void enter(async () => { const f = await start(); await (mode === 'up' ? f.signUp : f.signIn)(mail.trim(), pw); });
+    void enter(async () => { const f = await start(); await (mode === 'up' ? f.signUp(mail.trim(), pw, tidyName(name)) : f.signIn(mail.trim(), pw)); });
   };
   const status = <div role="status">{note && <p className="okmsg">{t(note)}</p>}</div>;
   const alert = <div role="alert">{err && <p className="err">{t(err)}</p>}</div>;
@@ -75,6 +88,7 @@ export default function AccountPage({ mode }: { mode: 'in' | 'up' | 'reset' }) {
         {mode !== 'reset' && <nav className="seg" aria-label={t('account')}><a href={to('compte')} aria-current={mode === 'in' ? 'page' : undefined}>{t('signIn')}</a><a href={to('compte/nouveau')} aria-current={mode === 'up' ? 'page' : undefined}>{t('signUp')}</a></nav>}
         {mode === 'reset' ? <p>{t('resetP')}</p> : <>{g}<p className="sep">{t('or')}</p></>}
         <form onSubmit={submit}>
+          {mode === 'up' && <NameField value={name} set={setName} />}
           <div className="field">
             <label htmlFor="mail">{t('mail')}</label>
             <input id="mail" name="email" type="email" inputMode="email" autoComplete="email" autoCapitalize="none" spellCheck={false} required aria-invalid={err === 'eMail' || err === 'eUsed'} value={mail} onChange={e => setMail(e.target.value)} />
@@ -137,9 +151,18 @@ function Shell({ title, aside, children }: { title: string; aside?: ReactNode; c
 function Signed({ onGone }: { onGone: () => void }) {
   const { t, to, colon } = useT();
   const { user, sync } = useAccount();
+  const [name, setName] = useState(user!.name);
+  const [named, setNamed] = useState(false);
   const [pw, setPw] = useState('');
   const [busy, setBusy] = useState(false);
   const [err, setErr] = useState<Key | null>(null);
+  const rename = async (e: FormEvent) => {
+    e.preventDefault();
+    if (!tidyName(name)) { setErr('eName'); return; }
+    setBusy(true); setErr(null); setNamed(false);
+    try { await account.rename(tidyName(name)); setName(tidyName(name)); setNamed(true); } catch (x) { setErr(message(x)); }
+    setBusy(false);
+  };
   const out = async () => {
     setBusy(true); setErr(null);
     try { if (!(await account.signOut()) && confirm(t('outAnyway'))) await account.signOut(true); } catch (e) { setErr(message(e)); }
@@ -153,6 +176,12 @@ function Signed({ onGone }: { onGone: () => void }) {
   return (
     <div className="stack">
       <div><p className="meta">{t('accAs')}{colon.trimEnd()}</p><p className="who">{user!.email}</p></div>
+      <form className="name-form" onSubmit={e => void rename(e)}>
+        {!user!.name && <p>{t('nameAsk')}</p>}
+        <NameField value={name} set={v => { setName(v); setNamed(false); }} />
+        <button className="btn ghost" disabled={busy || tidyName(name) === user!.name}>{t('saveName')}</button>
+        <p role="status" className="meta">{named && t('nameOk')}</p>
+      </form>
       <p role="status" className={sync === 'error' ? 'err' : 'meta'}>{t(sync === 'error' ? 'syncError' : sync === 'saving' ? 'syncSaving' : 'syncSaved')}</p>
       {sync === 'error' && <button className="btn ghost" onClick={account.retry}>{t('retry')}</button>}
       <a className="btn" href={to('cahier')}>{t('progress')}</a>
