@@ -7,7 +7,7 @@ import { getFirestore } from 'firebase-admin/firestore';
 import { resetEmail } from '../lib/email.js';
 
 const env = process.env;
-const SITE = env.SITE_URL || 'https://raed-brini.github.io/infoclub/';
+const SITE = env.SITE_URL || 'https://algobob.com/';
 const ORIGINS = (env.ALLOWED_ORIGINS || new URL(SITE).origin).split(',').map(s => s.trim());
 const FROM = env.RESEND_FROM || 'AlgoBob <onboarding@resend.dev>';
 const HOUR = 3600e3;

@@ -4,7 +4,7 @@ import { defineConfig, type Plugin } from 'vite';
 
 // Public address, with the final slash. The only line to change for a new domain:
 // share tags, sitemap.xml and robots.txt all use it.
-const SITE = 'https://raed-brini.github.io/infoclub/';
+const SITE = 'https://algobob.com/';
 
 const siteFiles: Plugin = {
   name: 'site-files',
