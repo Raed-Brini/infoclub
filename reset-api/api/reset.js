@@ -10,6 +10,7 @@ const env = process.env;
 const SITE = env.SITE_URL || 'https://algobob.com/';
 const ORIGINS = (env.ALLOWED_ORIGINS || new URL(SITE).origin).split(',').map(s => s.trim());
 const FROM = env.RESEND_FROM || 'AlgoBob <onboarding@resend.dev>';
+const REPLY = env.RESEND_REPLY_TO || 'support@algobob.com';
 const HOUR = 3600e3;
 
 const wait = ms => new Promise(r => setTimeout(r, ms));
@@ -40,7 +41,7 @@ async function send(email, lang) {
   link.search = new URLSearchParams({ mode: 'resetPassword', oobCode: new URL(made).searchParams.get('oobCode'), lang }).toString();
   const r = await fetch(env.RESEND_URL || 'https://api.resend.com/emails', {
     method: 'POST', headers: { Authorization: `Bearer ${env.RESEND_API_KEY}`, 'Content-Type': 'application/json' },
-    body: JSON.stringify({ from: FROM, to: [email], ...resetEmail({ lang, link: link.href, email, site: SITE }) }), signal: AbortSignal.timeout(8000),
+    body: JSON.stringify({ from: FROM, to: [email], reply_to: REPLY, ...resetEmail({ lang, link: link.href, email, site: SITE, support: REPLY }) }), signal: AbortSignal.timeout(8000),
   }).catch(e => ({ ok: false, status: e.name, text: async () => '' }));
   if (r.ok) return;
   // Without a verified domain, Resend only accepts its owner's address. The visitor is not told, because

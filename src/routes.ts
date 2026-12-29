@@ -5,6 +5,8 @@ import { DEMO_IDS } from './demoIds';
 
 /** Public address of the site, without the final slash. The only line to change for a new domain. */
 export const SITE = 'https://algobob.com';
+/** Received through Cloudflare, answered from Gmail. */
+export const SUPPORT = 'support@algobob.com';
 type Two = [fr: string, en: string];
 const LESSON: Record<string, Two> = {
   '2ti-info-c1': ['bases', 'basics'], '2ti-info-c2': ['conditions', 'conditions'], '2ti-info-c3': ['boucles', 'loops'], '2ti-info-c4': ['tableaux', 'arrays'], '2ti-info-c5': ['html-css', 'html-css'],

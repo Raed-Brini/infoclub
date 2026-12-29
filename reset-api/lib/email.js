@@ -4,18 +4,18 @@ const T = {
     subject: 'Choisis ton nouveau mot de passe AlgoBob', preview: 'Le lien est valable une heure.', title: 'Nouveau mot de passe',
     hello: 'Bonjour,', body: 'Tu as demandé à changer le mot de passe de ton compte AlgoBob. Clique sur le bouton pour en choisir un nouveau.',
     button: 'Choisir mon mot de passe', valid: 'Ce lien est valable une heure et ne marche qu’une seule fois.', copy: 'Le bouton ne marche pas ? Copie cette adresse dans ton navigateur :',
-    ignore: 'Tu n’as rien demandé ? Ignore cet e-mail : ton mot de passe ne change pas.', foot: 'AlgoBob, l’informatique au lycée pour 2TI, 3SI et 4SI.', to: 'Envoyé à', by: 'par', bob: 'Bob perd l’équilibre sur une boule orange.',
+    ignore: 'Tu n’as rien demandé ? Ignore cet e-mail : ton mot de passe ne change pas.', foot: 'AlgoBob, l’informatique au lycée pour 2TI, 3SI et 4SI.', to: 'Envoyé à', by: 'par', ask: 'Une question ? Écris à', bob: 'Bob perd l’équilibre sur une boule orange.',
   },
   en: {
     subject: 'Choose your new AlgoBob password', preview: 'The link works for one hour.', title: 'New password',
     hello: 'Hello,', body: 'You asked to change the password of your AlgoBob account. Click the button to choose a new one.',
     button: 'Choose my password', valid: 'This link works for one hour, and only once.', copy: 'Button not working? Copy this address into your browser:',
-    ignore: 'Did not ask for this? Ignore this email: your password stays the same.', foot: 'AlgoBob, computer science for 2TI, 3SI and 4SI students.', to: 'Sent to', by: 'by', bob: 'Bob loses his balance on an orange ball.',
+    ignore: 'Did not ask for this? Ignore this email: your password stays the same.', foot: 'AlgoBob, computer science for 2TI, 3SI and 4SI students.', to: 'Sent to', by: 'by', ask: 'A question? Write to', bob: 'Bob loses his balance on an orange ball.',
   },
 };
 const esc = s => s.replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' })[c]);
 
-export function resetEmail({ lang, link, email, site }) {
+export function resetEmail({ lang, link, email, site, support }) {
   const t = T[lang], url = esc(link), font = "font-family:Arial,Helvetica,sans-serif;", bold = "font-family:'Arial Black',Arial,sans-serif;font-weight:900;", p = `${font}margin:0 0 16px;font-size:16px;line-height:1.6;color:#14110f;`;
   const html = `<!doctype html>
 <html lang="${lang}"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><meta name="color-scheme" content="light"><title>${t.subject}</title></head>
@@ -36,8 +36,8 @@ export function resetEmail({ lang, link, email, site }) {
 <p style="${font}margin:0 0 22px;font-size:13px;line-height:1.5;word-break:break-all;"><a href="${url}" style="color:#14110f;">${url}</a></p>
 <p style="${p}margin:0;padding-top:18px;border-top:1px solid #bccac5;font-size:14px;color:#4a504e;">${t.ignore}</p>
 </td></tr>
-<tr><td style="padding:18px 4px 0;${font}font-size:13px;line-height:1.6;color:#4a504e;">${t.foot}<br>${t.to} ${esc(email)}</td></tr>
+<tr><td style="padding:18px 4px 0;${font}font-size:13px;line-height:1.6;color:#4a504e;">${t.foot}<br>${t.ask} <a href="mailto:${esc(support)}" style="color:#14110f;">${esc(support)}</a><br>${t.to} ${esc(email)}</td></tr>
 </table></td></tr></table></body></html>`;
-  const text = [t.title, '', t.hello, t.body, '', link, '', t.valid, t.ignore, '', t.foot].join('\n');
+  const text = [t.title, '', t.hello, t.body, '', link, '', t.valid, t.ignore, '', t.foot, `${t.ask} ${support}`].join('\n');
   return { subject: t.subject, html, text };
 }

@@ -5,7 +5,7 @@ import AccountPage, { NewPassword } from './AccountPage';
 import { CHAPTER_QUIZ } from './data/chapterQuiz';
 import { byId, DOCS, LEVELS, levelIds, SUBJECTS, type Doc, type Lang, type LevelId } from './docs';
 import { LangCtx, useT } from './i18n';
-import { go, here, meta, path, remember, SITE, watch } from './routes';
+import { go, here, meta, path, remember, SITE, SUPPORT, watch } from './routes';
 import About from './About';
 import Logo from './Logo';
 import { DocPage, Home, Level, NotFound, Notebook, Quiz } from './pages';
@@ -81,7 +81,7 @@ function Shell({ at }: { at: string }) {
         </div>
       </header>
       <main ref={main} tabIndex={-1} id="main">{page}</main>
-      <footer className="foot"><div className="wrap"><div className="logo"><Logo /></div><div className="foot-t"><p>{t('made')} <a href={to('apropos')} aria-current={a === 'apropos' ? 'page' : undefined} translate="no">Raed Brini</a></p><p>{t('foot')}</p></div></div></footer>
+      <footer className="foot"><div className="wrap"><div className="logo"><Logo /></div><div className="foot-t"><p>{t('made')} <a href={to('apropos')} aria-current={a === 'apropos' ? 'page' : undefined} translate="no">Raed Brini</a></p><p>{t('help')} <a href={'mailto:' + SUPPORT} translate="no">{SUPPORT}</a></p><p>{t('foot')}</p></div></div></footer>
       {search && <SearchBox close={() => setSearch(false)} />}
       {timer && <TimerBar s={timer} set={saveTimer} />}
     </>

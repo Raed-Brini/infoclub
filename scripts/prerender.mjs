@@ -12,7 +12,7 @@ if (!page.includes('<!--page-->') || !page.includes('<div id="root"></div>')) th
 const esc = s => s.replace(/&/g, '&amp;').replace(/"/g, '&quot;').replace(/</g, '&lt;').replace(/>/g, '&gt;');
 const person = { '@type': 'Person', name: 'Raed Brini', url: 'https://github.com/Raed-Brini' };
 function data(key, l, m, url) {
-  if (m.kind === 'home') return { '@context': 'https://schema.org', '@type': 'WebSite', name: 'AlgoBob', alternateName: 'AlgoBob, par InfoClub', url, description: m.description, inLanguage: langs, isAccessibleForFree: true, image: SITE + m.image, author: person, publisher: { '@type': 'Organization', name: 'InfoClub', founder: person, logo: SITE + '/icon-512.png' } };
+  if (m.kind === 'home') return { '@context': 'https://schema.org', '@type': 'WebSite', name: 'AlgoBob', alternateName: 'AlgoBob, par InfoClub', url, description: m.description, inLanguage: langs, isAccessibleForFree: true, image: SITE + m.image, author: person, publisher: { '@type': 'Organization', name: 'InfoClub', founder: person, email: app.SUPPORT, logo: SITE + '/icon-512.png' } };
   if (!m.doc) return null;
   const d = m.doc, L = LEVELS[d.level], step = (name, item, position) => ({ '@type': 'ListItem', position, name, item });
   return { '@context': 'https://schema.org', '@graph': [
