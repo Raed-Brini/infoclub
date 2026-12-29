@@ -1,5 +1,6 @@
 // The "new password" email. Tables and inline styles only: that is what mail apps understand.
-// The picture is a link on purpose: Gmail puts a download button on pictures that are not.
+// Bob is a background, not an <img>: Gmail puts a download button on pictures, and a link would change the cursor.
+// 37.05% is the height of bob.png divided by its width. Outlook on Windows ignores backgrounds, so it gets the <img>.
 const T = {
   fr: {
     subject: 'Choisis ton nouveau mot de passe AlgoBob', preview: 'Le lien est valable une heure.', title: 'Nouveau mot de passe',
@@ -17,7 +18,7 @@ const T = {
 const esc = s => s.replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' })[c]);
 
 export function resetEmail({ lang, link, email, site, support }) {
-  const t = T[lang], url = esc(link), font = "font-family:Arial,Helvetica,sans-serif;", bold = "font-family:'Arial Black',Arial,sans-serif;font-weight:900;", p = `${font}margin:0 0 16px;font-size:16px;line-height:1.6;color:#14110f;`;
+  const t = T[lang], url = esc(link), bob = esc(new URL('email/bob.png', site).href), font = "font-family:Arial,Helvetica,sans-serif;", bold = "font-family:'Arial Black',Arial,sans-serif;font-weight:900;", p = `${font}margin:0 0 16px;font-size:16px;line-height:1.6;color:#14110f;`;
   const html = `<!doctype html>
 <html lang="${lang}"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><meta name="color-scheme" content="light"><title>${t.subject}</title></head>
 <body style="margin:0;padding:0;background:#e9edec;">
@@ -26,7 +27,7 @@ export function resetEmail({ lang, link, email, site, support }) {
 <table role="presentation" width="100%" cellpadding="0" cellspacing="0" style="max-width:560px;">
 <tr><td style="padding:0 0 18px;"><a href="${esc(site)}" style="text-decoration:none;"><table role="presentation" cellpadding="0" cellspacing="0"><tr>
 <td style="${bold}font-size:24px;letter-spacing:-1px;color:#14110f;">AlgoBob <span style="${font}font-size:14px;font-weight:bold;letter-spacing:0;color:#4a504e;">${t.by} InfoClub</span></td></tr></table></a></td></tr>
-<tr><td style="font-size:0;line-height:0;"><a href="${esc(site)}" style="display:block;text-decoration:none;color:#14110f;"><img src="${esc(new URL('email/bob.png', site).href)}" width="560" border="0" alt="${t.bob}" style="display:block;width:100%;height:auto;border:0;${font}font-size:15px;line-height:1.5;color:#14110f;"></a></td></tr>
+<tr><td style="font-size:0;line-height:0;background-image:url('${bob}');background-repeat:no-repeat;background-position:center;background-size:100% 100%;"><!--[if mso]><img src="${bob}" width="560" height="208" alt="${t.bob}"><![endif]--><!--[if !mso]><!--><div role="img" aria-label="${t.bob}" style="padding-top:37.05%;font-size:0;line-height:0;">&nbsp;</div><!--<![endif]--></td></tr>
 <tr><td bgcolor="#ffffff" style="background:#ffffff;padding:32px 28px;">
 <h1 style="${bold}margin:0 0 22px;font-size:32px;line-height:1.05;letter-spacing:-1.5px;color:#14110f;">${t.title}</h1>
 <p style="${p}">${t.hello}</p>
